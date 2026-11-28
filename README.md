@@ -1,11 +1,15 @@
 # ReadTheRoom
 An honest, AI-powered breakdown of any chat, plus exactly what to say next. 1) Upload your chat. 2) Get the honest read. 3) Know your next move.
 
-ReadTheRoom turns screenshots or a screen recording of any chat into an honest, no-paywall report: who's carrying the conversation, who reaches out first, how the energy has shifted, and a clear verdict to escalate, hold steady, or walk away, with ready-to-send replies. Bring your own Claude, ChatGPT, Grok or Gemini key. Your chats stay private.
+ReadTheRoom turns screenshots of any chat into an honest, no-paywall report: who's carrying the conversation, who reaches out first, how the energy has shifted, and a clear verdict to escalate, hold steady, or walk away, with ready-to-send replies. Bring your own Claude, ChatGPT, Grok or Gemini key. Your chats stay private.
 
 ## What it does
-- **Reads a screen recording** of a chat: pulls keyframes in the browser by tracking the scroll, then has your AI transcribe them and stitches the overlapping frames back into one ordered transcript. Scrolling up or down both work.
-- **Also takes screenshots** or a WhatsApp “Export chat” `.txt` (no AI needed to read the export).
+- **Reads screenshots** of a chat. Each screenshot is transcribed by your AI, then ReadTheRoom stitches them into one continuous thread:
+  - matches overlapping messages between screenshots (fuzzy text matching, sender, per-message times, and date separators like "Tuesday, Oct 20"),
+  - removes the repeated messages and keeps the fullest copy of any message cut off at the screen edge,
+  - skips duplicate screenshots,
+  - works out the right order even if you upload them newest-first or shuffled, using the overlaps and the dates,
+  - marks any spot where two screenshots don't connect, so you know messages may be missing.
 - **Lets you check the transcript**: rename the contact, swap sides, delete misread lines.
 - **Stats** (computed locally): day-by-day heatmap, message counts, share of voice, who starts conversations, unanswered conversations, record day, streak, longest silence, effort (words/message, questions, reply times), longest messages, first/last messages, top words and emojis.
 - **Full report**, never locked: a specific title, the core dynamic, 4–6 themed sections quoting real messages, Hall of Fame moments, green/yellow/red signals, a timeline of how things shifted, and "what nobody loves you enough to tell you".
@@ -32,11 +36,12 @@ It's one file, `index.html`, with no build step and no server.
 - **Locally:** open `index.html` in Chrome or Edge.
 
 ## Privacy
-- Videos are processed in your browser. Only still frames and the transcript go to the AI provider you pick, straight from your browser.
+- Screenshots and the transcript go only to the AI provider you pick, straight from your browser.
 - Your API key and saved chats live in your browser's local storage. Nothing is sent anywhere else.
 - Untick "Remember my key" in settings to keep the key only for the current session.
 
 ## Tips for a good read
-- Record yourself scrolling slowly and steadily through the chat. 20–90 seconds is ideal.
-- Make sure the date separators are visible as you scroll, so the timeline and stats work.
+- Scroll about half a screen between screenshots so each one overlaps the last by a few messages.
+- Make sure date separators show up as you go, so the timeline and stats work.
+- Select all the screenshots at once. Order doesn't matter.
 - Add context the chat doesn't show (dates you've been on, how you met) on the last step.
