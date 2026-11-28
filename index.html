@@ -183,6 +183,20 @@ input.t:focus,select.t:focus,textarea.t:focus,button:focus-visible{outline:3px s
 .spin{width:18px;height:18px;border:3px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:sp 0.8s linear infinite;display:inline-block}
 @keyframes sp{to{transform:rotate(360deg)}}
 .toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:14px;z-index:60;font-weight:600;display:none;max-width:90vw}
+.pdfdoc{position:absolute;left:0;top:0;width:760px;background:#fff;color:#17141f;z-index:-1;padding:0;font-size:15px}
+.pdfdoc .rep p{font-size:15px;line-height:1.6}
+.pdfdoc .bub{font-size:14.5px}
+.pdfdoc .sec{margin-top:26px}
+.pdfdoc *{animation:none!important;transition:none!important}
+.pdfhead{display:flex;align-items:center;gap:10px;border-bottom:2px solid #17141f;padding:0 0 10px;margin-bottom:14px;font-family:"Familjen Grotesk",sans-serif;font-weight:700;font-size:18px}
+.pdfhead span{margin-left:auto;font-family:Figtree,sans-serif;font-weight:500;font-size:13px;color:#5d5870}
+.pdfpath{border:1.5px solid var(--line);border-radius:18px;padding:14px;margin-top:12px}
+.pdfpath h3{font-size:18px;margin-bottom:6px}
+.pdfpath .rec{background:var(--vio);color:#fff;font-size:12px;border-radius:99px;padding:2px 9px;margin-left:6px;vertical-align:middle}
+.pdfnote{font-size:12px;color:#5d5870;border-top:1px solid var(--line);padding-top:10px;margin-top:24px}
+.busy{position:fixed;inset:0;background:var(--bg);z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-weight:700;font-family:"Familjen Grotesk";font-size:20px}
+.busy .spin{width:34px;height:34px;border-color:var(--line);border-top-color:var(--vio)}
+@media print{.top,.toolbar,#askBox,.tabs,[data-copy],#pdfBtn,#regen,#newRec,#delChat,details.raw,.toast{display:none!important}.pathpane{display:block!important}.screen{display:none!important}.screen[data-s=report]{display:block!important}body{background:#fff}.sec{break-inside:auto}.bub,.card,.msgcard,.sc,.verdict{break-inside:avoid}}
 details.raw summary{cursor:pointer;color:var(--soft);font-size:14px;margin-top:10px}
 @media(max-width:420px){.hbar{grid-template-columns:4.6em minmax(0,1fr) 2.8em}.words{font-size:17px}}
 </style>
@@ -856,7 +870,7 @@ function reportHTML(chat,R,idx){
   const v=R.verdict||{};const call=['escalate','hold','walk_away'].includes(v.call)?v.call:'hold';
   let h=`<div class="rep"><h1>${esc(R.title||'Your report')}</h1>
   <div class="byline"><span class="avatar"><svg viewBox="0 0 32 32"><rect x="7" y="4" width="18" height="24" rx="3" fill="#fff"/><path d="M11 28V9l10-2v21" fill="#ff5a46"/></svg></span><div style="font-size:14px"><b>ReadTheRoom</b> · Report ${idx+1}<br><span style="color:var(--soft)">${esc(chat.contact)} · ${chat.msgs.length} messages · ${new Date(chat.reports[idx].at).toLocaleDateString()}</span></div></div>
-  <div class="toolbar"><button class="chip" data-act="stats">📊 Stats</button><button class="chip" data-act="move">🎯 Next move</button><button class="chip" data-act="copy">Copy report</button></div>`;
+  <div class="toolbar"><button class="chip" data-act="stats">📊 Stats</button><button class="chip" data-act="move">🎯 Next move</button><button class="chip" data-act="pdf">⬇ PDF</button><button class="chip" data-act="copy">Copy report</button></div>`;
   h+=`<div style="margin-top:8px">${arr(R.hook).map(p=>`<p>${fmt(p)}</p>`).join('')}</div>`;
   if(R.interest)h+=`<div class="card" style="margin:8px 0 6px"><h3 style="font-size:18px;margin-bottom:10px">Interest level</h3>${[['them',chat.contact],['you','You']].map(([k,n])=>`<div class="hbar"><span>${esc(n)}</span><span class="tr"><i style="width:${Math.max(0,Math.min(100,+R.interest[k]||0))}%;background:${k==='you'?'#ff8fe0':'#ffc400'}"></i></span><span>${+R.interest[k]||0}</span></div>`).join('')}${R.interest.label?`<p class="hint" style="margin-top:8px">${fmt(R.interest.label)}</p>`:''}</div>`;
   for(const s of arr(R.sections)){
@@ -886,7 +900,7 @@ function reportHTML(chat,R,idx){
   h+=`<div class="sec ask" id="askBox"><div class="sec-h"><div class="em">💬</div><h2>Ask about this chat</h2><hr></div><div id="askLog"></div>
   <textarea class="t" id="askIn" placeholder="e.g. Should I mention the dad dinner thing? Rewrite option 2 to sound more casual."></textarea><button class="btn" id="askGo">Ask</button></div>`;
   h+=`<div class="sec" id="statsBox"><div class="sec-h"><div class="em">📊</div><h2>The stats</h2><hr></div>${statsHTML(chat.stats,chat.msgs)}</div>`;
-  h+=`<div class="sec"><button class="btn vio" id="regen">↻ Get a fresh report</button><button class="btn ghost" id="newRec">＋ Add more screenshots</button>${chat.reports.length>1?`<div class="row" style="margin-top:14px;justify-content:center">${chat.reports.map((r,i)=>`<button class="chip${i===idx?' sel':''}" data-rep="${i}">Report ${i+1}</button>`).join('')}</div>`:''}<button class="btn ghost" id="delChat" style="color:var(--bad)">Delete this chat</button>
+  h+=`<div class="sec"><button class="btn" id="pdfBtn">⬇ Download PDF report</button><button class="btn vio" id="regen">↻ Get a fresh report</button><button class="btn ghost" id="newRec">＋ Add more screenshots</button>${chat.reports.length>1?`<div class="row" style="margin-top:14px;justify-content:center">${chat.reports.map((r,i)=>`<button class="chip${i===idx?' sel':''}" data-rep="${i}">Report ${i+1}</button>`).join('')}</div>`:''}<button class="btn ghost" id="delChat" style="color:var(--bad)">Delete this chat</button>
   <details class="raw"><summary>View transcript (${chat.msgs.length} messages)</summary><div class="tx" style="margin-top:8px">${chat.msgs.map(m=>bubble(m.from,(m.media?`[${m.media}] `:'')+m.text,chat.contact)).join('')}</div></details></div></div>`;
   return h;
 }
@@ -899,6 +913,82 @@ function reportPlain(chat,R){
   for(const p of arr(R.paths)){t+=`\n${pathLabel(chat.type,p.call)[0]}:\n`+arr(p.messages).map(m=>`  • ${m.text}`).join('\n')+'\n'}
   if(arr(R.bluntTruth).length)t+=`\nWhat nobody tells you:\n${arr(R.bluntTruth).map(strip).join('\n\n')}\n`;
   return t;
+}
+
+/* ---------------- PDF export ---------------- */
+let pdfLibs=null;
+function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('load '+src));document.head.appendChild(s)})}
+function loadPdfLibs(){if(!pdfLibs)pdfLibs=Promise.all([
+  window.jspdf?0:loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'),
+  window.html2canvas?0:loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js')]).catch(e=>{pdfLibs=null;throw e});return pdfLibs}
+function pdfDoc(chat,idx){
+  const R=chat.reports[idx].data;const L=k=>pathLabel(chat.type,k);
+  const wrap=document.createElement('div');wrap.className='pdfdoc';
+  const st=chat.stats||{};const range=st.firstDay?`${niceDate(st.firstDay)} – ${niceDate(st.lastDay)}`:'';
+  wrap.innerHTML=`<div class="pdfhead"><svg width="24" height="24" viewBox="0 0 32 32"><rect x="5" y="3" width="22" height="27" rx="4" fill="#17141f"/><path d="M11 30V9.5L22 7v23" fill="#5b3df5"/><circle cx="19" cy="18.5" r="1.6" fill="#fff0b3"/></svg>ReadTheRoom<span>${esc(new Date(chat.reports[idx].at).toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'}))}</span></div>`+reportHTML(chat,R,idx);
+  const q=s=>wrap.querySelectorAll(s);
+  // strip interactive bits
+  q('.toolbar,#askBox,[data-copy],details.raw').forEach(e=>e.remove());
+  const btnSec=wrap.querySelector('#regen')?.closest('.sec');if(btnSec)btnSec.remove();
+  q('[id]').forEach(e=>e.removeAttribute('id'));
+  const by=wrap.querySelector('.byline div');if(by)by.innerHTML=`<b>${esc(chat.me?`Prepared for ${chat.me}`:'Your report')}</b> · chat with ${esc(chat.contact)}<br><span style="color:var(--soft)">${chat.msgs.length} messages${range?` · ${esc(range)}`:''}</span>`;
+  // every outcome, fully expanded
+  const tabs=wrap.querySelector('.tabs');
+  if(tabs){
+    const call=['escalate','hold','walk_away'].includes(R.verdict?.call)?R.verdict.call:'hold';
+    tabs.insertAdjacentHTML('beforebegin','<p class="hint" style="margin:6px 0 0">All three paths, best one first. Pick the one that fits how things go.</p>');
+    q('.pathpane').forEach(p=>{const k=p.dataset.pane;p.hidden=false;p.className='pdfpath';
+      p.insertAdjacentHTML('afterbegin',`<h3>${esc(L(k)[1])} ${esc(L(k)[0])}${k===call?'<span class="rec">Recommended</span>':''}</h3>`)});
+    tabs.remove();
+  }
+  // follow-up Q&A, if any
+  const qa=(chat.qa||[]).filter(x=>x&&x.q&&x.a);
+  const statsSec=[...q('.sec')].find(s=>s.querySelector('.stats'));
+  if(qa.length&&statsSec)statsSec.insertAdjacentHTML('beforebegin',`<div class="sec"><div class="sec-h"><div class="em">💬</div><h2>Your questions</h2><hr></div>${qa.map(x=>`<div class="bub me">${esc(x.q)}</div><div class="bub them">${fmt(x.a).replace(/\n/g,'<br>')}</div>`).join('')}</div>`);
+  wrap.insertAdjacentHTML('beforeend','<p class="pdfnote">Made with ReadTheRoom. This is an AI reading of a slice of your chat, not a fact about anyone\'s feelings. Use it as a second opinion, and trust what people tell and show you in person.</p>');
+  return wrap;
+}
+const isBox=el=>el.matches('.rep,.sec,.stats,.hof,.blunt')||(el.tagName==='DIV'&&!el.className&&el.children.length>1&&!el.closest('.card,.sc,.bub'));
+function atoms(root){const out=[];const walk=el=>{for(const c of el.children){if(isBox(c))walk(c);else out.push(c)}};walk(root);return out}
+async function downloadPDF(chat,idx){
+  const busy=document.createElement('div');busy.className='busy';busy.innerHTML='<span class="spin"></span><span>Making your PDF…</span>';document.body.appendChild(busy);
+  let wrap;
+  try{
+    await loadPdfLibs();
+    wrap=pdfDoc(chat,idx);document.body.appendChild(wrap);
+    try{await document.fonts.ready}catch(e){}
+    await sleep(60);
+    const {jsPDF}=window.jspdf;
+    const pdf=new jsPDF({unit:'mm',format:'letter',compress:true});
+    const PW=pdf.internal.pageSize.getWidth(),PH=pdf.internal.pageSize.getHeight(),M=12,FOOT=8;
+    const W=wrap.offsetWidth,mmPx=(PW-2*M)/W,pageH=Math.floor((PH-2*M-FOOT)/mmPx);
+    const base=wrap.getBoundingClientRect().top;const total=wrap.scrollHeight;
+    // page breaks between blocks, never through a message
+    const cuts=[0];let start=0;
+    const A=atoms(wrap);const isHead=el=>el.matches('.sec-h,h1,h2,h3,.lab')||(el.matches('p.hint')&&el.nextElementSibling);
+    for(let ai=0;ai<A.length;ai++){const a=A[ai];const r=a.getBoundingClientRect();const top=r.top-base;
+      // keep headings on the same page as what follows them
+      let j=ai;while(j+1<A.length&&isHead(A[j])&&j-ai<2)j++;
+      const bot=Math.min(A[j].getBoundingClientRect().bottom-base,top+pageH);
+      if(bot-start>pageH){if(top>start+20){start=Math.floor(top)-6;cuts.push(start)}while(bot-start>pageH){start+=pageH;cuts.push(start)}}}
+    cuts.push(total);
+    const pages=cuts.length-1;const docTop=base+window.scrollY,docLeft=wrap.getBoundingClientRect().left+window.scrollX;
+    for(let i=0;i<pages;i++){
+      busy.lastChild.textContent=`Making your PDF… page ${i+1} of ${pages}`;
+      const h=Math.max(1,cuts[i+1]-cuts[i]);
+      const cv=await html2canvas(wrap,{x:docLeft,y:docTop+cuts[i],width:W,height:h,scale:2,backgroundColor:'#ffffff',logging:false,useCORS:true});
+      if(i)pdf.addPage();
+      pdf.addImage(cv.toDataURL('image/jpeg',0.9),'JPEG',M,M,PW-2*M,h*mmPx,undefined,'FAST');
+      pdf.setFontSize(8);pdf.setTextColor(140);pdf.text(`ReadTheRoom  ·  ${i+1} / ${pages}`,PW/2,PH-M/2-1,{align:'center'});
+    }
+    const safe=s=>String(s||'').replace(/[^\p{L}\p{N} _-]+/gu,'').trim().slice(0,40)||'chat';
+    pdf.save(`ReadTheRoom - ${safe(chat.contact)} - ${ymd(new Date(chat.reports[idx].at))}.pdf`);
+    toast('PDF downloaded');
+  }catch(e){
+    console.error(e);
+    toast("Couldn't build the PDF here. Opening print instead: choose Save as PDF.");
+    await sleep(900);try{window.print()}catch(_){}
+  }finally{busy.remove();if(wrap)wrap.remove()}
 }
 let openChatId=null;
 function openChat(c,idx){
@@ -913,6 +1003,7 @@ function openChat(c,idx){
   rv.querySelector('[data-act=stats]').onclick=()=>$('#statsBox').scrollIntoView({behavior:'smooth'});
   rv.querySelector('[data-act=move]').onclick=()=>$('#nextMove').scrollIntoView({behavior:'smooth'});
   rv.querySelector('[data-act=copy]').onclick=()=>copy(reportPlain(c,R));
+  rv.querySelector('[data-act=pdf]').onclick=$('#pdfBtn').onclick=()=>downloadPDF(c,idx);
   $('#regen').onclick=()=>makeReportFor(c);
   $('#newRec').onclick=()=>{flow={id:c.id,existing:c,type:c.type,app:c.app,files:[],msgs:[],contact:c.contact,source:null};$('#fileInfo').innerHTML='';$('#uploadNext').disabled=true;$('#fileIn').value='';show('upload')};
   $('#delChat').onclick=()=>{const b=$('#delChat');if(b.dataset.sure){chats=chats.filter(x=>x.id!==c.id);saveChats();renderHome();show('home',false)}else{b.dataset.sure=1;b.textContent='Tap again to delete for good'}};
