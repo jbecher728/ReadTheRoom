@@ -1,0 +1,981 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ReadTheRoom</title>
+<meta name="description" content="Turn a screen recording or screenshots of any chat into an honest report with a clear next move.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600;700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: a frank, funny friend who reads your chat and tells you straight.
+IDEA: a lit doorway into a room; the report is what you see once you step in.
+PICTURE: chat bubbles and big stat cards; the report quotes real messages as bubbles.
+COLOUR and TYPE: ink on near-white, one violet, coral accent, pastel stat cards; Familjen Grotesk + Figtree.
+LAYOUT: one centred mobile column (max 640px), wizard steps with a progress bar.
+*/
+:root{
+  --bg:#f7f6fb;--card:#fff;--ink:#17141f;--soft:#5d5870;--line:#e6e3ee;
+  --vio:#5b3df5;--vio2:#ece8ff;--coral:#ff5a46;--mint:#c8f2e1;--lemon:#fff0b3;--pink:#ffd5de;--peach:#ffdcc7;--lilac:#e2dbff;
+  --me:#2f6bff;--them:#ebe9f2;--ok:#0f9d6b;--warn:#c98600;--bad:#d93a2b;
+  --r:22px;
+}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,h3,.disp{font-family:"Familjen Grotesk",Figtree,system-ui,sans-serif;letter-spacing:-.01em;line-height:1.1;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--vio)}
+.wrap{max-width:640px;margin:0 auto;padding:0 18px 80px}
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .in{max-width:640px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:10px 18px;min-height:60px}
+.logo{display:flex;align-items:center;gap:9px;font-family:"Familjen Grotesk";font-weight:700;font-size:20px;border:0;background:none;padding:0}
+.logo b{color:var(--vio)}
+.iconbtn{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;flex:none}
+.iconbtn svg{width:20px;height:20px}
+.sp{flex:1}
+.prog{display:flex;align-items:center;gap:12px;padding:6px 18px 12px;max-width:640px;margin:0 auto}
+.prog .bar{flex:1;height:10px;border-radius:9px;background:var(--line);overflow:hidden}
+.prog .bar i{display:block;height:100%;background:var(--vio);border-radius:9px;transition:width .35s}
+.prog span{font-size:14px;color:var(--soft);white-space:nowrap}
+.screen{display:none;padding-top:26px}
+.screen.on{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.screen.on{animation:none}*{transition:none!important}}
+h1{font-size:clamp(30px,7vw,44px)}
+h2{font-size:clamp(24px,5.4vw,30px);margin-bottom:6px}
+.sub{color:var(--soft);margin:6px 0 22px}
+.opt{display:flex;align-items:center;gap:16px;width:100%;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:var(--r);padding:16px 18px;margin-bottom:12px;box-shadow:0 3px 0 var(--line);transition:transform .1s,border-color .15s}
+.opt:hover{border-color:#cfc9de}.opt:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+.opt.sel{border-color:var(--vio);box-shadow:0 3px 0 var(--vio)}
+.opt .ic{width:54px;height:54px;border-radius:16px;display:grid;place-items:center;font-size:27px;flex:none}
+.opt b{display:block;font-size:18px;font-family:"Familjen Grotesk"}
+.opt small{color:var(--soft);font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{border:1.5px solid var(--line);background:var(--card);border-radius:99px;padding:11px 17px;font-weight:600;min-height:44px}
+.chip.sel{border-color:var(--vio);background:var(--vio2);color:var(--vio)}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;border:0;border-radius:18px;background:var(--ink);color:#fff;font-weight:700;font-size:18px;margin-top:18px;box-shadow:0 4px 0 #000;transition:transform .1s}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #000}
+.btn:disabled{background:#a9a6b3;box-shadow:0 4px 0 #8b8896;cursor:not-allowed}
+.btn.ghost{background:var(--card);color:var(--ink);border:1.5px solid var(--line);box-shadow:0 3px 0 var(--line)}
+.btn.vio{background:var(--vio);box-shadow:0 4px 0 #3a22b8}
+.btn.small{min-height:44px;font-size:15px;width:auto;padding:0 16px;margin:0}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.drop{border:2px dashed #cdc7dc;border-radius:var(--r);background:var(--card);padding:34px 20px;text-align:center;display:block;cursor:pointer}
+.drop.hot{border-color:var(--vio);background:var(--vio2)}
+.drop svg{width:52px;height:52px;color:var(--soft)}
+.drop b{display:block;font-size:19px;margin-top:8px}
+.drop small{color:var(--soft)}
+.note{display:flex;gap:8px;align-items:flex-start;color:var(--soft);font-size:14px;margin-top:14px}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:var(--r);padding:18px}
+label.f{display:block;font-weight:600;margin:16px 0 6px}
+input.t,select.t,textarea.t{width:100%;border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:13px 14px;font-size:16px;min-height:50px}
+textarea.t{min-height:96px;resize:vertical}
+input.t:focus,select.t:focus,textarea.t:focus,button:focus-visible{outline:3px solid color-mix(in srgb,var(--vio) 40%,transparent);outline-offset:1px}
+.hint{font-size:14px;color:var(--soft);margin-top:6px}
+.err{background:#fff0ee;border:1.5px solid #ffc9c1;color:#8f2316;border-radius:14px;padding:12px 14px;margin-top:14px;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
+.okmsg{background:#e9faf3;border:1.5px solid #b6ebd5;color:#0d6a48;border-radius:14px;padding:12px 14px;margin-top:14px;font-size:15px}
+/* processing */
+.proc{border-radius:var(--r);background:linear-gradient(160deg,#ff5a46,#ff3d7f 45%,#ffb13d);padding:26px 18px;min-height:330px;color:var(--ink);position:relative;overflow:hidden}
+.proc .lines{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.pl{background:rgba(255,255,255,.92);border-radius:22px;padding:11px 17px;font-weight:500;box-shadow:0 3px 0 rgba(0,0,0,.08);max-width:92%;animation:fade .3s}
+.pl.dim{opacity:.6}
+.pbar{height:8px;background:rgba(255,255,255,.4);border-radius:9px;margin-top:18px;overflow:hidden}
+.pbar i{display:block;height:100%;width:0;background:#fff;transition:width .3s}
+.big{font-family:"Familjen Grotesk";font-weight:700;font-size:clamp(54px,15vw,88px);line-height:1;color:#fff;text-align:center;margin-top:12px}
+.badge{display:inline-block;background:#fff;color:#b0123b;font-family:"Familjen Grotesk";font-weight:700;padding:8px 18px;border-radius:14px;transform:rotate(-3deg);font-size:20px}
+/* transcript */
+.tx{max-height:380px;overflow:auto;border:1.5px solid var(--line);border-radius:var(--r);background:var(--card);padding:12px}
+.daysep{text-align:center;font-size:12px;color:var(--soft);margin:10px 0 6px}
+.bub{max-width:82%;padding:9px 13px;border-radius:18px;margin:3px 0;font-size:15px;line-height:1.4;overflow-wrap:anywhere;position:relative}
+.bub.me{margin-left:auto;background:var(--me);color:#fff;border-bottom-right-radius:6px}
+.bub.them{background:var(--them);border-bottom-left-radius:6px}
+.bub .who{display:block;font-size:12px;font-weight:700;color:var(--vio)}
+.bub.me .who{color:#d7e2ff}
+.bub .x{position:absolute;top:-8px;right:-8px;width:24px;height:24px;border-radius:50%;border:0;background:#fff;color:var(--bad);font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.25);display:none;line-height:24px;padding:0}
+.tx.edit .bub .x{display:block}
+.media{font-style:italic;opacity:.85}
+/* stats */
+.stats{display:grid;gap:12px}
+.sc{border-radius:var(--r);padding:18px}
+.sc h3{font-size:19px;margin-bottom:12px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.num{font-family:"Familjen Grotesk";font-weight:700;font-size:clamp(36px,10vw,48px);line-height:1}
+.num small{font-size:16px;font-weight:600;opacity:.7;margin-left:4px}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:7px;vertical-align:middle;border:2px solid rgba(0,0,0,.15)}
+.hbar{display:grid;grid-template-columns:5.5em minmax(0,1fr) 3em;gap:10px;align-items:center;margin:8px 0;font-weight:600}
+.hbar .tr{height:14px;border-radius:9px;background:rgba(0,0,0,.08);overflow:hidden}
+.hbar .tr i{display:block;height:100%;border-radius:9px}
+.hbar span:last-child{text-align:right}
+.heat{background:#171a35;color:#fff3c4;border-radius:var(--r);padding:18px}
+.heat .yr{color:#9aa0c2;font-weight:600;margin:4px 0 8px}
+.hm{display:grid;grid-template-columns:16px repeat(31,minmax(0,1fr));gap:3px;align-items:center}
+.hm span{font-size:10px;color:#9aa0c2;font-weight:700}
+.hm i{aspect-ratio:1;border-radius:3px;background:#2a2e52}
+.hm i.na{background:transparent}
+.words{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 12px;font-family:"Familjen Grotesk";font-weight:600;font-size:19px}
+.emo{font-size:30px;line-height:1.3}
+.quote{background:var(--card);border-radius:16px;padding:12px}
+/* report */
+.rep h1{font-size:clamp(30px,7.5vw,42px);margin:4px 0 16px}
+.byline{display:flex;gap:12px;align-items:center;border:1.5px solid var(--line);border-radius:18px;padding:12px 14px;background:var(--card)}
+.avatar{width:46px;height:46px;border-radius:50%;background:var(--vio);display:grid;place-items:center;flex:none}
+.avatar svg{width:26px;height:26px}
+.rep p{margin:0 0 14px;font-size:17px;line-height:1.65}
+.rep .sec{margin-top:36px}
+.sec-h{text-align:center;margin:0 0 18px}
+.sec-h .em{width:52px;height:52px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);display:grid;place-items:center;font-size:24px;margin:0 auto 10px}
+.sec-h h2{font-size:clamp(24px,6vw,30px)}
+.sec-h hr{border:0;width:90px;border-top:1.5px solid var(--ink);margin:12px auto 0;position:relative}
+.rep .bub{font-size:16px;margin:8px 0 14px}
+.verdict{border-radius:26px;padding:22px 20px;color:#fff;margin-top:22px}
+.verdict.escalate{background:linear-gradient(150deg,#0f9d6b,#0b7a7a)}
+.verdict.hold{background:linear-gradient(150deg,#c27c00,#d35d1c)}
+.verdict.walk_away{background:linear-gradient(150deg,#c22d3b,#7b1f61)}
+.verdict .lab{font-size:13px;font-weight:700;opacity:.85;letter-spacing:.02em}
+.verdict h2{font-size:clamp(30px,8vw,40px);margin:4px 0 8px;color:#fff}
+.verdict p{color:#fff;opacity:.95;margin:0 0 6px}
+.meter{height:10px;border-radius:9px;background:rgba(255,255,255,.3);overflow:hidden;margin:10px 0 4px}
+.meter i{display:block;height:100%;background:#fff;border-radius:9px}
+.tabs{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px;margin:16px 0 12px}
+.tabs button{flex:none;scroll-snap-align:start}
+.msgcard{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:14px;margin-bottom:10px}
+.msgcard .bub{margin:0 0 8px auto}
+.msgcard .why{font-size:14px;color:var(--soft)}
+.msgcard .row{justify-content:space-between}
+.sig{list-style:none;padding:0;margin:0}
+.sig li{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:16px}
+.sig li:last-child{border:0}
+.sig .d{width:12px;height:12px;border-radius:50%;margin-top:6px;flex:none}
+.hof{display:grid;gap:12px}
+.hof .card .lbl{font-weight:700;font-family:"Familjen Grotesk";font-size:17px;margin-bottom:6px}
+.blunt{background:var(--ink);color:#fff;border-radius:var(--r);padding:22px}
+.blunt h2{color:#fff}
+.blunt p{color:#e9e6f2}
+.ask .bub{font-size:15px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+.list .item{display:flex;align-items:center;gap:14px;background:var(--card);border:1.5px solid var(--line);border-radius:var(--r);padding:14px 16px;margin-bottom:10px;width:100%;text-align:left;box-shadow:0 3px 0 var(--line)}
+.list .item b{display:block;font-family:"Familjen Grotesk";font-size:17px}
+.list .item small{color:var(--soft)}
+.ini{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-family:"Familjen Grotesk";font-size:20px;flex:none;background:var(--lemon);border:2px solid #e8c95a}
+.hero{padding:22px 0 8px}
+.hero h1{font-size:clamp(36px,9vw,54px)}
+.hero h1 em{font-style:normal;color:var(--vio)}
+.heroart{margin:22px 0 4px;background:var(--ink);border-radius:28px;padding:22px 18px;position:relative;overflow:hidden}
+.heroart .bub{font-size:15px;max-width:78%}
+.heroart .bub.them{background:#2c2838;color:#f1eff7}
+.heroart .tag{position:absolute;right:16px;bottom:16px;background:var(--lemon);color:var(--ink);font-weight:700;padding:7px 13px;border-radius:12px;transform:rotate(-4deg);font-family:"Familjen Grotesk"}
+.feat{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:16px}
+.feat div{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:14px;font-size:14px;color:var(--soft)}
+.feat b{display:block;color:var(--ink);font-size:16px;font-family:"Familjen Grotesk"}
+.modal{position:fixed;inset:0;background:rgba(15,12,25,.5);display:none;align-items:flex-end;justify-content:center;z-index:50;padding:0}
+.modal.on{display:flex}
+.sheet{background:var(--bg);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:26px 26px 0 0;padding:20px 18px 30px}
+@media(min-width:700px){.modal{align-items:center}.sheet{border-radius:26px}}
+.spin{width:18px;height:18px;border:3px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:sp 0.8s linear infinite;display:inline-block}
+@keyframes sp{to{transform:rotate(360deg)}}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:14px;z-index:60;font-weight:600;display:none;max-width:90vw}
+details.raw summary{cursor:pointer;color:var(--soft);font-size:14px;margin-top:10px}
+@media(max-width:420px){.hbar{grid-template-columns:4.6em minmax(0,1fr) 2.8em}.words{font-size:17px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="in">
+    <button class="logo" id="goHome" aria-label="ReadTheRoom home">
+      <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="3" width="22" height="27" rx="4" fill="#17141f"/><path d="M11 30V9.5L22 7v23" fill="#5b3df5"/><circle cx="19" cy="18.5" r="1.6" fill="#fff0b3"/></svg>
+      <span>Read<b>The</b>Room</span>
+    </button>
+    <span class="sp"></span>
+    <button class="iconbtn" id="openSettings" aria-label="AI settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+  </div>
+  <div class="prog" id="prog" hidden><button class="iconbtn" id="backBtn" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><div class="bar"><i id="progBar"></i></div><span id="progTxt">1 of 5</span></div>
+</header>
+
+<main class="wrap">
+
+<!-- HOME -->
+<section class="screen on" data-s="home">
+  <div class="hero">
+    <h1>Know where you <em>actually</em> stand.</h1>
+    <p class="sub">Upload a screen recording or screenshots of any chat. Get the honest read, the numbers behind it, and exactly what to say next. No paywall.</p>
+  </div>
+  <div class="heroart" aria-hidden="true">
+    <div class="bub me">You're one of my fave people to hang out with</div>
+    <div class="bub them">lol</div>
+    <div class="bub me">So… dinner Friday?</div>
+    <span class="tag">Read the room 👀</span>
+  </div>
+  <button class="btn vio" id="startNew">Read a new chat →</button>
+  <div class="feat">
+    <div><b>Full report</b>Every section unlocked, every time.</div>
+    <div><b>Your next move</b>Escalate, hold, or walk away, plus what to send.</div>
+    <div><b>Your own AI</b>Claude, ChatGPT, Grok, Gemini, OpenRouter.</div>
+    <div><b>Private</b>Chats go only to the AI you pick. Saved in this browser.</div>
+  </div>
+  <div id="homeList" style="margin-top:28px"></div>
+</section>
+
+<!-- STEP 1: type -->
+<section class="screen" data-s="type">
+  <h2>What kind of chat is this?</h2>
+  <p class="sub">It changes how the conversation gets read.</p>
+  <div id="typeOpts"></div>
+</section>
+
+<!-- STEP 2: app -->
+<section class="screen" data-s="app">
+  <h2>Where's the chat from?</h2>
+  <p class="sub">Helps the reader know which side is you and how dates look.</p>
+  <div class="chips" id="appOpts"></div>
+  <button class="btn" id="appNext" disabled>Continue →</button>
+</section>
+
+<!-- STEP 3: upload -->
+<section class="screen" data-s="upload">
+  <h2>Upload the chat</h2>
+  <p class="sub">A screen recording scrolling through the chat works best. Screenshots or a WhatsApp “Export chat” .txt work too.</p>
+  <label class="drop" id="drop">
+    <input type="file" id="fileIn" accept="video/*,image/*,.txt,text/plain" multiple hidden>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="m16 10 6-3v10l-6-3"/></svg>
+    <b>Choose your recording</b>
+    <small>or screenshots · or a .txt export</small>
+  </label>
+  <div id="fileInfo"></div>
+  <div class="card" style="margin-top:14px" id="shotOpts" hidden>
+    <label class="row" style="gap:10px;font-weight:600"><input type="checkbox" id="shotsReverse" style="width:22px;height:22px"> My screenshots go newest → oldest</label>
+  </div>
+  <details class="card" style="margin-top:14px">
+    <summary style="font-weight:600;cursor:pointer">How to record your chat</summary>
+    <ol style="margin:10px 0 0;padding-left:20px;color:var(--soft)">
+      <li>Open the chat and start your phone's screen recorder.</li>
+      <li>Scroll slowly and steadily through the part you want read, up or down, it doesn't matter.</li>
+      <li>Stop recording and upload it here. 20–90 seconds is ideal.</li>
+    </ol>
+  </details>
+  <div class="note"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>Your video is processed in this browser. Only still frames go to the AI provider you chose.</span></div>
+  <button class="btn" id="uploadNext" disabled>Read it →</button>
+</section>
+
+<!-- PROCESSING -->
+<section class="screen" data-s="proc">
+  <h2 id="procTitle">Reading your chat</h2>
+  <p class="sub">Keep this screen open until it's done.</p>
+  <div class="proc"><div class="lines" id="procLines"></div><div class="pbar"><i id="procBar"></i></div></div>
+  <div id="procErr"></div>
+</section>
+
+<!-- STEP 4: review -->
+<section class="screen" data-s="review">
+  <div class="proc" style="min-height:0;text-align:center;padding:28px 18px">
+    <div class="big" id="revCount">0</div>
+    <div style="color:#fff;font-weight:700;font-size:20px;margin:2px 0 12px">messages</div>
+    <span class="badge" id="revBadge">Strong signal</span>
+  </div>
+  <label class="f" for="contactName">Who are you talking to?</label>
+  <input class="t" id="contactName" placeholder="Their first name" autocomplete="off">
+  <div id="waPick" hidden>
+    <label class="f" for="waMe">Which one is you?</label>
+    <select class="t" id="waMe"></select>
+  </div>
+  <div class="row" style="justify-content:space-between;margin:20px 0 8px">
+    <b>Check the transcript</b>
+    <div class="row"><button class="chip" id="swapSides" type="button">⇄ Swap sides</button><button class="chip" id="editTx" type="button">Edit</button></div>
+  </div>
+  <div class="tx" id="txView"></div>
+  <p class="hint">Blue is you. If sides look flipped, tap Swap. Tap Edit to delete misread lines.</p>
+  <button class="btn" id="reviewNext">Looks right →</button>
+</section>
+
+<!-- STEP 5: context -->
+<section class="screen" data-s="context">
+  <h2>Last bit of context</h2>
+  <p class="sub">All optional, but it makes the read sharper.</p>
+  <label class="f" for="myName">Your first name</label>
+  <input class="t" id="myName" placeholder="So the report can talk to you" autocomplete="given-name">
+  <label class="f" for="goal">What do you want to know?</label>
+  <textarea class="t" id="goal" placeholder="e.g. Is she actually into me? Did I do something in November? Should I ask her out properly?"></textarea>
+  <label class="f" for="extra">Anything the chat doesn't show?</label>
+  <textarea class="t" id="extra" placeholder="e.g. We've been on 6 dates. We met at work. She just got out of a relationship."></textarea>
+  <label class="f" for="lang">Report language</label>
+  <select class="t" id="lang"></select>
+  <button class="btn vio" id="makeReport">✨ Create my report</button>
+</section>
+
+<!-- REPORT -->
+<section class="screen" data-s="report"><div id="reportView"></div></section>
+
+</main>
+
+<!-- SETTINGS -->
+<div class="modal" id="settings" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+  <div class="sheet">
+    <div class="row" style="justify-content:space-between"><h2 id="setTitle">Your AI</h2><button class="iconbtn" id="closeSettings" aria-label="Close">✕</button></div>
+    <p class="sub" style="margin-bottom:6px">ReadTheRoom runs on your own API key. You pay the provider directly, usually a few cents per report.</p>
+    <label class="f" for="prov">Provider</label>
+    <select class="t" id="prov"></select>
+    <div id="baseWrap" hidden><label class="f" for="baseUrl">Base URL</label><input class="t" id="baseUrl" placeholder="https://your-endpoint/v1"></div>
+    <label class="f" for="apiKey">API key</label>
+    <input class="t" id="apiKey" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your key">
+    <p class="hint" id="keyHelp"></p>
+    <label class="f" for="model">Model</label>
+    <div class="row" style="flex-wrap:nowrap"><input class="t" id="model" list="modelList" autocomplete="off" spellcheck="false"><button class="btn ghost small" id="loadModels" type="button">Load</button></div>
+    <datalist id="modelList"></datalist>
+    <p class="hint">Must be able to read images for recordings and screenshots. Tap Load to see the models your key can use.</p>
+    <label class="row" style="gap:10px;margin-top:14px"><input type="checkbox" id="rememberKey" checked style="width:22px;height:22px"> Remember my key in this browser</label>
+    <div id="setMsg"></div>
+    <div class="row" style="margin-top:6px"><button class="btn ghost" id="testKey" type="button" style="flex:1">Test connection</button><button class="btn" id="saveSettings" type="button" style="flex:1">Save</button></div>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+'use strict';
+/* ---------------- helpers ---------------- */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/`([^`]+)`/g,'<code>$1</code>');
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+function toast(t){const el=$('#toast');el.textContent=t;el.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>el.style.display='none',2400)}
+async function copy(t){try{await navigator.clipboard.writeText(t);toast('Copied')}catch(e){toast('Copy failed: long-press to select')}}
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const niceDate=s=>{if(!s)return'';const [y,m,d]=s.split('-').map(Number);return `${d} ${['January','February','March','April','May','June','July','August','September','October','November','December'][m-1]} ${y}`};
+
+/* ---------------- config ---------------- */
+const TYPES=[
+ {id:'romantic',e:'💌',bg:'#ffb3df',t:'Romantic',s:'Crush, dating, situationship, partner, ex…'},
+ {id:'friends',e:'😂',bg:'#ffd23f',t:'Friends group',s:'Group chat, trip chat, team…'},
+ {id:'friend',e:'🫶',bg:'#8be0bd',t:'A friend',s:'Best friend, old friend, work bestie…'},
+ {id:'family',e:'🏠',bg:'#ffb58f',t:'Family',s:'Parent, sibling, family group…'},
+ {id:'work',e:'📋',bg:'#9fb3ff',t:'Work',s:'Boss, colleague, client…'},
+ {id:'other',e:'🤷',bg:'#c9b8ff',t:'Something else',s:'Roommate, neighbour, seller, anything…'}];
+const APPS=['Text messages','iMessage','WhatsApp','Instagram','Messenger','Snapchat','Telegram','Discord','Hinge','Tinder','Bumble','Other'];
+const LANGS=['English','Spanish','French','Portuguese','German','Italian','Dutch','Polish','Turkish','Arabic','Hindi','Japanese','Korean','Chinese'];
+const PROVIDERS={
+ anthropic:{name:'Claude (Anthropic)',model:'claude-sonnet-5-5',models:['claude-sonnet-5-5','claude-opus-5-5','claude-haiku-5-5'],help:'Get a key at console.anthropic.com → API Keys.'},
+ openai:{name:'ChatGPT (OpenAI)',model:'gpt-6.1-sol',base:'https://api.openai.com/v1',models:['gpt-6.1-sol','gpt-6.2-sol','gpt-6.1-terra','gpt-6-luna'],help:'Get a key at platform.openai.com → API keys.'},
+ xai:{name:'Grok (xAI)',model:'grok-4.7',base:'https://api.x.ai/v1',models:['grok-4.7','grok-latest'],help:'Get a key at console.x.ai.'},
+ gemini:{name:'Gemini (Google)',model:'gemini-flash-latest',models:['gemini-flash-latest','gemini-3.7-flash','gemini-3.6-flash'],help:'Get a free key at aistudio.google.com → Get API key.'},
+ openrouter:{name:'OpenRouter (any model)',model:'openai/gpt-4o',base:'https://openrouter.ai/api/v1',models:['openai/gpt-4o','~x-ai/grok-latest'],help:'One key for hundreds of models: openrouter.ai/keys. Tap Load to browse.'},
+ custom:{name:'Other (OpenAI-compatible)',model:'',base:'',models:[],help:'Any OpenAI-compatible endpoint, e.g. Groq, Together, Mistral, or a local Ollama at http://localhost:11434/v1.'}
+};
+if(/[?&]mock=1/.test(location.search))PROVIDERS.mock={name:'Mock (testing)',model:'mock',models:['mock'],help:'Test mode.'};
+
+/* ---------------- state ---------------- */
+const defaults={provider:'anthropic',model:PROVIDERS.anthropic.model,key:'',baseUrl:'',remember:true};
+let settings=Object.assign({},defaults,store.get('rtr.settings',{}));
+if(!PROVIDERS[settings.provider])settings.provider='anthropic';
+let sessionKey='';
+let flow=null; // current new-chat flow
+let chats=store.get('rtr.chats',[]);
+const saveChats=()=>{if(!store.set('rtr.chats',chats)){/* trim old reports if quota */chats.forEach(c=>c.reports=c.reports.slice(-2));store.set('rtr.chats',chats)}};
+const apiKey=()=>settings.remember?settings.key:sessionKey;
+
+/* ---------------- navigation ---------------- */
+const STEPS=['type','app','upload','review','context'];
+let cur='home',hist=[];
+function show(s,push=true){
+  if(push&&cur!==s)hist.push(cur);
+  cur=s;$$('.screen').forEach(x=>x.classList.toggle('on',x.dataset.s===s));
+  const i=STEPS.indexOf(s);
+  $('#prog').hidden=!(i>=0||s==='proc');
+  if(i>=0){$('#progBar').style.width=((i+1)/STEPS.length*100)+'%';$('#progTxt').textContent=`${i+1} of ${STEPS.length}`}
+  window.scrollTo(0,0);
+}
+$('#backBtn').onclick=()=>{if(cur==='proc'){if(proc.abort)proc.abort.aborted=true}const p=hist.pop()||'home';show(p==='proc'?'upload':p,false)};
+$('#goHome').onclick=()=>{hist=[];renderHome();show('home',false)};
+
+/* ---------------- home ---------------- */
+function renderHome(){
+  const el=$('#homeList');
+  if(!chats.length){el.innerHTML='';return}
+  el.innerHTML='<h2 style="font-size:22px;margin-bottom:12px">Your reads</h2><div class="list">'+chats.slice().sort((a,b)=>b.updated-a.updated).map(c=>`<button class="item" data-id="${esc(c.id)}"><span class="ini">${esc((c.contact||'?').trim().charAt(0).toUpperCase()||'?')}</span><span style="flex:1"><b>${esc(c.title||(`You & ${c.contact||'them'}`))}</b><small>${esc(c.contact||'Chat')} · ${c.msgs.length} messages · ${c.reports.length} report${c.reports.length===1?'':'s'}</small></span><span aria-hidden="true">›</span></button>`).join('')+'</div>';
+  el.querySelectorAll('.item').forEach(b=>b.onclick=()=>{const c=chats.find(x=>x.id===b.dataset.id);if(c)openChat(c)});
+}
+$('#startNew').onclick=()=>{
+  if(!apiKey()&&settings.provider!=='mock'){openSettings('Add your AI key first. It takes a minute.');return}
+  flow={id:uid(),type:null,app:null,files:[],msgs:[],contact:'',source:null};
+  $$('#typeOpts .opt').forEach(o=>o.classList.remove('sel'));$$('#appOpts .chip').forEach(o=>o.classList.remove('sel'));
+  $('#appNext').disabled=true;$('#fileInfo').innerHTML='';$('#uploadNext').disabled=true;$('#fileIn').value='';
+  ['goal','extra'].forEach(i=>$('#'+i).value='');
+  show('type');
+};
+
+/* ---------------- step 1/2 ---------------- */
+$('#typeOpts').innerHTML=TYPES.map(t=>`<button class="opt" data-id="${t.id}"><span class="ic" style="background:${t.bg}">${t.e}</span><span><b>${t.t}</b><small>${t.s}</small></span></button>`).join('');
+$$('#typeOpts .opt').forEach(b=>b.onclick=()=>{flow.type=b.dataset.id;$$('#typeOpts .opt').forEach(o=>o.classList.toggle('sel',o===b));setTimeout(()=>show('app'),140)});
+$('#appOpts').innerHTML=APPS.map(a=>`<button class="chip" data-a="${esc(a)}">${esc(a)}</button>`).join('');
+$$('#appOpts .chip').forEach(b=>b.onclick=()=>{flow.app=b.dataset.a;$$('#appOpts .chip').forEach(o=>o.classList.toggle('sel',o===b));$('#appNext').disabled=false});
+$('#appNext').onclick=()=>show('upload');
+
+/* ---------------- step 3: files ---------------- */
+const drop=$('#drop');
+['dragenter','dragover'].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.add('hot')}));
+['dragleave','drop'].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.remove('hot')}));
+drop.addEventListener('drop',ev=>setFiles([...ev.dataTransfer.files]));
+$('#fileIn').onchange=e=>setFiles([...e.target.files]);
+function setFiles(fs){
+  const vids=fs.filter(f=>f.type.startsWith('video/')||/\.(mp4|mov|webm|m4v|3gp|mkv)$/i.test(f.name));
+  const imgs=fs.filter(f=>f.type.startsWith('image/'));
+  const txts=fs.filter(f=>f.type==='text/plain'||/\.txt$/i.test(f.name));
+  let msg='';
+  if(vids.length){flow.files=[vids[0]];flow.source='video';msg=`🎬 ${vids[0].name} · ${(vids[0].size/1e6).toFixed(1)} MB`+(vids.length>1?' (using the first video)':'')}
+  else if(txts.length){flow.files=[txts[0]];flow.source='txt';msg=`📄 ${txts[0].name}`}
+  else if(imgs.length){imgs.sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));flow.files=imgs;flow.source='images';msg=`🖼️ ${imgs.length} screenshot${imgs.length>1?'s':''}`}
+  else {flow.files=[];flow.source=null;msg='That file type isn\'t supported. Use a video, screenshots, or a .txt export.'}
+  $('#shotOpts').hidden=flow.source!=='images';
+  $('#fileInfo').innerHTML=`<div class="${flow.source?'okmsg':'err'}">${esc(msg)}</div>`;
+  $('#uploadNext').disabled=!flow.source;
+}
+$('#uploadNext').onclick=()=>runRead();
+
+/* ---------------- frame extraction ---------------- */
+function bestShift(p,q,maxs){
+  const n=p.length;let best=1e9,bs=0;
+  for(let s=-maxs;s<=maxs;s++){
+    const len=n-Math.abs(s);if(len<n*0.3)continue;
+    let d=0;const a=s>=0?s:0,b=s>=0?0:-s;
+    for(let i=0;i<len;i++){d+=Math.abs(p[a+i]-q[b+i])}
+    d/=len;if(d<best){best=d;bs=s}
+  }
+  return [bs,best];
+}
+function seek(v,t){return new Promise(res=>{const done=()=>{v.removeEventListener('seeked',done);clearTimeout(h);res()};const h=setTimeout(done,4000);v.addEventListener('seeked',done);v.currentTime=t})}
+async function extractFrames(file,onProg,abort){
+  const url=URL.createObjectURL(file);const v=document.createElement('video');
+  v.muted=true;v.playsInline=true;v.preload='auto';v.src=url;
+  await new Promise((res,rej)=>{v.onloadeddata=res;v.onerror=()=>rej(new Error("This browser can't open that video. Try an MP4 recording, or upload screenshots instead."));setTimeout(()=>rej(new Error('The video took too long to open. Try a shorter recording or screenshots.')),30000)});
+  const dur=v.duration,W=v.videoWidth,H=v.videoHeight;
+  if(!W||!H||!isFinite(dur))throw new Error("Couldn't read that video.");
+  const pw=96,ph=Math.round(H*pw/W);
+  const pc=document.createElement('canvas');pc.width=pw;pc.height=ph;const px=pc.getContext('2d',{willReadFrequently:true});
+  const fw=Math.min(760,W),fh=Math.round(H*fw/W);
+  const fc=document.createElement('canvas');fc.width=fw;fc.height=fh;const fx=fc.getContext('2d');
+  const t0=Math.round(ph*0.11),t1=Math.round(ph*0.87),L=t1-t0;
+  const fps=7,times=[];for(let t=0.05;t<dur-0.05;t+=1/fps)times.push(t);times.push(Math.max(0,dur-0.05));
+  const prof=()=>{const d=px.getImageData(0,t0,pw,L).data;const out=new Float32Array(L);for(let y=0;y<L;y++){let s=0;for(let x=0;x<pw;x++){const i=(y*pw+x)*4;s+=d[i]*.3+d[i+1]*.59+d[i+2]*.11}out[y]=s/pw}return out};
+  const grab=async()=>{fx.drawImage(v,0,0,fw,fh);return await new Promise(r=>fc.toBlob(b=>r(b),'image/jpeg',0.82))};
+  const kept=[];let prevP=null,prevBlob=null,prevKept=false,acc=0,total=0;
+  for(let i=0;i<times.length;i++){
+    if(abort&&abort.aborted)throw new Error('cancelled');
+    await seek(v,times[i]);
+    px.drawImage(v,0,0,pw,ph);const p=prof();const blob=await grab();
+    if(!prevP){kept.push(blob);prevKept=true}
+    else{
+      const [s,d]=bestShift(prevP,p,Math.round(L*0.6));total+=s;
+      if(d>16&&Math.abs(s)<3){ // screen changed without scrolling
+        if(!prevKept)kept.push(prevBlob);kept.push(blob);acc=0;prevKept=true;
+      }else if(Math.abs(acc+s)>L*0.55&&!prevKept){kept.push(prevBlob);acc=s;prevKept=Math.abs(s)>L*0.55?(kept.push(blob),acc=0,true):false}
+      else{acc+=s;prevKept=false;if(Math.abs(acc)>L*0.55){kept.push(blob);acc=0;prevKept=true}}
+    }
+    if(i===times.length-1&&!prevKept)kept.push(blob);
+    prevP=p;prevBlob=blob;
+    onProg&&onProg((i+1)/times.length,kept.length,dur);
+    if(kept.length>=140)break;
+  }
+  URL.revokeObjectURL(url);
+  // total<0 => content moved down => user scrolled up (newest -> oldest): reverse to oldest-first
+  if(total<0)kept.reverse();
+  return {frames:await Promise.all(kept.map(blobToB64)),dur,scrolledUp:total<0};
+}
+function blobToB64(b){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(b)})}
+async function imageToB64(file){
+  const bmp=await createImageBitmap(file);const w=Math.min(900,bmp.width),h=Math.round(bmp.height*w/bmp.width);
+  const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(bmp,0,0,w,h);
+  return await blobToB64(await new Promise(r=>c.toBlob(r,'image/jpeg',0.85)));
+}
+
+/* ---------------- LLM ---------------- */
+async function callLLM({system,parts,maxTokens=8000,json=true,signal}){
+  const P=settings.provider,model=settings.model||PROVIDERS[P].model,key=apiKey();
+  if(P==='mock'){if(!window.mockLLM)throw new Error('No mock');return await window.mockLLM({system,parts})}
+  if(!key)throw new Error('No API key set. Open settings (⚙) and add one.');
+  if(!model)throw new Error('No model set. Open settings (⚙) and choose one.');
+  let res,data;
+  const go=async(url,opt)=>{try{res=await fetch(url,Object.assign({signal},opt))}catch(e){throw new Error(`Couldn't reach ${PROVIDERS[P].name}. Check your connection${P==='custom'?' and the base URL':''}. (${e.message})`)}
+    const txt=await res.text();try{data=JSON.parse(txt)}catch(e){data={raw:txt}}
+    if(!res.ok){const m=data?.error?.message||data?.error?.type||data?.message||data?.raw||res.statusText;
+      let hint='';if(res.status===401||res.status===403)hint=' Check that your API key is correct.';else if(res.status===404)hint=' Check the model name in settings.';else if(res.status===429)hint=' You hit a rate or credit limit. Wait a minute or check your billing.';
+      throw new Error(`${PROVIDERS[P].name} error ${res.status}: ${String(m).slice(0,300)}.${hint}`)}};
+  if(P==='anthropic'){
+    const content=parts.map(p=>p.type==='image'?{type:'image',source:{type:'base64',media_type:p.mime||'image/jpeg',data:p.data}}:{type:'text',text:p.text});
+    await go('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model,max_tokens:maxTokens,system,messages:[{role:'user',content}]})});
+    if(data.stop_reason==='max_tokens')console.warn('max_tokens reached');
+    return (data.content||[]).filter(c=>c.type==='text').map(c=>c.text).join('');
+  }
+  if(P==='gemini'){
+    const ps=parts.map(p=>p.type==='image'?{inline_data:{mime_type:p.mime||'image/jpeg',data:p.data}}:{text:p.text});
+    const gc={maxOutputTokens:maxTokens};if(json)gc.responseMimeType='application/json';
+    await go(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model.replace(/^models\//,''))}:generateContent`,{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':key},body:JSON.stringify({systemInstruction:{parts:[{text:system}]},contents:[{role:'user',parts:ps}],generationConfig:gc})});
+    const c=data.candidates?.[0];if(!c)throw new Error('Gemini returned nothing'+(data.promptFeedback?.blockReason?` (blocked: ${data.promptFeedback.blockReason})`:'')+'.');
+    return (c.content?.parts||[]).filter(p=>!p.thought).map(p=>p.text||'').join('');
+  }
+  // OpenAI-compatible
+  const base=(P==='custom'?settings.baseUrl:PROVIDERS[P].base).replace(/\/+$/,'');
+  const content=parts.map(p=>p.type==='image'?{type:'image_url',image_url:{url:`data:${p.mime||'image/jpeg'};base64,${p.data}`}}:{type:'text',text:p.text});
+  const body={model,messages:[{role:'system',content:system},{role:'user',content}]};
+  if(P==='openai')body.max_completion_tokens=Math.max(maxTokens,16000);else body.max_tokens=maxTokens;
+  const headers={'content-type':'application/json','authorization':'Bearer '+key};
+  if(P==='openrouter'){headers['HTTP-Referer']=location.origin.startsWith('http')?location.origin:'https://readtheroom.app';headers['X-Title']='ReadTheRoom'}
+  await go(base+'/chat/completions',{method:'POST',headers,body:JSON.stringify(body)});
+  const m=data.choices?.[0]?.message;let t=m?.content;
+  if(Array.isArray(t))t=t.map(x=>x.text||'').join('');
+  if(!t&&m?.refusal)throw new Error('The model declined: '+m.refusal);
+  return t||'';
+}
+function parseJSON(t){
+  t=String(t||'').trim().replace(/^```(?:json)?\s*/i,'').replace(/```\s*$/,'');
+  const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<a)throw new Error('no JSON');
+  const s=t.slice(a,b+1);
+  try{return JSON.parse(s)}catch(e){return JSON.parse(s.replace(/,\s*([}\]])/g,'$1'))}
+}
+async function callJSON(req,tries=2){
+  let last;for(let i=0;i<tries;i++){
+    const t=await callLLM(i?Object.assign({},req,{parts:req.parts.concat([{type:'text',text:'IMPORTANT: Your last reply was not valid JSON. Reply with ONLY the JSON object, no other text.'}])}):req);
+    try{return parseJSON(t)}catch(e){last=t}
+  }
+  throw new Error('The AI replied in an unexpected format. Try again, or pick a stronger model in settings.\n\n'+String(last).slice(0,200));
+}
+async function pool(items,n,fn){const out=new Array(items.length);let i=0;await Promise.all(Array.from({length:Math.min(n,items.length)},async()=>{while(i<items.length){const k=i++;out[k]=await fn(items[k],k)}}));return out}
+
+/* ---------------- OCR / transcription ---------------- */
+function ocrSystem(){
+  const today=ymd(new Date());
+  return `You transcribe screenshots of a messaging app into structured JSON. Accuracy matters more than anything.
+The images are consecutive, overlapping frames from ONE screen recording or set of screenshots of a single chat, already ordered from OLDEST content to NEWEST content. Read them as one continuous chat.
+Rules:
+- Output every message exactly once, in chronological order (top to bottom, frame by frame). Messages repeated across overlapping frames must appear ONCE.
+- "me" = the phone owner: messages on the RIGHT side (usually coloured bubbles). "them" = messages on the LEFT. In a group chat, use the sender name shown above left-side bubbles instead of "them".
+- Copy text verbatim (keep typos, slang, emoji). Do not summarize or fix spelling.
+- Skip anything that is not a message: the input bar, keyboard, app header, "typing…", read receipts, reactions, notification banners, the scroll-to-bottom button.
+- Photos/videos/stickers/GIFs/voice notes/links: output a message with "media" set ("photo","video","sticker","gif","voice","link","file") and "text" = any caption or the link title, else "".
+- Skip a message cut off at the very top or bottom of a frame if its full version is visible in another frame; if it's only partly visible anywhere, include the readable part.
+- Date/time separators in the chat (e.g. "Wednesday, Nov 18 • 9:50 AM", "Yesterday", "Saturday 9:59 AM", "12/03/2025") become items with "k":"d". Put the exact text in "raw" and your best ISO date-time in "iso" (YYYY-MM-DDTHH:MM). Today is ${today}; a weekday alone means the most recent such day before today; dates without a year are the most recent past occurrence.
+- If a message shows its own timestamp, put it in "time" (as shown).
+Return ONLY this JSON:
+{"contact":"name in the chat header, or null","items":[{"k":"d","raw":"...","iso":"..."},{"k":"m","from":"me","text":"...","time":null,"media":null}]}`;
+}
+const norm=s=>String(s||'').toLowerCase().normalize('NFKD').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+function lev(a,b){if(a===b)return 0;if(!a.length)return b.length;if(!b.length)return a.length;let p=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[b.length]}
+function sim(a,b){a=norm(a);b=norm(b);if(a===b)return 1;if(!a||!b)return 0;if(a.length>200||b.length>200)return a.slice(0,120)===b.slice(0,120)?0.95:(a.includes(b)||b.includes(a)?0.9:0);const m=Math.max(a.length,b.length);let s=1-lev(a,b)/m;if(Math.min(a.length,b.length)>=12&&(a.includes(b)||b.includes(a)))s=Math.max(s,0.9);return s}
+function same(x,y){if(x.k!==y.k)return false;if(x.k==='d')return norm(x.raw)===norm(y.raw)||(x.iso&&x.iso===y.iso);return x.from===y.from&&(sim(x.text,y.text)>=0.82||(!x.text&&!y.text&&x.media===y.media))}
+function mergeItems(acc,nx){
+  if(!acc.length)return nx.slice();if(!nx.length)return acc;
+  const maxK=Math.min(acc.length,nx.length,60);
+  for(let k=maxK;k>=1;k--){let miss=0;const allow=k>=6?Math.floor(k*0.2):0;
+    for(let j=0;j<k;j++){if(!same(acc[acc.length-k+j],nx[j])&&++miss>allow)break}
+    if(miss<=allow&&same(acc[acc.length-1],nx[k-1]))return acc.concat(nx.slice(k));}
+  for(let back=0;back<Math.min(6,acc.length);back++){const a=acc[acc.length-1-back];if(a.k!=='m'||norm(a.text).length<4)continue;
+    const idx=nx.findIndex(x=>same(x,a));if(idx>=0)return acc.slice(0,acc.length-back).concat(nx.slice(idx));}
+  return acc.concat(nx);
+}
+function parseSep(raw,ref,prev){
+  if(!raw)return null;const r=raw.toLowerCase();const base=new Date(ref);base.setHours(12,0,0,0);
+  let d=null;
+  const tm=raw.match(/(\d{1,2})[:.](\d{2})\s*([ap])\.?\s?m\.?/i)||raw.match(/\b(\d{1,2})[:.](\d{2})\b/);
+  if(/\btoday\b/.test(r))d=new Date(base);else if(/\byesterday\b/.test(r)){d=new Date(base);d.setDate(d.getDate()-1)}
+  if(!d){let m=raw.match(/(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/);if(m)d=new Date(+m[1],m[2]-1,+m[3],12)}
+  if(!d){let m=raw.match(/(\d{1,2})[\/.](\d{1,2})[\/.](\d{2,4})/);if(m){let a=+m[1],b=+m[2],y=+m[3];if(y<100)y+=2000;d=a>12?new Date(y,b-1,a,12):new Date(y,a-1,b,12)}}
+  if(!d){const mi=MONTHS.findIndex(mm=>new RegExp('\\b'+mm,'i').test(raw));if(mi>=0){const dm=raw.match(new RegExp(MONTHS[mi]+'[a-z]*\\.?\\s+(\\d{1,2})','i'))||raw.match(new RegExp('(\\d{1,2})(?:st|nd|rd|th)?\\s+'+MONTHS[mi],'i'));const ym=raw.match(/\b(20\d\d)\b/);if(dm){d=new Date(ym?+ym[1]:base.getFullYear(),mi,+dm[1],12);if(!ym&&d>base)d.setFullYear(d.getFullYear()-1)}}}
+  if(!d){const wd=['sun','mon','tue','wed','thu','fri','sat'].findIndex(w=>new RegExp('\\b'+w,'i').test(raw));if(wd>=0){d=new Date(base);let k=0;do{d.setDate(d.getDate()-1);k++}while(d.getDay()!==wd&&k<8)}}
+  if(!d)return null;
+  if(tm){let h=+tm[1];const mi=+tm[2];if(tm[3]){const pm=tm[3].toLowerCase()==='p';if(h===12)h=pm?12:0;else if(pm)h+=12}d.setHours(h,mi,0,0)}
+  return d;
+}
+function buildMessages(items,ref){
+  const out=[];let curD=null,sess=0,lastTs=null;
+  for(const it of items){
+    if(it.k==='d'){let d=null;
+      if(it.iso&&/^\d{4}-\d{2}-\d{2}/.test(it.iso)){d=new Date(it.iso.length<=10?it.iso+'T12:00':it.iso);if(isNaN(d))d=null;else if(d>new Date(ref.getTime()+864e5))d.setFullYear(d.getFullYear()-1)}
+      if(!d)d=parseSep(it.raw,ref);
+      if(d){curD=d;lastTs=null}sess++;continue}
+    if(it.k!=='m')continue;
+    const text=String(it.text||'').trim();if(!text&&!it.media)continue;
+    let ts=curD?new Date(curD):null;
+    if(ts&&it.time&&/\d{1,2}[:.]\d{2}/.test(it.time)){const tt=parseSep('today '+it.time,ref);if(tt)ts.setHours(tt.getHours(),tt.getMinutes())}
+    if(ts&&lastTs&&it.time&&(ts-lastTs)>4*3600e3)sess++;
+    if(ts&&it.time)lastTs=ts;
+    out.push({from:it.from==='me'?'me':(it.from||'them'),text,media:it.media||null,ts:ts?ts.toISOString():null,sess});
+  }
+  // fix out-of-order dates: if a date goes backwards a lot, keep but don't crash
+  return out;
+}
+async function transcribeImages(frames,onStep,abort){
+  const B=6,batches=[];for(let i=0;i<frames.length;i+=B-1){batches.push(frames.slice(i,i+B));if(i+B>=frames.length)break}
+  let done=0;let contact=null;
+  const results=await pool(batches,3,async(b,bi)=>{
+    if(abort.aborted)throw new Error('cancelled');
+    const parts=[{type:'text',text:`App: ${flow.app||'unknown'}. Chat type: ${flow.type}. Frames ${bi*(B-1)+1}–${bi*(B-1)+b.length} of ${frames.length} (oldest content first).`}].concat(b.map(d=>({type:'image',data:d,mime:'image/jpeg'})));
+    const j=await callJSON({system:ocrSystem(),parts,maxTokens:8000,signal:abort.signal});
+    if(j.contact&&!contact)contact=j.contact;
+    done++;onStep(done,batches.length);
+    return Array.isArray(j.items)?j.items.filter(x=>x&&(x.k==='m'||x.k==='d')):[];
+  });
+  let items=[];for(const r of results)items=mergeItems(items,r);
+  // drop exact consecutive duplicates
+  items=items.filter((x,i)=>!(i&&same(x,items[i-1])&&x.k==='m'&&norm(x.text).length>3));
+  return {items,contact};
+}
+/* WhatsApp export */
+function parseWhatsApp(txt){
+  const lines=txt.replace(/\u200e|\u202f/g,' ').split(/\r?\n/);
+  const re=/^\[?(\d{1,4}[\/.\-]\d{1,2}[\/.\-]\d{1,4}),?\s+(\d{1,2}[:.]\d{2}(?:[:.]\d{2})?(?:\s?[APap]\.?\s?[Mm]\.?)?)\]?\s*(?:[-–]\s*)?([^:]{1,60}?):\s?(.*)$/;
+  const raw=[];for(const l of lines){const m=l.match(re);if(m)raw.push({d:m[1],t:m[2],who:m[3].trim(),text:m[4]});else if(raw.length&&l.trim())raw[raw.length-1].text+='\n'+l}
+  if(!raw.length)return null;
+  let dmy=false;for(const r of raw){const p=r.d.split(/[\/.\-]/).map(Number);if(p[0]>31)break;if(p[0]>12){dmy=true;break}if(p[1]>12){dmy=false;break}}
+  const msgs=[];let last=null,sess=0;
+  for(const r of raw){const p=r.d.split(/[\/.\-]/).map(Number);let y,mo,da;if(p[0]>31){[y,mo,da]=p}else{[da,mo]=dmy?[p[0],p[1]]:[p[1],p[0]];y=p[2]<100?2000+p[2]:p[2]}
+    const tm=r.t.match(/(\d{1,2})[:.](\d{2})/);let h=+tm[1];const ap=r.t.match(/([ap])\.?\s?m/i);if(ap){const pm=ap[1].toLowerCase()==='p';if(h===12)h=pm?12:0;else if(pm)h+=12}
+    const ts=new Date(y,mo-1,da,h,+tm[2]);if(last&&ts-last>4*3600e3)sess++;last=ts;
+    let text=r.text.trim(),media=null;if(/<media omitted>|omitted>|\b(image|video|audio|sticker|GIF) omitted/i.test(text)){media=/video/i.test(text)?'video':/audio/i.test(text)?'voice':/sticker/i.test(text)?'sticker':'photo';text=''}
+    if(/^(this message was deleted|you deleted this message)$/i.test(text))continue;
+    msgs.push({from:r.who,text,media,ts:ts.toISOString(),sess});}
+  return msgs;
+}
+
+/* ---------------- processing screen ---------------- */
+const proc={abort:null};
+function pline(t,dim){const el=document.createElement('div');el.className='pl'+(dim?' dim':'');el.textContent=t;$('#procLines').appendChild(el);const all=$$('#procLines .pl');if(all.length>5)all[0].remove();return el}
+const pbar=f=>$('#procBar').style.width=Math.round(f*100)+'%';
+async function runRead(){
+  show('proc');$('#procLines').innerHTML='';$('#procErr').innerHTML='';pbar(0);
+  const ab={aborted:false,ctrl:new AbortController()};ab.signal=ab.ctrl.signal;proc.abort=ab;
+  try{
+    let items=null,contact=null,msgs=null;
+    if(flow.source==='txt'){
+      pline('Opening your export');const txt=await flow.files[0].text();msgs=parseWhatsApp(txt);
+      if(!msgs||!msgs.length)throw new Error("Couldn't find messages in that file. It should be a WhatsApp “Export chat” .txt (without media).");
+      pbar(1);pline(`Found ${msgs.length} messages`);
+      flow.people=[...new Set(msgs.map(m=>m.from))];flow.waRaw=msgs;
+    }else{
+      let frames;
+      if(flow.source==='video'){
+        const l=pline('Opening your video');
+        const r=await extractFrames(flow.files[0],(f,k,dur)=>{pbar(f*0.35);l.textContent=`${Math.round(dur)}s of scrolling. Pulling out keyframes… ${k}`},ab);
+        frames=r.frames;pline(`${frames.length} keyframes${r.scrolledUp?' (you scrolled up, flipping to oldest-first)':''}`);
+      }else{
+        pline(`Preparing ${flow.files.length} screenshot${flow.files.length>1?'s':''}`);
+        frames=[];for(let i=0;i<flow.files.length;i++){frames.push(await imageToB64(flow.files[i]));pbar(i/flow.files.length*0.3)}
+        if($('#shotsReverse').checked)frames.reverse();
+      }
+      if(!frames.length)throw new Error('No frames found.');
+      const l2=pline('Reading the messages…');
+      const r=await transcribeImages(frames,(d,n)=>{pbar(0.35+0.6*d/n);l2.textContent=`Reading the messages… ${d} of ${n}`},ab);
+      items=r.items;contact=r.contact;
+      msgs=buildMessages(items,new Date());
+      pline(`Putting ${msgs.length} messages back in order`);
+    }
+    if(ab.aborted)return;
+    if(msgs.length<3)throw new Error(`Only ${msgs.length} message${msgs.length===1?'':'s'} could be read. Try a clearer recording (scroll slower), or check that your model can read images.`);
+    pbar(1);pline('All read ✓');
+    flow.msgs=msgs;flow.contact=(contact&&contact!=='null'?String(contact).split(/\s+/)[0]:'')||'';
+    await sleep(500);setupReview();show('review');
+    hist=hist.filter(x=>x!=='proc');
+  }catch(e){
+    if(e.message==='cancelled'||e.name==='AbortError')return;
+    console.error(e);$('#procErr').innerHTML=`<div class="err">${esc(e.message)}</div><button class="btn ghost" id="procBack">← Back</button>`;
+    $('#procBack').onclick=()=>show('upload',false);
+  }
+}
+
+/* ---------------- review ---------------- */
+function quality(msgs){const days=new Set(msgs.filter(m=>m.ts).map(m=>m.ts.slice(0,10))).size;const n=msgs.length;
+  if(n>=150||(n>=80&&days>=10))return['Strong signal','#0d7a52'];if(n>=50)return['Good signal','#3a5bd9'];return['Weak signal','#b0123b']}
+let editMode=false;
+function setupReview(){
+  editMode=false;$('#txView').classList.remove('edit');$('#editTx').textContent='Edit';
+  const isWA=flow.source==='txt';$('#waPick').hidden=!isWA;$('#swapSides').hidden=isWA;
+  if(isWA){
+    const ppl=flow.people;const counts=ppl.map(p=>flow.waRaw.filter(m=>m.from===p).length);
+    $('#waMe').innerHTML=ppl.map((p,i)=>`<option value="${esc(p)}">${esc(p)} (${counts[i]})</option>`).join('');
+    const applyWA=()=>{const me=$('#waMe').value;flow.msgs=flow.waRaw.map(m=>Object.assign({},m,{from:m.from===me?'me':(ppl.length<=2?'them':m.from)}));if(ppl.length<=2)flow.contact=(ppl.find(p=>p!==me)||'').split(/\s+/)[0];$('#contactName').value=flow.contact;renderTx()};
+    $('#waMe').onchange=applyWA;applyWA();
+  }
+  $('#contactName').value=flow.contact||'';renderTx();
+}
+function renderTx(){
+  const msgs=flow.msgs;$('#revCount').textContent=msgs.length;const [q,c]=quality(msgs);$('#revBadge').textContent=q;$('#revBadge').style.color=c;
+  const name=$('#contactName').value||'Them';let lastDay='';
+  $('#txView').innerHTML=msgs.map((m,i)=>{const day=m.ts?m.ts.slice(0,10):'';let sep='';if(day&&day!==lastDay){sep=`<div class="daysep">${esc(niceDate(day))}</div>`;lastDay=day}
+    const who=m.from==='me'?'':(m.from==='them'?'':`<span class="who">${esc(m.from)}</span>`);
+    return sep+`<div class="bub ${m.from==='me'?'me':'them'}">${who}${m.media?`<span class="media">[${esc(m.media)}]</span> `:''}${esc(m.text)}<button class="x" data-i="${i}" aria-label="Delete message">×</button></div>`}).join('');
+  $$('#txView .x').forEach(b=>b.onclick=()=>{flow.msgs.splice(+b.dataset.i,1);renderTx()});
+}
+$('#editTx').onclick=()=>{editMode=!editMode;$('#txView').classList.toggle('edit',editMode);$('#editTx').textContent=editMode?'Done':'Edit'};
+$('#swapSides').onclick=()=>{flow.msgs.forEach(m=>{if(m.from==='me')m.from='them';else if(m.from==='them')m.from='me'});renderTx();toast('Sides swapped')};
+$('#reviewNext').onclick=()=>{flow.contact=$('#contactName').value.trim()||'Them';$('#myName').value=store.get('rtr.myName','');show('context')};
+$('#lang').innerHTML=LANGS.map(l=>`<option>${l}</option>`).join('');
+$('#lang').value=store.get('rtr.lang','English');
+
+/* ---------------- stats ---------------- */
+const STOP=new Set(('a an the and or but if so to of in on at for with from by as is are was were be been being am i im i\'m me my mine you your yours u ur he she it its we us our they them their this that these those there here what when where who why how not no yes yeah ok okay k do did does done dont don\'t doesnt didnt cant can\'t can could would should will wont just like get got go going gonna wanna want lol haha hahaha lmao omg oh ah um uh too very really all any some one two up down out about then than also have has had having make made know think see let lets let\'s im ill i\'ll ive i\'ve youre you\'re thats that\'s its it\'s whats what\'s sure good well back now still yea yep nah hey hi hello thanks thank ya r n b 2 4 de la el que y en lo un una es se por con para mi te tu yo').split(' '));
+function topWords(msgs,n=3){const c={};for(const m of msgs)for(const w of norm(m.text).split(' '))if(w.length>2&&!STOP.has(w)&&!/^\d+$/.test(w))c[w]=(c[w]||0)+1;return Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,n).map(x=>x[0])}
+const EMO=/\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic}|\p{Emoji_Modifier})*/gu;
+function topEmoji(msgs,n=3){const c={};for(const m of msgs)for(const e of (m.text.match(EMO)||[]))c[e]=(c[e]||0)+1;return Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,n).map(x=>x[0])}
+const wc=t=>(String(t).trim().match(/\S+/g)||[]).length;
+function computeStats(msgs,contact){
+  const people=[...new Set(msgs.map(m=>m.from))].sort((a,b)=>(a==='me'?-1:b==='me'?1:0));
+  const label=p=>p==='me'?'You':p==='them'?contact:p;
+  const by={};people.forEach(p=>by[p]=msgs.filter(m=>m.from===p));
+  const total=msgs.length;
+  // sessions/starters
+  const sessFirst={};for(const m of msgs)if(!(m.sess in sessFirst))sessFirst[m.sess]=m.from;
+  const starters={};Object.values(sessFirst).forEach(p=>starters[p]=(starters[p]||0)+1);
+  const nSess=Object.keys(sessFirst).length;
+  // unanswered sessions: sessions where only one person spoke
+  const sessPeople={};msgs.forEach(m=>{(sessPeople[m.sess]=sessPeople[m.sess]||new Set()).add(m.from)});
+  const unanswered={};Object.entries(sessPeople).forEach(([s,set])=>{if(set.size===1){const p=[...set][0];unanswered[p]=(unanswered[p]||0)+1}});
+  // days
+  const perDay={};msgs.forEach(m=>{if(m.ts){const d=ymd(new Date(m.ts));perDay[d]=(perDay[d]||0)+1}});
+  const days=Object.keys(perDay).sort();
+  let record=null;for(const d of days)if(!record||perDay[d]>record[1])record=[d,perDay[d]];
+  let streak=0,run=0,silence=0;for(let i=0;i<days.length;i++){if(i){const gap=Math.round((new Date(days[i]+'T12:00')-new Date(days[i-1]+'T12:00'))/864e5);if(gap===1)run++;else{run=1;silence=Math.max(silence,gap-1)}}else run=1;streak=Math.max(streak,run)}
+  const longest={};people.forEach(p=>{let b=null;for(const m of by[p])if(!b||wc(m.text)>wc(b.text))b=m;longest[p]=b});
+  const questions={};people.forEach(p=>questions[p]=by[p].filter(m=>/\?/.test(m.text)).length);
+  const avgWords={};people.forEach(p=>avgWords[p]=by[p].length?+(by[p].reduce((s,m)=>s+wc(m.text),0)/by[p].length).toFixed(1):0);
+  // reply times (only when per-message timestamps exist)
+  const rt={};const hasTimes=msgs.filter(m=>m.ts).length>msgs.length*0.8&&new Set(msgs.map(m=>m.ts)).size>msgs.length*0.5;
+  if(hasTimes){for(let i=1;i<msgs.length;i++){const a=msgs[i-1],b=msgs[i];if(a.from!==b.from&&a.ts&&b.ts){const g=(new Date(b.ts)-new Date(a.ts))/6e4;if(g>=0&&g<24*60)(rt[b.from]=rt[b.from]||[]).push(g)}}}
+  const medRT={};Object.entries(rt).forEach(([p,a])=>{a.sort((x,y)=>x-y);medRT[p]=Math.round(a[Math.floor(a.length/2)])});
+  return {people,labels:Object.fromEntries(people.map(p=>[p,label(p)])),total,count:Object.fromEntries(people.map(p=>[p,by[p].length])),
+    share:Object.fromEntries(people.map(p=>[p,Math.round(by[p].length/total*100)])),
+    starters:Object.fromEntries(people.map(p=>[p,nSess?Math.round((starters[p]||0)/nSess*100):0])),sessions:nSess,unanswered,
+    perDay,firstDay:days[0]||null,lastDay:days[days.length-1]||null,activeDays:days.length,record,streak,silence,
+    longest:Object.fromEntries(people.map(p=>[p,longest[p]?{text:longest[p].text,words:wc(longest[p].text),day:longest[p].ts?ymd(new Date(longest[p].ts)):null}:null])),
+    words:Object.fromEntries(people.map(p=>[p,topWords(by[p])])),emoji:Object.fromEntries(people.map(p=>[p,topEmoji(by[p])])),
+    questions,avgWords,medianReplyMin:medRT};
+}
+const COLORS=['#ff8fe0','#ffc400','#6fd3a6','#7aa2ff','#ff9a6b','#b79bff'];
+function statsHTML(st,msgs){
+  const P=st.people.slice(0,6),col=p=>COLORS[st.people.indexOf(p)%COLORS.length];
+  const lbl=p=>esc(st.labels[p]);
+  let h='<div class="stats">';
+  // heatmap
+  if(st.firstDay){
+    const f=new Date(st.firstDay+'T12:00'),l=new Date(st.lastDay+'T12:00');
+    let months=[];const m0=new Date(f.getFullYear(),f.getMonth(),1);for(let d=new Date(m0);d<=l;d.setMonth(d.getMonth()+1))months.push(new Date(d));
+    if(months.length>12)months=months.slice(-12);
+    const max=Math.max(...Object.values(st.perDay));
+    const yrs=[...new Set(months.map(d=>d.getFullYear()))].join('–');
+    h+=`<div class="heat"><h3 style="color:#fff3c4">Your messages, day by day</h3><div class="yr">${esc(yrs)} · brighter = more messages</div><div class="hm">`+months.map(m=>{const dim=new Date(m.getFullYear(),m.getMonth()+1,0).getDate();let r=`<span>${MONTHS[m.getMonth()][0]}</span>`;for(let d=1;d<=31;d++){if(d>dim){r+='<i class="na"></i>';continue}const k=ymd(new Date(m.getFullYear(),m.getMonth(),d));const v=st.perDay[k]||0;r+=v?`<i title="${k}: ${v}" style="background:rgba(255,206,92,${(0.3+0.7*v/max).toFixed(2)})"></i>`:'<i></i>'}return r}).join('')+'</div></div>';
+  }
+  h+=`<div class="sc" style="background:var(--mint)"><h3>Messages</h3><div class="two">${P.map(p=>`<div><span class="dot" style="background:${col(p)}"></span><b>${lbl(p)}</b><div class="num">${st.count[p]}</div></div>`).join('')}</div></div>`;
+  const bars=(obj,suffix='%')=>P.map(p=>`<div class="hbar"><span>${lbl(p)}</span><span class="tr"><i style="width:${Math.min(100,obj[p]||0)}%;background:${col(p)}"></i></span><span>${obj[p]||0}${suffix}</span></div>`).join('');
+  h+=`<div class="sc" style="background:var(--lilac)"><h3>Share of voice</h3>${bars(st.share)}</div>`;
+  if(st.sessions>1)h+=`<div class="sc" style="background:var(--pink)"><h3>Who starts the conversation</h3>${bars(st.starters)}<p class="hint" style="color:inherit;opacity:.75">Across ${st.sessions} separate conversations.${Object.entries(st.unanswered).filter(([p])=>P.includes(p)).map(([p,n])=>` ${lbl(p)} went unanswered ${n}×.`).join('')}</p></div>`;
+  if(st.record)h+=`<div class="sc" style="background:var(--peach)"><h3>Record day</h3><div class="num">${st.record[1]}<small>messages on ${esc(niceDate(st.record[0]))}</small></div></div>`;
+  if(st.activeDays>1)h+=`<div class="two"><div class="sc" style="background:var(--mint)"><h3>Streak</h3><div class="num">${st.streak}<small>day${st.streak===1?'':'s'}</small></div></div><div class="sc" style="background:var(--pink)"><h3>Longest silence</h3><div class="num">${st.silence}<small>day${st.silence===1?'':'s'}</small></div></div></div>`;
+  h+=`<div class="sc" style="background:var(--lemon)"><h3>Effort</h3>${P.map(p=>`<div class="hbar" style="grid-template-columns:minmax(0,1fr) auto"><span>${lbl(p)}</span><span style="text-align:right;font-weight:500">${st.avgWords[p]} words/msg · ${st.questions[p]} questions${st.medianReplyMin[p]!=null?` · replies in ~${st.medianReplyMin[p]<60?st.medianReplyMin[p]+'m':Math.round(st.medianReplyMin[p]/60)+'h'}`:''}</span></div>`).join('')}</div>`;
+  h+=`<div class="sc" style="background:#efe9df"><h3>The longest message</h3>${P.filter(p=>st.longest[p]).map(p=>`<div style="margin-bottom:12px"><b>${lbl(p)}</b> · ${st.longest[p].words} words${st.longest[p].day?` · ${esc(niceDate(st.longest[p].day))}`:''}<div class="bub ${p==='me'?'me':'them'}" style="margin-top:6px;max-height:9.5em;overflow:hidden">${esc(st.longest[p].text)}</div></div>`).join('')}</div>`;
+  const first=msgs.slice(0,5),last=msgs.slice(-5);
+  const mini=arr=>arr.map(m=>`<div class="bub ${m.from==='me'?'me':'them'}">${m.media?`<span class="media">[${esc(m.media)}]</span> `:''}${esc(m.text)}</div>`).join('');
+  h+=`<div class="sc" style="background:#efe9df"><h3>Where it starts${st.firstDay?` · ${esc(niceDate(st.firstDay))}`:''}</h3>${mini(first)}</div>`;
+  h+=`<div class="sc" style="background:#efe9df"><h3>And where it is now${st.lastDay?` · ${esc(niceDate(st.lastDay))}`:''}</h3>${mini(last)}</div>`;
+  h+=`<div class="sc" style="background:var(--mint)"><h3>Most used words</h3><div class="words">${P.slice(0,2).map(p=>`<div><span class="dot" style="background:${col(p)}"></span>${lbl(p)}${(st.words[p]||[]).map(w=>`<div>${esc(w)}</div>`).join('')||'<div>—</div>'}</div>`).join('')}</div></div>`;
+  if(P.some(p=>st.emoji[p].length))h+=`<div class="sc" style="background:var(--lemon)"><h3>Most used emojis</h3><div class="words">${P.slice(0,2).map(p=>`<div><span class="dot" style="background:${col(p)}"></span>${lbl(p)}<div class="emo">${st.emoji[p].map(esc).join('<br>')||'—'}</div></div>`).join('')}</div></div>`;
+  return h+'</div>';
+}
+
+/* ---------------- report ---------------- */
+const PATHS={
+  romantic:{escalate:['Escalate','💚'],hold:['Hold steady','🟡'],walk_away:['Walk away','🚪']},
+  default:{escalate:['Lean in','💚'],hold:['Keep it as is','🟡'],walk_away:['Step back','🚪']}};
+const pathLabel=(type,k)=>(PATHS[type]||PATHS.default)[k]||PATHS.default[k]||[k,''];
+function transcriptText(msgs,contact,me){
+  let out=[],lastDay='';const nm=p=>p==='me'?(me||'ME').toUpperCase():(p==='them'?contact.toUpperCase():p.toUpperCase());
+  for(const m of msgs){const d=m.ts?new Date(m.ts):null;const day=d?ymd(d):'';if(day&&day!==lastDay){out.push(`--- ${day} ---`);lastDay=day}
+    const t=d&&(d.getHours()||d.getMinutes())?`[${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}] `:'';
+    out.push(`${t}${nm(m.from)}: ${m.media?`[${m.media}] `:''}${m.text.replace(/\n/g,' / ')}`)}
+  let s=out.join('\n');if(s.length>120000)s='[…earlier messages trimmed…]\n'+s.slice(-120000);return s;
+}
+function reportSystem(c){
+  const tl=TYPES.find(t=>t.id===c.type)?.t||'Chat';
+  const L=k=>pathLabel(c.type,k)[0];
+  return `You are ReadTheRoom: a sharp, perceptive, funny and honest friend who has read thousands of chats and can't be fooled. You've just read the user's ${tl.toLowerCase()} chat with ${c.contact}. Write the full report the user would pay for, but free.
+
+How to read:
+- Ground every claim in the transcript and the computed stats. Quote real messages word-for-word as evidence. NEVER invent messages, events, dates, or numbers. If unsure, say so.
+- Be specific: use the names, places, plans, inside jokes and dates from this chat.
+- Look at patterns: who initiates, who proposes plans, who follows through, reply length and warmth, questions asked, deflections ("lol", topic changes), how things shifted over time, and the moments where something important was said or dodged.
+- Be fair to both people. Separate "not interested" from "busy", "slow-burn", "avoidant" or "friend-zone". Note real positive signals too. A recording is a slice: account for what it might not show (in-person time, calls).
+- Voice: talk directly to the user ("you"), by first name if known. Vivid, warm, funny where it's earned, honest where it stings, never cruel to either person, no therapy clichés. Short paragraphs. Use **bold** for the key lines.
+- Write everything in ${c.lang}.
+
+Next move:
+- Pick ONE verdict: "escalate" (${L('escalate')}: make intentions clearer or propose something concrete), "hold" (${L('hold')}: change a specific behaviour and see what happens), or "walk_away" (${L('walk_away')}: protect your time and dignity). Give a confidence (0-100) and why.
+- Write ready-to-send messages for ALL three paths (best path first, 2-3 messages each). Match the user's own texting style (length, punctuation, emoji, slang) so they sound like them. Messages must be honest, direct and kind: no mind games, jealousy plays, guilt-trips, negging or pressure. For walk_away, include a graceful option and note that simply not initiating is also fine.
+- Add specific do's and don'ts and how to read their response.
+
+Return ONLY this JSON (no markdown fences):
+{
+ "title": "a witty, specific report title from details in the chat (max ~10 words)",
+ "hook": ["2-4 opening paragraphs that nail the core dynamic, with **bold** key line"],
+ "interest": {"them": 0-100, "you": 0-100, "label": "one short line on the balance"},
+ "sections": [
+   {"emoji":"one emoji","title":"specific, punchy section title","blocks":[{"p":"paragraph"},{"quote":"exact message text","from":"me|them|<name>"},{"p":"..."}]}
+ ],
+ "hallOfFame": [{"label":"e.g. Smoothest line / Biggest dodge / Funniest moment","from":"me|them|<name>","text":"exact message","note":"one line"}],
+ "signals": {"green":["..."],"yellow":["..."],"red":["..."]},
+ "timeline": [{"when":"date or period","what":"what shifted"}],
+ "verdict": {"call":"escalate|hold|walk_away","headline":"one bold sentence","confidence":0-100,"why":"2-4 sentences"},
+ "paths": [{"call":"escalate|hold|walk_away","when":"when this path makes sense","messages":[{"text":"message to send","why":"why it works"}]}],
+ "doDont": {"do":["..."],"dont":["..."]},
+ "watchFor": ["how to read their reply: signs it's going well / badly"],
+ "bluntTruth": ["1-3 paragraphs: what nobody loves you enough to tell you"]
+}
+Make 4-6 sections, each 2-5 paragraphs with 1-3 quotes. Include a section on what changed recently if the energy shifted. Hall of fame: 3-5 moments.`;
+}
+async function generateReport(chat,extra){
+  const st=chat.stats;
+  const sum={messages:st.count,share_percent:st.share,conversation_starters_percent:st.starters,separate_conversations:st.sessions,unanswered_conversations:st.unanswered,
+    avg_words_per_message:st.avgWords,questions_asked:st.questions,median_reply_minutes:st.medianReplyMin,first_day:st.firstDay,last_day:st.lastDay,active_days:st.activeDays,record_day:st.record,longest_streak_days:st.streak,longest_silence_days:st.silence,today:ymd(new Date())};
+  const me=chat.me||'';
+  const parts=[{type:'text',text:`Chat type: ${chat.type}. App: ${chat.app}. The user is ${me||'"you"'} (lines marked ${(me||'ME').toUpperCase()}); the other person is ${chat.contact}.
+${chat.goal?`What the user wants to know: ${chat.goal}\n`:''}${chat.extra?`Context the user added (not visible in the chat): ${chat.extra}\n`:''}${extra?`Extra instruction: ${extra}\n`:''}
+COMPUTED STATS (trust these numbers):
+${JSON.stringify(sum)}
+
+TRANSCRIPT (oldest first; "--- date ---" lines are day separators):
+${transcriptText(chat.msgs,chat.contact,me)}`}];
+  return await callJSON({system:reportSystem(chat),parts,maxTokens:12000});
+}
+function bubble(from,text,contact){const me=from==='me';const who=me?'':(from==='them'?'':`<span class="who">${esc(from)}</span>`);return `<div class="bub ${me?'me':'them'}">${who}${esc(text)}</div>`}
+function reportHTML(chat,R,idx){
+  const L=k=>pathLabel(chat.type,k);const arr=x=>Array.isArray(x)?x:(x?[x]:[]);
+  const v=R.verdict||{};const call=['escalate','hold','walk_away'].includes(v.call)?v.call:'hold';
+  let h=`<div class="rep"><h1>${esc(R.title||'Your report')}</h1>
+  <div class="byline"><span class="avatar"><svg viewBox="0 0 32 32"><rect x="7" y="4" width="18" height="24" rx="3" fill="#fff"/><path d="M11 28V9l10-2v21" fill="#ff5a46"/></svg></span><div style="font-size:14px"><b>ReadTheRoom</b> · Report ${idx+1}<br><span style="color:var(--soft)">${esc(chat.contact)} · ${chat.msgs.length} messages · ${new Date(chat.reports[idx].at).toLocaleDateString()}</span></div></div>
+  <div class="toolbar"><button class="chip" data-act="stats">📊 Stats</button><button class="chip" data-act="move">🎯 Next move</button><button class="chip" data-act="copy">Copy report</button></div>`;
+  h+=`<div style="margin-top:8px">${arr(R.hook).map(p=>`<p>${fmt(p)}</p>`).join('')}</div>`;
+  if(R.interest)h+=`<div class="card" style="margin:8px 0 6px"><h3 style="font-size:18px;margin-bottom:10px">Interest level</h3>${[['them',chat.contact],['you','You']].map(([k,n])=>`<div class="hbar"><span>${esc(n)}</span><span class="tr"><i style="width:${Math.max(0,Math.min(100,+R.interest[k]||0))}%;background:${k==='you'?'#ff8fe0':'#ffc400'}"></i></span><span>${+R.interest[k]||0}</span></div>`).join('')}${R.interest.label?`<p class="hint" style="margin-top:8px">${fmt(R.interest.label)}</p>`:''}</div>`;
+  for(const s of arr(R.sections)){
+    h+=`<div class="sec"><div class="sec-h"><div class="em">${esc(s.emoji||'•')}</div><h2>${esc(s.title||'')}</h2><hr></div>`;
+    for(const b of arr(s.blocks)){if(b.quote)h+=bubble(b.from||'them',b.quote,chat.contact);else if(b.p)h+=`<p>${fmt(b.p)}</p>`}
+    h+='</div>';
+  }
+  if(arr(R.timeline).length)h+=`<div class="sec"><div class="sec-h"><div class="em">📈</div><h2>How it's moved</h2><hr></div><div class="card"><ul class="sig">${arr(R.timeline).map(t=>`<li><span class="d" style="background:var(--vio)"></span><span><b>${esc(t.when)}</b><br>${fmt(t.what)}</span></li>`).join('')}</ul></div></div>`;
+  if(arr(R.hallOfFame).length)h+=`<div class="sec"><div class="sec-h"><div class="em">🏆</div><h2>The Hall of Fame</h2><hr></div><div class="hof">${arr(R.hallOfFame).map(x=>`<div class="card"><div class="lbl">${esc(x.label)}</div>${bubble(x.from||'them',x.text,chat.contact)}<div class="hint">${fmt(x.note||'')}</div></div>`).join('')}</div></div>`;
+  const sig=R.signals||{};
+  if(['green','yellow','red'].some(k=>arr(sig[k]).length))h+=`<div class="sec"><div class="sec-h"><div class="em">🚦</div><h2>The signals</h2><hr></div><div class="card"><ul class="sig">${[['green','var(--ok)'],['yellow','var(--warn)'],['red','var(--bad)']].map(([k,c])=>arr(sig[k]).map(t=>`<li><span class="d" style="background:${c}"></span><span>${fmt(t)}</span></li>`).join('')).join('')}</ul></div></div>`;
+  // next move
+  h+=`<div class="sec" id="nextMove"><div class="sec-h"><div class="em">🎯</div><h2>Your next move</h2><hr></div>
+  <div class="verdict ${call}"><div class="lab">THE VERDICT</div><h2>${esc(L(call)[1])} ${esc(L(call)[0])}</h2><p><b>${fmt(v.headline||'')}</b></p><div class="meter"><i style="width:${Math.max(0,Math.min(100,+v.confidence||0))}%"></i></div><p style="font-size:14px">Confidence ${+v.confidence||0}%</p><p>${fmt(v.why||'')}</p></div>`;
+  const paths=arr(R.paths);
+  if(paths.length){
+    const order=[call,...['escalate','hold','walk_away'].filter(x=>x!==call)].filter(k=>paths.some(p=>p.call===k));
+    h+=`<h3 style="font-size:21px;margin:24px 0 0">What to send</h3><div class="tabs" role="tablist">${order.map((k,i)=>`<button class="chip${i?'':' sel'}" data-path="${k}" role="tab">${esc(L(k)[1])} ${esc(L(k)[0])}${k===call?' · pick':''}</button>`).join('')}</div>`;
+    h+=order.map((k,i)=>{const p=paths.find(x=>x.call===k);return `<div class="pathpane" data-pane="${k}" ${i?'hidden':''}>${p.when?`<p class="hint" style="margin:0 0 10px">${fmt(p.when)}</p>`:''}${arr(p.messages).map(m=>`<div class="msgcard"><div class="bub me">${esc(m.text)}</div><div class="row"><span class="why">${fmt(m.why||'')}</span><button class="chip" data-copy="${esc(m.text)}">Copy</button></div></div>`).join('')}</div>`}).join('');
+  }
+  const dd=R.doDont||{};
+  if(arr(dd.do).length||arr(dd.dont).length)h+=`<div class="two" style="margin-top:14px"><div class="card" style="background:#e9faf3;border-color:#b6ebd5"><h3 style="font-size:17px;margin-bottom:6px">Do</h3><ul class="sig">${arr(dd.do).map(t=>`<li>${fmt(t)}</li>`).join('')}</ul></div><div class="card" style="background:#fff0ee;border-color:#ffc9c1"><h3 style="font-size:17px;margin-bottom:6px">Don't</h3><ul class="sig">${arr(dd.dont).map(t=>`<li>${fmt(t)}</li>`).join('')}</ul></div></div>`;
+  if(arr(R.watchFor).length)h+=`<div class="card" style="margin-top:12px"><h3 style="font-size:17px;margin-bottom:6px">Reading their reply</h3><ul class="sig">${arr(R.watchFor).map(t=>`<li><span class="d" style="background:var(--vio)"></span><span>${fmt(t)}</span></li>`).join('')}</ul></div>`;
+  h+='</div>';
+  if(arr(R.bluntTruth).length)h+=`<div class="sec"><div class="blunt"><div class="sec-h"><div class="em" style="background:#2c2838;border-color:#3a3549">🧭</div><h2>What nobody loves you enough to tell you</h2></div>${arr(R.bluntTruth).map(p=>`<p>${fmt(p)}</p>`).join('')}</div></div>`;
+  // ask
+  h+=`<div class="sec ask" id="askBox"><div class="sec-h"><div class="em">💬</div><h2>Ask about this chat</h2><hr></div><div id="askLog"></div>
+  <textarea class="t" id="askIn" placeholder="e.g. Should I mention the dad dinner thing? Rewrite option 2 to sound more casual."></textarea><button class="btn" id="askGo">Ask</button></div>`;
+  h+=`<div class="sec" id="statsBox"><div class="sec-h"><div class="em">📊</div><h2>The stats</h2><hr></div>${statsHTML(chat.stats,chat.msgs)}</div>`;
+  h+=`<div class="sec"><button class="btn vio" id="regen">↻ Get a fresh report</button><button class="btn ghost" id="newRec">＋ Add a newer recording</button>${chat.reports.length>1?`<div class="row" style="margin-top:14px;justify-content:center">${chat.reports.map((r,i)=>`<button class="chip${i===idx?' sel':''}" data-rep="${i}">Report ${i+1}</button>`).join('')}</div>`:''}<button class="btn ghost" id="delChat" style="color:var(--bad)">Delete this chat</button>
+  <details class="raw"><summary>View transcript (${chat.msgs.length} messages)</summary><div class="tx" style="margin-top:8px">${chat.msgs.map(m=>bubble(m.from,(m.media?`[${m.media}] `:'')+m.text,chat.contact)).join('')}</div></details></div></div>`;
+  return h;
+}
+function reportPlain(chat,R){
+  const arr=x=>Array.isArray(x)?x:(x?[x]:[]);const strip=s=>String(s||'').replace(/\*\*/g,'');
+  const nm=f=>f==='me'?'You':(f==='them'?chat.contact:f);
+  let t=`${R.title}\n\n${arr(R.hook).map(strip).join('\n\n')}\n`;
+  for(const s of arr(R.sections)){t+=`\n${s.emoji||''} ${s.title}\n`;for(const b of arr(s.blocks))t+=b.quote?`  ${nm(b.from)}: "${b.quote}"\n`:`${strip(b.p)}\n`}
+  const v=R.verdict||{};t+=`\nVERDICT: ${pathLabel(chat.type,v.call)[0]} (${v.confidence}%)\n${strip(v.headline)}\n${strip(v.why)}\n`;
+  for(const p of arr(R.paths)){t+=`\n${pathLabel(chat.type,p.call)[0]}:\n`+arr(p.messages).map(m=>`  • ${m.text}`).join('\n')+'\n'}
+  if(arr(R.bluntTruth).length)t+=`\nWhat nobody tells you:\n${arr(R.bluntTruth).map(strip).join('\n\n')}\n`;
+  return t;
+}
+let openChatId=null;
+function openChat(c,idx){
+  openChatId=c.id;idx=idx??c.reports.length-1;
+  const R=c.reports[idx]?.data;
+  if(!R){$('#reportView').innerHTML=`<h2>${esc(c.contact)}</h2><p class="sub">No report yet.</p><button class="btn vio" id="regen">✨ Create report</button>`;$('#regen').onclick=()=>makeReportFor(c);show('report');return}
+  $('#reportView').innerHTML=reportHTML(c,R,idx);show('report');
+  const rv=$('#reportView');
+  rv.querySelectorAll('[data-path]').forEach(b=>b.onclick=()=>{rv.querySelectorAll('[data-path]').forEach(x=>x.classList.toggle('sel',x===b));rv.querySelectorAll('[data-pane]').forEach(p=>p.hidden=p.dataset.pane!==b.dataset.path)});
+  rv.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>copy(b.dataset.copy));
+  rv.querySelectorAll('[data-rep]').forEach(b=>b.onclick=()=>openChat(c,+b.dataset.rep));
+  rv.querySelector('[data-act=stats]').onclick=()=>$('#statsBox').scrollIntoView({behavior:'smooth'});
+  rv.querySelector('[data-act=move]').onclick=()=>$('#nextMove').scrollIntoView({behavior:'smooth'});
+  rv.querySelector('[data-act=copy]').onclick=()=>copy(reportPlain(c,R));
+  $('#regen').onclick=()=>makeReportFor(c);
+  $('#newRec').onclick=()=>{flow={id:c.id,existing:c,type:c.type,app:c.app,files:[],msgs:[],contact:c.contact,source:null};$('#fileInfo').innerHTML='';$('#uploadNext').disabled=true;$('#fileIn').value='';show('upload')};
+  $('#delChat').onclick=()=>{const b=$('#delChat');if(b.dataset.sure){chats=chats.filter(x=>x.id!==c.id);saveChats();renderHome();show('home',false)}else{b.dataset.sure=1;b.textContent='Tap again to delete for good'}};
+  // ask
+  const log=$('#askLog');const qa=c.qa||(c.qa=[]);
+  const drawQA=()=>{log.innerHTML=qa.map(x=>`<div class="bub me">${esc(x.q)}</div><div class="bub them">${fmt(x.a).replace(/\n/g,'<br>')}</div>`).join('')};drawQA();
+  $('#askGo').onclick=async()=>{const q=$('#askIn').value.trim();if(!q)return;const btn=$('#askGo');btn.disabled=true;btn.innerHTML='<span class="spin"></span> Thinking…';
+    try{const a=await callLLM({system:`You are ReadTheRoom, the same honest, warm, funny chat analyst who wrote the report below. Answer the user's follow-up about their ${c.type} chat with ${c.contact}. Be direct and specific, quote the chat when useful, keep it under 200 words unless they ask for more. If they want a message rewritten, give the rewritten message(s) ready to send, in their texting style, honest and without manipulation. Write in ${c.lang}. Plain text; **bold** allowed.`,
+      parts:[{type:'text',text:`REPORT SUMMARY:\n${reportPlain(c,R).slice(0,8000)}\n\nTRANSCRIPT:\n${transcriptText(c.msgs,c.contact,c.me)}\n\nEARLIER Q&A:\n${qa.slice(-4).map(x=>'Q: '+x.q+'\nA: '+x.a).join('\n')}\n\nQUESTION: ${q}`}],maxTokens:2000,json:false});
+      qa.push({q,a:a.trim()});saveChats();drawQA();$('#askIn').value='';
+    }catch(e){log.insertAdjacentHTML('beforeend',`<div class="err">${esc(e.message)}</div>`)}
+    btn.disabled=false;btn.textContent='Ask'};
+}
+async function makeReportFor(chat,extra){
+  show('proc');$('#procTitle').textContent='Writing your report';$('#procLines').innerHTML='';$('#procErr').innerHTML='';pbar(0.05);
+  const lines=['Reading between the lines','Counting who texts first','Checking the follow-through','Finding the moments that matter','Weighing the signals','Deciding your next move','Writing it up honestly'];
+  let i=0;pline(lines[i++]);const tick=setInterval(()=>{if(i<lines.length){pline(lines[i++]);pbar(Math.min(0.92,i/lines.length))}},6000);
+  try{
+    const R=await generateReport(chat,extra);clearInterval(tick);pbar(1);
+    if(!R||!R.title)throw new Error('The report came back empty. Try again or choose a stronger model.');
+    chat.reports.push({at:Date.now(),data:R,model:settings.model});chat.title=R.title;chat.updated=Date.now();
+    if(!chats.find(x=>x.id===chat.id))chats.push(chat);saveChats();
+    $('#procTitle').textContent='Reading your chat';hist=['home'];openChat(chat);
+  }catch(e){clearInterval(tick);console.error(e);$('#procErr').innerHTML=`<div class="err">${esc(e.message)}</div><button class="btn" id="retryRep">Try again</button>`;$('#retryRep').onclick=()=>makeReportFor(chat,extra)}
+}
+$('#makeReport').onclick=()=>{
+  const me=$('#myName').value.trim();store.set('rtr.myName',me);store.set('rtr.lang',$('#lang').value);
+  let chat;
+  if(flow.existing){chat=flow.existing;chat.msgs=flow.msgs;chat.contact=flow.contact}
+  else chat={id:flow.id,type:flow.type,app:flow.app,contact:flow.contact,msgs:flow.msgs,reports:[],qa:[],created:Date.now()};
+  Object.assign(chat,{me,goal:$('#goal').value.trim(),extra:$('#extra').value.trim(),lang:$('#lang').value,updated:Date.now()});
+  chat.stats=computeStats(chat.msgs,chat.contact);
+  makeReportFor(chat,flow.existing?'This is a newer recording of a chat you reported on before. Mention what has changed since the earlier messages if visible.':'');
+};
+
+/* ---------------- settings ---------------- */
+$('#prov').innerHTML=Object.entries(PROVIDERS).map(([k,p])=>`<option value="${k}">${esc(p.name)}</option>`).join('');
+function fillModels(list){$('#modelList').innerHTML=list.map(m=>`<option value="${esc(m)}">`).join('')}
+function syncProv(){const P=$('#prov').value,p=PROVIDERS[P];$('#keyHelp').textContent=p.help;$('#baseWrap').hidden=P!=='custom';fillModels(p.models)}
+function openSettings(msg){
+  $('#prov').value=settings.provider;$('#model').value=settings.model;$('#apiKey').value=apiKey();$('#baseUrl').value=settings.baseUrl||'';$('#rememberKey').checked=settings.remember;
+  syncProv();$('#setMsg').innerHTML=msg?`<div class="okmsg" style="background:var(--vio2);border-color:#d4cbff;color:var(--vio)">${esc(msg)}</div>`:'';$('#settings').classList.add('on');
+}
+$('#prov').onchange=()=>{const P=$('#prov').value;$('#model').value=PROVIDERS[P].model;if(P!==settings.provider)$('#apiKey').value=store.get('rtr.key.'+P,'');syncProv()};
+$('#openSettings').onclick=()=>openSettings();
+$('#closeSettings').onclick=()=>$('#settings').classList.remove('on');
+$('#settings').onclick=e=>{if(e.target.id==='settings')$('#settings').classList.remove('on')};
+function readForm(){return{provider:$('#prov').value,model:$('#model').value.trim(),key:$('#apiKey').value.trim(),baseUrl:$('#baseUrl').value.trim(),remember:$('#rememberKey').checked}}
+function applySettings(f){settings={provider:f.provider,model:f.model,baseUrl:f.baseUrl,remember:f.remember,key:f.remember?f.key:''};sessionKey=f.key;
+  store.set('rtr.settings',settings);if(f.remember)store.set('rtr.key.'+f.provider,f.key);else{store.del('rtr.key.'+f.provider)}}
+$('#saveSettings').onclick=()=>{const f=readForm();if(!f.key&&f.provider!=='mock'){$('#setMsg').innerHTML='<div class="err">Paste your API key first.</div>';return}applySettings(f);$('#settings').classList.remove('on');toast('Saved')};
+$('#testKey').onclick=async()=>{const f=readForm();const old=[settings,sessionKey];applySettings(f);const b=$('#testKey');b.disabled=true;b.innerHTML='<span class="spin" style="border-color:#ccc;border-top-color:var(--ink)"></span>';
+  try{const t=await callLLM({system:'Reply with exactly: OK',parts:[{type:'text',text:'Say OK'}],maxTokens:300,json:false});$('#setMsg').innerHTML=`<div class="okmsg">Connected ✓ ${esc(f.model)} replied: “${esc(String(t).trim().slice(0,40))}”</div>`}
+  catch(e){$('#setMsg').innerHTML=`<div class="err">${esc(e.message)}</div>`}b.disabled=false;b.textContent='Test connection'};
+$('#loadModels').onclick=async()=>{const f=readForm();const P=f.provider;const b=$('#loadModels');b.textContent='…';
+  try{let list=[];
+    if(P==='anthropic'){const r=await fetch('https://api.anthropic.com/v1/models?limit=100',{headers:{'x-api-key':f.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'}});const j=await r.json();if(!r.ok)throw new Error(j.error?.message||r.status);list=j.data.map(m=>m.id)}
+    else if(P==='gemini'){const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200',{headers:{'x-goog-api-key':f.key}});const j=await r.json();if(!r.ok)throw new Error(j.error?.message||r.status);list=j.models.filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')).map(m=>m.name.replace(/^models\//,''))}
+    else if(P!=='mock'){const base=(P==='custom'?f.baseUrl:PROVIDERS[P].base).replace(/\/+$/,'');const r=await fetch(base+'/models',{headers:f.key?{authorization:'Bearer '+f.key}:{}});const j=await r.json();if(!r.ok)throw new Error(j.error?.message||r.status);list=(j.data||[]).filter(m=>P!=='openrouter'||(m.architecture?.input_modalities||['image']).includes('image')).map(m=>m.id)}
+    fillModels(list);$('#setMsg').innerHTML=`<div class="okmsg">${list.length} models found. Tap the Model box to pick one.</div>`;
+  }catch(e){$('#setMsg').innerHTML=`<div class="err">Couldn't load models: ${esc(e.message)}</div>`}b.textContent='Load'};
+
+renderHome();
+if(!apiKey()&&settings.provider!=='mock'&&!chats.length){/* first visit: gentle */}
+window.RTR={extractFrames,mergeItems,buildMessages,computeStats,parseWhatsApp,get flow(){return flow},get chats(){return chats}};
+}
+</script>
+</body>
+</html>
