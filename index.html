@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>ReadTheRoom</title>
-<meta name="description" content="Turn a screen recording or screenshots of any chat into an honest report with a clear next move.">
+<meta name="description" content="Turn screenshots of any chat into an honest report with a clear next move.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600;700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -99,6 +99,10 @@ input.t:focus,select.t:focus,textarea.t:focus,button:focus-visible{outline:3px s
 .bub .x{position:absolute;top:-8px;right:-8px;width:24px;height:24px;border-radius:50%;border:0;background:#fff;color:var(--bad);font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.25);display:none;line-height:24px;padding:0}
 .tx.edit .bub .x{display:block}
 .media{font-style:italic;opacity:.85}
+.gapsep{text-align:center;font-size:12px;color:var(--bad);border-top:2px dashed #f0b4ac;margin:14px 0 8px;padding-top:4px}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:6px;margin-top:10px}
+.thumbs i{aspect-ratio:9/19;border-radius:8px;background:#ddd center/cover;border:1px solid var(--line)}
+.stitch{font-size:15px}
 /* stats */
 .stats{display:grid;gap:12px}
 .sc{border-radius:var(--r);padding:18px}
@@ -202,7 +206,7 @@ details.raw summary{cursor:pointer;color:var(--soft);font-size:14px;margin-top:1
 <section class="screen on" data-s="home">
   <div class="hero">
     <h1>Know where you <em>actually</em> stand.</h1>
-    <p class="sub">Upload a screen recording or screenshots of any chat. Get the honest read, the numbers behind it, and exactly what to say next. No paywall.</p>
+    <p class="sub">Upload screenshots of any chat. Get the honest read, the numbers behind it, and exactly what to say next. No paywall.</p>
   </div>
   <div class="heroart" aria-hidden="true">
     <div class="bub me">You're one of my fave people to hang out with</div>
@@ -215,7 +219,7 @@ details.raw summary{cursor:pointer;color:var(--soft);font-size:14px;margin-top:1
     <div><b>Full report</b>Every section unlocked, every time.</div>
     <div><b>Your next move</b>Escalate, hold, or walk away, plus what to send.</div>
     <div><b>Your own AI</b>Claude, ChatGPT, Grok, Gemini, OpenRouter.</div>
-    <div><b>Private</b>Chats go only to the AI you pick. Saved in this browser.</div>
+    <div><b>Any order</b>Overlapping screenshots get stitched into one thread.</div>
   </div>
   <div id="homeList" style="margin-top:28px"></div>
 </section>
@@ -237,28 +241,26 @@ details.raw summary{cursor:pointer;color:var(--soft);font-size:14px;margin-top:1
 
 <!-- STEP 3: upload -->
 <section class="screen" data-s="upload">
-  <h2>Upload the chat</h2>
-  <p class="sub">A screen recording scrolling through the chat works best. Screenshots or a WhatsApp “Export chat” .txt work too.</p>
+  <h2>Upload your screenshots</h2>
+  <p class="sub">Screenshot the chat as you scroll, letting each one overlap the last a little. Any order works: ReadTheRoom lines them up, removes the repeats and builds one continuous thread.</p>
   <label class="drop" id="drop">
-    <input type="file" id="fileIn" accept="video/*,image/*,.txt,text/plain" multiple hidden>
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="14" height="12" rx="2"/><path d="m16 10 6-3v10l-6-3"/></svg>
-    <b>Choose your recording</b>
-    <small>or screenshots · or a .txt export</small>
+    <input type="file" id="fileIn" accept="image/*" multiple hidden>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2.5"/><path d="M9 7h6M9 11h4M11 15h4"/></svg>
+    <b>Choose screenshots</b>
+    <small>Select them all at once · up to 80</small>
   </label>
   <div id="fileInfo"></div>
-  <div class="card" style="margin-top:14px" id="shotOpts" hidden>
-    <label class="row" style="gap:10px;font-weight:600"><input type="checkbox" id="shotsReverse" style="width:22px;height:22px"> My screenshots go newest → oldest</label>
-  </div>
   <details class="card" style="margin-top:14px">
-    <summary style="font-weight:600;cursor:pointer">How to record your chat</summary>
+    <summary style="font-weight:600;cursor:pointer">How to take good screenshots</summary>
     <ol style="margin:10px 0 0;padding-left:20px;color:var(--soft)">
-      <li>Open the chat and start your phone's screen recorder.</li>
-      <li>Scroll slowly and steadily through the part you want read, up or down, it doesn't matter.</li>
-      <li>Stop recording and upload it here. 20–90 seconds is ideal.</li>
+      <li>Open the chat and scroll to where you want the read to start.</li>
+      <li>Take a screenshot, scroll about half a screen, take another. Keep a few messages overlapping each time.</li>
+      <li>Make sure the date separators (like “Tuesday, Oct 20”) show up as you go, so the timeline works.</li>
+      <li>Select all the screenshots here in one go. Order doesn't matter.</li>
     </ol>
   </details>
-  <div class="note"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>Your video is processed in this browser. Only still frames go to the AI provider you chose.</span></div>
-  <button class="btn" id="uploadNext" disabled>Read it →</button>
+  <div class="note"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>Your screenshots go only to the AI provider you chose, straight from this browser.</span></div>
+  <button class="btn" id="uploadNext" disabled>Read them →</button>
 </section>
 
 <!-- PROCESSING -->
@@ -278,10 +280,7 @@ details.raw summary{cursor:pointer;color:var(--soft);font-size:14px;margin-top:1
   </div>
   <label class="f" for="contactName">Who are you talking to?</label>
   <input class="t" id="contactName" placeholder="Their first name" autocomplete="off">
-  <div id="waPick" hidden>
-    <label class="f" for="waMe">Which one is you?</label>
-    <select class="t" id="waMe"></select>
-  </div>
+  <div id="stitchInfo" style="margin-top:16px"></div>
   <div class="row" style="justify-content:space-between;margin:20px 0 8px">
     <b>Check the transcript</b>
     <div class="row"><button class="chip" id="swapSides" type="button">⇄ Swap sides</button><button class="chip" id="editTx" type="button">Edit</button></div>
@@ -325,7 +324,7 @@ details.raw summary{cursor:pointer;color:var(--soft);font-size:14px;margin-top:1
     <label class="f" for="model">Model</label>
     <div class="row" style="flex-wrap:nowrap"><input class="t" id="model" list="modelList" autocomplete="off" spellcheck="false"><button class="btn ghost small" id="loadModels" type="button">Load</button></div>
     <datalist id="modelList"></datalist>
-    <p class="hint">Must be able to read images for recordings and screenshots. Tap Load to see the models your key can use.</p>
+    <p class="hint">Must be able to read images. Tap Load to see the models your key can use.</p>
     <label class="row" style="gap:10px;margin-top:14px"><input type="checkbox" id="rememberKey" checked style="width:22px;height:22px"> Remember my key in this browser</label>
     <div id="setMsg"></div>
     <div class="row" style="margin-top:6px"><button class="btn ghost" id="testKey" type="button" style="flex:1">Test connection</button><button class="btn" id="saveSettings" type="button" style="flex:1">Save</button></div>
@@ -416,86 +415,40 @@ $('#appOpts').innerHTML=APPS.map(a=>`<button class="chip" data-a="${esc(a)}">${e
 $$('#appOpts .chip').forEach(b=>b.onclick=()=>{flow.app=b.dataset.a;$$('#appOpts .chip').forEach(o=>o.classList.toggle('sel',o===b));$('#appNext').disabled=false});
 $('#appNext').onclick=()=>show('upload');
 
-/* ---------------- step 3: files ---------------- */
+/* ---------------- step 3: screenshots ---------------- */
 const drop=$('#drop');
 ['dragenter','dragover'].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.add('hot')}));
 ['dragleave','drop'].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.remove('hot')}));
 drop.addEventListener('drop',ev=>setFiles([...ev.dataTransfer.files]));
 $('#fileIn').onchange=e=>setFiles([...e.target.files]);
+const MAX_SHOTS=80;
 function setFiles(fs){
-  const vids=fs.filter(f=>f.type.startsWith('video/')||/\.(mp4|mov|webm|m4v|3gp|mkv)$/i.test(f.name));
-  const imgs=fs.filter(f=>f.type.startsWith('image/'));
-  const txts=fs.filter(f=>f.type==='text/plain'||/\.txt$/i.test(f.name));
-  let msg='';
-  if(vids.length){flow.files=[vids[0]];flow.source='video';msg=`🎬 ${vids[0].name} · ${(vids[0].size/1e6).toFixed(1)} MB`+(vids.length>1?' (using the first video)':'')}
-  else if(txts.length){flow.files=[txts[0]];flow.source='txt';msg=`📄 ${txts[0].name}`}
-  else if(imgs.length){imgs.sort((a,b)=>a.name.localeCompare(b.name,undefined,{numeric:true}));flow.files=imgs;flow.source='images';msg=`🖼️ ${imgs.length} screenshot${imgs.length>1?'s':''}`}
-  else {flow.files=[];flow.source=null;msg='That file type isn\'t supported. Use a video, screenshots, or a .txt export.'}
-  $('#shotOpts').hidden=flow.source!=='images';
-  $('#fileInfo').innerHTML=`<div class="${flow.source?'okmsg':'err'}">${esc(msg)}</div>`;
-  $('#uploadNext').disabled=!flow.source;
+  let imgs=fs.filter(f=>f.type.startsWith('image/')||/\.(png|jpe?g|webp|heic|heif)$/i.test(f.name));
+  // upload order: by time taken, then by name
+  imgs.sort((a,b)=>(a.lastModified-b.lastModified)||a.name.localeCompare(b.name,undefined,{numeric:true}));
+  let msg,ok=imgs.length>0;
+  if(!ok)msg='Those don\'t look like screenshots. Choose image files (PNG or JPG).';
+  else{if(imgs.length>MAX_SHOTS){imgs=imgs.slice(0,MAX_SHOTS)}msg=`🖼️ ${imgs.length} screenshot${imgs.length>1?'s':''} ready${fs.length>imgs.length?` (skipped ${fs.length-imgs.length} other file${fs.length-imgs.length>1?'s':''})`:''}`}
+  flow.files=ok?imgs:[];
+  $('#fileInfo').innerHTML=`<div class="${ok?'okmsg':'err'}">${esc(msg)}</div>`+(ok?`<div class="thumbs">${imgs.slice(0,24).map(()=>'<i></i>').join('')}</div>`:'');
+  if(ok)$$('#fileInfo .thumbs i').forEach((el,i)=>{const u=URL.createObjectURL(imgs[i]);el.style.backgroundImage=`url("${u}")`});
+  $('#uploadNext').disabled=!ok;
 }
 $('#uploadNext').onclick=()=>runRead();
-
-/* ---------------- frame extraction ---------------- */
-function bestShift(p,q,maxs){
-  const n=p.length;let best=1e9,bs=0;
-  for(let s=-maxs;s<=maxs;s++){
-    const len=n-Math.abs(s);if(len<n*0.3)continue;
-    let d=0;const a=s>=0?s:0,b=s>=0?0:-s;
-    for(let i=0;i<len;i++){d+=Math.abs(p[a+i]-q[b+i])}
-    d/=len;if(d<best){best=d;bs=s}
-  }
-  return [bs,best];
-}
-function seek(v,t){return new Promise(res=>{const done=()=>{v.removeEventListener('seeked',done);clearTimeout(h);res()};const h=setTimeout(done,4000);v.addEventListener('seeked',done);v.currentTime=t})}
-async function extractFrames(file,onProg,abort){
-  const url=URL.createObjectURL(file);const v=document.createElement('video');
-  v.muted=true;v.playsInline=true;v.preload='auto';v.src=url;
-  await new Promise((res,rej)=>{v.onloadeddata=res;v.onerror=()=>rej(new Error("This browser can't open that video. Try an MP4 recording, or upload screenshots instead."));setTimeout(()=>rej(new Error('The video took too long to open. Try a shorter recording or screenshots.')),30000)});
-  const dur=v.duration,W=v.videoWidth,H=v.videoHeight;
-  if(!W||!H||!isFinite(dur))throw new Error("Couldn't read that video.");
-  const pw=96,ph=Math.round(H*pw/W);
-  const pc=document.createElement('canvas');pc.width=pw;pc.height=ph;const px=pc.getContext('2d',{willReadFrequently:true});
-  const fw=Math.min(760,W),fh=Math.round(H*fw/W);
-  const fc=document.createElement('canvas');fc.width=fw;fc.height=fh;const fx=fc.getContext('2d');
-  const t0=Math.round(ph*0.11),t1=Math.round(ph*0.87),L=t1-t0;
-  const fps=7,times=[];for(let t=0.05;t<dur-0.05;t+=1/fps)times.push(t);times.push(Math.max(0,dur-0.05));
-  const prof=()=>{const d=px.getImageData(0,t0,pw,L).data;const out=new Float32Array(L);for(let y=0;y<L;y++){let s=0;for(let x=0;x<pw;x++){const i=(y*pw+x)*4;s+=d[i]*.3+d[i+1]*.59+d[i+2]*.11}out[y]=s/pw}return out};
-  const grab=async()=>{fx.drawImage(v,0,0,fw,fh);return await new Promise(r=>fc.toBlob(b=>r(b),'image/jpeg',0.82))};
-  const kept=[];let prevP=null,prevBlob=null,prevKept=false,acc=0,total=0;
-  for(let i=0;i<times.length;i++){
-    if(abort&&abort.aborted)throw new Error('cancelled');
-    await seek(v,times[i]);
-    px.drawImage(v,0,0,pw,ph);const p=prof();const blob=await grab();
-    if(!prevP){kept.push(blob);prevKept=true}
-    else{
-      const [s,d]=bestShift(prevP,p,Math.round(L*0.6));total+=s;
-      if(d>16&&Math.abs(s)<3){ // screen changed without scrolling
-        if(!prevKept)kept.push(prevBlob);kept.push(blob);acc=0;prevKept=true;
-      }else if(Math.abs(acc+s)>L*0.55&&!prevKept){kept.push(prevBlob);acc=s;prevKept=Math.abs(s)>L*0.55?(kept.push(blob),acc=0,true):false}
-      else{acc+=s;prevKept=false;if(Math.abs(acc)>L*0.55){kept.push(blob);acc=0;prevKept=true}}
-    }
-    if(i===times.length-1&&!prevKept)kept.push(blob);
-    prevP=p;prevBlob=blob;
-    onProg&&onProg((i+1)/times.length,kept.length,dur);
-    if(kept.length>=140)break;
-  }
-  URL.revokeObjectURL(url);
-  // total<0 => content moved down => user scrolled up (newest -> oldest): reverse to oldest-first
-  if(total<0)kept.reverse();
-  return {frames:await Promise.all(kept.map(blobToB64)),dur,scrolledUp:total<0};
-}
 function blobToB64(b){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(b)})}
 async function imageToB64(file){
-  const bmp=await createImageBitmap(file);const w=Math.min(900,bmp.width),h=Math.round(bmp.height*w/bmp.width);
+  let bmp;try{bmp=await createImageBitmap(file)}catch(e){throw new Error(`Couldn't open ${file.name}. If it's a HEIC photo, take a normal screenshot (PNG/JPG) instead.`)}
+  const w=Math.min(1000,bmp.width),h=Math.round(bmp.height*w/bmp.width);
   const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(bmp,0,0,w,h);
-  return await blobToB64(await new Promise(r=>c.toBlob(r,'image/jpeg',0.85)));
+  return await blobToB64(await new Promise(r=>c.toBlob(r,'image/jpeg',0.86)));
 }
 
 /* ---------------- LLM ---------------- */
+let lastTruncated=false;
 async function callLLM({system,parts,maxTokens=8000,json=true,signal}){
+  lastTruncated=false;
   const P=settings.provider,model=settings.model||PROVIDERS[P].model,key=apiKey();
+  if(P!=='anthropic'&&P!=='mock')maxTokens=Math.max(maxTokens,32000);
   if(P==='mock'){if(!window.mockLLM)throw new Error('No mock');return await window.mockLLM({system,parts})}
   if(!key)throw new Error('No API key set. Open settings (⚙) and add one.');
   if(!model)throw new Error('No model set. Open settings (⚙) and choose one.');
@@ -508,7 +461,7 @@ async function callLLM({system,parts,maxTokens=8000,json=true,signal}){
   if(P==='anthropic'){
     const content=parts.map(p=>p.type==='image'?{type:'image',source:{type:'base64',media_type:p.mime||'image/jpeg',data:p.data}}:{type:'text',text:p.text});
     await go('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model,max_tokens:maxTokens,system,messages:[{role:'user',content}]})});
-    if(data.stop_reason==='max_tokens')console.warn('max_tokens reached');
+    if(data.stop_reason==='max_tokens')lastTruncated=true;
     return (data.content||[]).filter(c=>c.type==='text').map(c=>c.text).join('');
   }
   if(P==='gemini'){
@@ -516,16 +469,18 @@ async function callLLM({system,parts,maxTokens=8000,json=true,signal}){
     const gc={maxOutputTokens:maxTokens};if(json)gc.responseMimeType='application/json';
     await go(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model.replace(/^models\//,''))}:generateContent`,{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':key},body:JSON.stringify({systemInstruction:{parts:[{text:system}]},contents:[{role:'user',parts:ps}],generationConfig:gc})});
     const c=data.candidates?.[0];if(!c)throw new Error('Gemini returned nothing'+(data.promptFeedback?.blockReason?` (blocked: ${data.promptFeedback.blockReason})`:'')+'.');
+    if(c.finishReason==='MAX_TOKENS')lastTruncated=true;
     return (c.content?.parts||[]).filter(p=>!p.thought).map(p=>p.text||'').join('');
   }
   // OpenAI-compatible
   const base=(P==='custom'?settings.baseUrl:PROVIDERS[P].base).replace(/\/+$/,'');
   const content=parts.map(p=>p.type==='image'?{type:'image_url',image_url:{url:`data:${p.mime||'image/jpeg'};base64,${p.data}`}}:{type:'text',text:p.text});
   const body={model,messages:[{role:'system',content:system},{role:'user',content}]};
-  if(P==='openai')body.max_completion_tokens=Math.max(maxTokens,16000);else body.max_tokens=maxTokens;
+  if(P==='openai')body.max_completion_tokens=maxTokens;else body.max_tokens=maxTokens;
   const headers={'content-type':'application/json','authorization':'Bearer '+key};
   if(P==='openrouter'){headers['HTTP-Referer']=location.origin.startsWith('http')?location.origin:'https://readtheroom.app';headers['X-Title']='ReadTheRoom'}
   await go(base+'/chat/completions',{method:'POST',headers,body:JSON.stringify(body)});
+  if(data.choices?.[0]?.finish_reason==='length')lastTruncated=true;
   const m=data.choices?.[0]?.message;let t=m?.content;
   if(Array.isArray(t))t=t.map(x=>x.text||'').join('');
   if(!t&&m?.refusal)throw new Error('The model declined: '+m.refusal);
@@ -537,46 +492,17 @@ function parseJSON(t){
   const s=t.slice(a,b+1);
   try{return JSON.parse(s)}catch(e){return JSON.parse(s.replace(/,\s*([}\]])/g,'$1'))}
 }
+function salvageItems(t){const out=[];for(const m of String(t).matchAll(/\{[^{}]*\}/g)){try{const o=JSON.parse(m[0]);if(o&&(o.k==='m'||o.k==='d'))out.push(o)}catch(e){}}return out}
 async function callJSON(req,tries=2){
   let last;for(let i=0;i<tries;i++){
     const t=await callLLM(i?Object.assign({},req,{parts:req.parts.concat([{type:'text',text:'IMPORTANT: Your last reply was not valid JSON. Reply with ONLY the JSON object, no other text.'}])}):req);
     try{return parseJSON(t)}catch(e){last=t}
+    if(req.salvage){const items=salvageItems(t);if(items.length>=2){const c=String(t).match(/"contact"\s*:\s*"([^"]+)"/);return {contact:c?c[1]:null,items,salvaged:true}}}
   }
-  throw new Error('The AI replied in an unexpected format. Try again, or pick a stronger model in settings.\n\n'+String(last).slice(0,200));
+  throw new Error((lastTruncated?'The AI ran out of room before finishing its answer. Try again, or switch to a model with a bigger output limit in settings.':'The AI replied in an unexpected format. Try again, or pick a stronger model in settings.')+'\n\n'+String(last).slice(0,160)+(String(last).length>160?'…':''));
 }
 async function pool(items,n,fn){const out=new Array(items.length);let i=0;await Promise.all(Array.from({length:Math.min(n,items.length)},async()=>{while(i<items.length){const k=i++;out[k]=await fn(items[k],k)}}));return out}
 
-/* ---------------- OCR / transcription ---------------- */
-function ocrSystem(){
-  const today=ymd(new Date());
-  return `You transcribe screenshots of a messaging app into structured JSON. Accuracy matters more than anything.
-The images are consecutive, overlapping frames from ONE screen recording or set of screenshots of a single chat, already ordered from OLDEST content to NEWEST content. Read them as one continuous chat.
-Rules:
-- Output every message exactly once, in chronological order (top to bottom, frame by frame). Messages repeated across overlapping frames must appear ONCE.
-- "me" = the phone owner: messages on the RIGHT side (usually coloured bubbles). "them" = messages on the LEFT. In a group chat, use the sender name shown above left-side bubbles instead of "them".
-- Copy text verbatim (keep typos, slang, emoji). Do not summarize or fix spelling.
-- Skip anything that is not a message: the input bar, keyboard, app header, "typing…", read receipts, reactions, notification banners, the scroll-to-bottom button.
-- Photos/videos/stickers/GIFs/voice notes/links: output a message with "media" set ("photo","video","sticker","gif","voice","link","file") and "text" = any caption or the link title, else "".
-- Skip a message cut off at the very top or bottom of a frame if its full version is visible in another frame; if it's only partly visible anywhere, include the readable part.
-- Date/time separators in the chat (e.g. "Wednesday, Nov 18 • 9:50 AM", "Yesterday", "Saturday 9:59 AM", "12/03/2025") become items with "k":"d". Put the exact text in "raw" and your best ISO date-time in "iso" (YYYY-MM-DDTHH:MM). Today is ${today}; a weekday alone means the most recent such day before today; dates without a year are the most recent past occurrence.
-- If a message shows its own timestamp, put it in "time" (as shown).
-Return ONLY this JSON:
-{"contact":"name in the chat header, or null","items":[{"k":"d","raw":"...","iso":"..."},{"k":"m","from":"me","text":"...","time":null,"media":null}]}`;
-}
-const norm=s=>String(s||'').toLowerCase().normalize('NFKD').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
-function lev(a,b){if(a===b)return 0;if(!a.length)return b.length;if(!b.length)return a.length;let p=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[b.length]}
-function sim(a,b){a=norm(a);b=norm(b);if(a===b)return 1;if(!a||!b)return 0;if(a.length>200||b.length>200)return a.slice(0,120)===b.slice(0,120)?0.95:(a.includes(b)||b.includes(a)?0.9:0);const m=Math.max(a.length,b.length);let s=1-lev(a,b)/m;if(Math.min(a.length,b.length)>=12&&(a.includes(b)||b.includes(a)))s=Math.max(s,0.9);return s}
-function same(x,y){if(x.k!==y.k)return false;if(x.k==='d')return norm(x.raw)===norm(y.raw)||(x.iso&&x.iso===y.iso);return x.from===y.from&&(sim(x.text,y.text)>=0.82||(!x.text&&!y.text&&x.media===y.media))}
-function mergeItems(acc,nx){
-  if(!acc.length)return nx.slice();if(!nx.length)return acc;
-  const maxK=Math.min(acc.length,nx.length,60);
-  for(let k=maxK;k>=1;k--){let miss=0;const allow=k>=6?Math.floor(k*0.2):0;
-    for(let j=0;j<k;j++){if(!same(acc[acc.length-k+j],nx[j])&&++miss>allow)break}
-    if(miss<=allow&&same(acc[acc.length-1],nx[k-1]))return acc.concat(nx.slice(k));}
-  for(let back=0;back<Math.min(6,acc.length);back++){const a=acc[acc.length-1-back];if(a.k!=='m'||norm(a.text).length<4)continue;
-    const idx=nx.findIndex(x=>same(x,a));if(idx>=0)return acc.slice(0,acc.length-back).concat(nx.slice(idx));}
-  return acc.concat(nx);
-}
 function parseSep(raw,ref,prev){
   if(!raw)return null;const r=raw.toLowerCase();const base=new Date(ref);base.setHours(12,0,0,0);
   let d=null;
@@ -590,94 +516,163 @@ function parseSep(raw,ref,prev){
   if(tm){let h=+tm[1];const mi=+tm[2];if(tm[3]){const pm=tm[3].toLowerCase()==='p';if(h===12)h=pm?12:0;else if(pm)h+=12}d.setHours(h,mi,0,0)}
   return d;
 }
-function buildMessages(items,ref){
-  const out=[];let curD=null,sess=0,lastTs=null;
+/* ---------------- reading one screenshot ---------------- */
+function shotSystem(ref){
+  return `You transcribe ONE screenshot of a messaging app into structured JSON. Accuracy matters more than anything.
+Rules:
+- List every message bubble from top to bottom, exactly as shown.
+- "me" = the phone owner: bubbles on the RIGHT side (usually coloured). "them" = bubbles on the LEFT. In a group chat, use the sender name shown above left-side bubbles instead of "them".
+- Copy text verbatim (keep typos, slang, emoji, line breaks as spaces). Never summarize, fix spelling, or guess hidden words.
+- If a bubble is cut off by the top or bottom edge of the screen (or hidden behind the keyboard or input bar), still include the readable part and set "partial": true.
+- Skip anything that is not a message: app header, input bar, keyboard, "typing…", read receipts ("Read", "Seen", "Delivered"), reactions, banners, the scroll-to-bottom button.
+- Photos/videos/stickers/GIFs/voice notes/links/files: a message with "media" set ("photo","video","sticker","gif","voice","link","file") and "text" = the caption or link title, else "".
+- Date/time separators between messages (e.g. "Wednesday, Nov 18 • 9:50 AM", "Yesterday 4:12 PM", "Saturday", "12/03/2025") become items with "k":"d": the exact text in "raw", and your best ISO date-time in "iso" (YYYY-MM-DDTHH:MM, or YYYY-MM-DD if no time). This screenshot was taken on ${ymd(ref)} (${ref.toLocaleDateString('en-US',{weekday:'long'})}): "Today"/"Yesterday" and a bare weekday are relative to that day; dates without a year are the most recent occurrence on or before it.
+- If a message shows its own timestamp (e.g. "17:06" or "9:52 PM" under the bubble), put it in "time" exactly as shown.
+Return ONLY this JSON:
+{"contact":"name in the chat header, or null","items":[{"k":"d","raw":"...","iso":"..."},{"k":"m","from":"me","text":"...","time":null,"media":null,"partial":false}]}`;
+}
+function resolveDate(it,ref){
+  let d=null;
+  if(it.iso&&/^\d{4}-\d{2}-\d{2}/.test(it.iso)){d=new Date(it.iso.length<=10?it.iso+'T12:00':it.iso);if(isNaN(d))d=null;else if(d>new Date(ref.getTime()+864e5))d.setFullYear(d.getFullYear()-1)}
+  if(!d)d=parseSep(it.raw,ref);
+  return d;
+}
+async function readShot(file,idx,signal){
+  const data=await imageToB64(file);
+  const ref=new Date(file.lastModified||Date.now());
+  const j=await callJSON({system:shotSystem(ref),parts:[{type:'text',text:`App: ${flow.app||'unknown'}. Chat type: ${flow.type}. Transcribe this screenshot.`},{type:'image',data,mime:'image/jpeg'}],maxTokens:12000,salvage:true,signal});
+  const items=(Array.isArray(j.items)?j.items:[]).filter(x=>x&&(x.k==='m'||x.k==='d')).map(x=>{
+    if(x.k==='d'){const d=resolveDate(x,ref);return {k:'d',raw:String(x.raw||''),ts:d?d.toISOString():null}}
+    return {k:'m',from:x.from==='me'?'me':(x.from&&x.from!=='them'?String(x.from):'them'),text:String(x.text||'').trim(),time:x.time?String(x.time):null,media:x.media||null,partial:!!x.partial}
+  }).filter(x=>x.k==='d'||x.text||x.media);
+  return {idx,name:file.name,items,contact:j.contact&&j.contact!=='null'?String(j.contact):null};
+}
+
+/* ---------------- stitching screenshots into one thread ---------------- */
+const norm=s=>String(s||'').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+function lev(a,b){if(a===b)return 0;if(!a.length)return b.length;if(!b.length)return a.length;let p=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[b.length]}
+function sim(a,b){if(a===b)return 1;if(!a||!b)return 0;if(a.length>300||b.length>300)return a.slice(0,150)===b.slice(0,150)?0.95:0;return 1-lev(a,b)/Math.max(a.length,b.length)}
+const normTime=t=>{if(!t)return null;const m=String(t).match(/(\d{1,2})[:.](\d{2})\s*([ap])?/i);if(!m)return null;let h=+m[1];if(m[3]){const pm=m[3].toLowerCase()==='p';if(h===12)h=pm?12:0;else if(pm)h+=12}return h*60+(+m[2])};
+function sameItem(x,y){
+  if(x.k!==y.k)return false;
+  if(x.k==='d'){if(norm(x.raw)&&norm(x.raw)===norm(y.raw))return true;return !!(x.ts&&y.ts&&Math.abs(new Date(x.ts)-new Date(y.ts))<60e3)}
+  if(x.from!==y.from)return false;
+  const tx=normTime(x.time),ty=normTime(y.time);if(tx!=null&&ty!=null&&Math.abs(tx-ty)>1&&Math.abs(tx-ty)!==720)return false;
+  const a=norm(x.text),b=norm(y.text);
+  if(!a&&!b)return (x.media||'')===(y.media||'');
+  if(x.partial||y.partial){const [s,l]=a.length<=b.length?[a,b]:[b,a];if(s.length>=3&&l.includes(s))return true;if(s.length>=6&&sim(s,l.slice(0,s.length))>=0.8)return true;if(s.length>=6&&sim(s,l.slice(-s.length))>=0.8)return true}
+  return sim(a,b)>=(Math.min(a.length,b.length)<8?0.9:0.82);
+}
+const weight=x=>x.k==='d'?12:Math.min(40,norm(x.text).length)+(x.media?4:0)+(x.time?6:0);
+// how many items at the end of A repeat at the start of B (A comes right before B)
+function overlap(A,B){
+  const max=Math.min(A.length,B.length);
+  for(let k=max;k>=1;k--){
+    let miss=0,strength=0;const allow=k>=7?1+Math.floor(k/12):0;
+    for(let j=0;j<k;j++){const a=A[A.length-k+j],b=B[j];if(sameItem(a,b))strength+=weight(a);else if(++miss>allow)break}
+    if(miss>allow)continue;
+    // the boundary items must line up (edges may be partial)
+    if(!sameItem(A[A.length-1],B[k-1])&&!A[A.length-1].partial&&!B[k-1].partial)continue;
+    if(!sameItem(A[A.length-k],B[0])&&!B[0].partial&&!A[A.length-k].partial)continue;
+    if(strength<10&&k<3)continue; // "lol" alone isn't proof
+    return {k,strength};
+  }
+  return null;
+}
+// is B entirely inside A (duplicate screenshot)?
+function containedIn(B,A){
+  if(!B.length)return true;if(B.length>A.length)return false;
+  const allow=Math.floor(B.length*0.15);
+  for(let o=0;o<=A.length-B.length;o++){let miss=0;for(let j=0;j<B.length&&miss<=allow;j++)if(!sameItem(A[o+j],B[j]))miss++;if(miss<=allow)return true}
+  return false;
+}
+function pickBetter(a,b){ // when the same message appears twice, keep the fuller copy
+  if(a.k!=='m')return a.ts?a:b;
+  const r=Object.assign({},a);
+  if(a.partial&&!b.partial||(norm(b.text).length>norm(a.text).length&&b.partial===a.partial)){r.text=b.text;r.partial=b.partial}
+  if(!r.time&&b.time)r.time=b.time;if(!r.media&&b.media)r.media=b.media;return r;
+}
+function stitch(shots){
+  const info={shots:shots.length,dupShots:0,dupMsgs:0,overlaps:0,gaps:0};
+  // 1. drop empty and duplicate screenshots
+  let S=shots.filter(s=>s.items.length);
+  S.sort((a,b)=>b.items.length-a.items.length);
+  const keep=[];for(const s of S){const host=keep.find(k=>containedIn(s.items,k.items));if(host){info.dupShots++;info.dupMsgs+=s.items.filter(x=>x.k==='m').length}else keep.push(s)}
+  S=keep.sort((a,b)=>a.idx-b.idx);
+  // 2. find overlaps between every pair
+  const edges=[];
+  for(const a of S)for(const b of S){if(a===b)continue;const o=overlap(a.items,b.items);if(o)edges.push({a,b,...o})}
+  edges.sort((x,y)=>y.strength-x.strength||y.k-x.k);
+  // 3. link the strongest overlaps into chains (each screenshot: one before, one after, no loops)
+  const next=new Map(),prev=new Map();
+  const headOf=s=>{let h=s,g=0;while(prev.has(h)&&g++<500)h=prev.get(h).a;return h};
+  for(const e of edges){if(next.has(e.a)||prev.has(e.b))continue;if(headOf(e.a)===e.b)continue;next.set(e.a,e);prev.set(e.b,e)}
+  let fwd=0,back=0;for(const e of next.values())(e.b.idx>e.a.idx?fwd++:back++);
+  const reversedUpload=back>fwd;
+  // 4. build chains
+  const chains=S.filter(s=>!prev.has(s)).map(h=>{
+    let items=h.items.slice(),members=[h],cur=h;
+    while(next.has(cur)){const e=next.get(cur);const k=e.k;
+      for(let j=0;j<k;j++){const ai=items.length-k+j;items[ai]=pickBetter(items[ai],e.b.items[j])}
+      items=items.concat(e.b.items.slice(k));info.overlaps++;info.dupMsgs+=e.b.items.slice(0,k).filter(x=>x.k==='m').length;cur=e.b;members.push(cur)}
+    const dates=items.filter(x=>x.k==='d'&&x.ts).map(x=>+new Date(x.ts));
+    const ord=Math.min(...members.map(m=>reversedUpload?-m.idx:m.idx));
+    return {items,members:members.map(m=>m.idx),first:dates.length?Math.min(...dates):null,last:dates.length?Math.max(...dates):null,ord};
+  });
+  // 5. order chains: by their dates when both have them, otherwise by upload order
+  chains.sort((x,y)=>(x.first!=null&&y.first!=null&&x.first!==y.first)?x.first-y.first:x.ord-y.ord);
+  info.gaps=Math.max(0,chains.length-1);info.reversedUpload=reversedUpload;
+  return {chains,info};
+}
+function chainsToItems(chains){const out=[];chains.forEach((c,i)=>{if(i)out.push({k:'gap'});out.push(...c.items)});return out}
+// turn stitched items into dated messages
+function buildMessages(items){
+  const out=[];let curD=null,sess=0,lastTs=null,gap=false;
   for(const it of items){
-    if(it.k==='d'){let d=null;
-      if(it.iso&&/^\d{4}-\d{2}-\d{2}/.test(it.iso)){d=new Date(it.iso.length<=10?it.iso+'T12:00':it.iso);if(isNaN(d))d=null;else if(d>new Date(ref.getTime()+864e5))d.setFullYear(d.getFullYear()-1)}
-      if(!d)d=parseSep(it.raw,ref);
-      if(d){curD=d;lastTs=null}sess++;continue}
+    if(it.k==='gap'){sess++;gap=true;curD=null;lastTs=null;continue}
+    if(it.k==='d'){if(it.ts){curD=new Date(it.ts);lastTs=null}sess++;continue}
     if(it.k!=='m')continue;
     const text=String(it.text||'').trim();if(!text&&!it.media)continue;
-    let ts=curD?new Date(curD):null;
-    if(ts&&it.time&&/\d{1,2}[:.]\d{2}/.test(it.time)){const tt=parseSep('today '+it.time,ref);if(tt)ts.setHours(tt.getHours(),tt.getMinutes())}
-    if(ts&&lastTs&&it.time&&(ts-lastTs)>4*3600e3)sess++;
+    let ts=it.ts?new Date(it.ts):(curD?new Date(curD):null);
+    if(!it.ts&&ts&&it.time){const m=normTime(it.time);if(m!=null){ts.setHours(Math.floor(m/60),m%60,0,0)}}
+    if(!it.ts&&ts&&lastTs&&it.time&&(ts-lastTs)>4*3600e3)sess++;
     if(ts&&it.time)lastTs=ts;
-    out.push({from:it.from==='me'?'me':(it.from||'them'),text,media:it.media||null,ts:ts?ts.toISOString():null,sess});
+    const msg={from:it.from,text,media:it.media||null,ts:ts?ts.toISOString():null,sess};
+    if(gap){msg.gap=true;gap=false}
+    out.push(msg);
   }
-  // fix out-of-order dates: if a date goes backwards a lot, keep but don't crash
   return out;
 }
-async function transcribeImages(frames,onStep,abort){
-  const B=6,batches=[];for(let i=0;i<frames.length;i+=B-1){batches.push(frames.slice(i,i+B));if(i+B>=frames.length)break}
-  let done=0;let contact=null;
-  const results=await pool(batches,3,async(b,bi)=>{
-    if(abort.aborted)throw new Error('cancelled');
-    const parts=[{type:'text',text:`App: ${flow.app||'unknown'}. Chat type: ${flow.type}. Frames ${bi*(B-1)+1}–${bi*(B-1)+b.length} of ${frames.length} (oldest content first).`}].concat(b.map(d=>({type:'image',data:d,mime:'image/jpeg'})));
-    const j=await callJSON({system:ocrSystem(),parts,maxTokens:8000,signal:abort.signal});
-    if(j.contact&&!contact)contact=j.contact;
-    done++;onStep(done,batches.length);
-    return Array.isArray(j.items)?j.items.filter(x=>x&&(x.k==='m'||x.k==='d')):[];
-  });
-  let items=[];for(const r of results)items=mergeItems(items,r);
-  // drop exact consecutive duplicates
-  items=items.filter((x,i)=>!(i&&same(x,items[i-1])&&x.k==='m'&&norm(x.text).length>3));
-  return {items,contact};
-}
-/* WhatsApp export */
-function parseWhatsApp(txt){
-  const lines=txt.replace(/\u200e|\u202f/g,' ').split(/\r?\n/);
-  const re=/^\[?(\d{1,4}[\/.\-]\d{1,2}[\/.\-]\d{1,4}),?\s+(\d{1,2}[:.]\d{2}(?:[:.]\d{2})?(?:\s?[APap]\.?\s?[Mm]\.?)?)\]?\s*(?:[-–]\s*)?([^:]{1,60}?):\s?(.*)$/;
-  const raw=[];for(const l of lines){const m=l.match(re);if(m)raw.push({d:m[1],t:m[2],who:m[3].trim(),text:m[4]});else if(raw.length&&l.trim())raw[raw.length-1].text+='\n'+l}
-  if(!raw.length)return null;
-  let dmy=false;for(const r of raw){const p=r.d.split(/[\/.\-]/).map(Number);if(p[0]>31)break;if(p[0]>12){dmy=true;break}if(p[1]>12){dmy=false;break}}
-  const msgs=[];let last=null,sess=0;
-  for(const r of raw){const p=r.d.split(/[\/.\-]/).map(Number);let y,mo,da;if(p[0]>31){[y,mo,da]=p}else{[da,mo]=dmy?[p[0],p[1]]:[p[1],p[0]];y=p[2]<100?2000+p[2]:p[2]}
-    const tm=r.t.match(/(\d{1,2})[:.](\d{2})/);let h=+tm[1];const ap=r.t.match(/([ap])\.?\s?m/i);if(ap){const pm=ap[1].toLowerCase()==='p';if(h===12)h=pm?12:0;else if(pm)h+=12}
-    const ts=new Date(y,mo-1,da,h,+tm[2]);if(last&&ts-last>4*3600e3)sess++;last=ts;
-    let text=r.text.trim(),media=null;if(/<media omitted>|omitted>|\b(image|video|audio|sticker|GIF) omitted/i.test(text)){media=/video/i.test(text)?'video':/audio/i.test(text)?'voice':/sticker/i.test(text)?'sticker':'photo';text=''}
-    if(/^(this message was deleted|you deleted this message)$/i.test(text))continue;
-    msgs.push({from:r.who,text,media,ts:ts.toISOString(),sess});}
-  return msgs;
-}
+// existing chat messages back into stitchable items (for "add more screenshots")
+function msgsToItems(msgs){const out=[];let lastDay='';for(const m of msgs){const d=m.ts?m.ts.slice(0,10):'';if(d&&d!==lastDay){out.push({k:'d',raw:'',ts:m.ts});lastDay=d}out.push({k:'m',from:m.from,text:m.text,media:m.media,time:null,ts:m.ts,partial:false})}return out}
 
 /* ---------------- processing screen ---------------- */
 const proc={abort:null};
 function pline(t,dim){const el=document.createElement('div');el.className='pl'+(dim?' dim':'');el.textContent=t;$('#procLines').appendChild(el);const all=$$('#procLines .pl');if(all.length>5)all[0].remove();return el}
 const pbar=f=>$('#procBar').style.width=Math.round(f*100)+'%';
 async function runRead(){
-  show('proc');$('#procLines').innerHTML='';$('#procErr').innerHTML='';pbar(0);
+  show('proc');$('#procTitle').textContent='Reading your chat';$('#procLines').innerHTML='';$('#procErr').innerHTML='';pbar(0.02);
   const ab={aborted:false,ctrl:new AbortController()};ab.signal=ab.ctrl.signal;proc.abort=ab;
   try{
-    let items=null,contact=null,msgs=null;
-    if(flow.source==='txt'){
-      pline('Opening your export');const txt=await flow.files[0].text();msgs=parseWhatsApp(txt);
-      if(!msgs||!msgs.length)throw new Error("Couldn't find messages in that file. It should be a WhatsApp “Export chat” .txt (without media).");
-      pbar(1);pline(`Found ${msgs.length} messages`);
-      flow.people=[...new Set(msgs.map(m=>m.from))];flow.waRaw=msgs;
-    }else{
-      let frames;
-      if(flow.source==='video'){
-        const l=pline('Opening your video');
-        const r=await extractFrames(flow.files[0],(f,k,dur)=>{pbar(f*0.35);l.textContent=`${Math.round(dur)}s of scrolling. Pulling out keyframes… ${k}`},ab);
-        frames=r.frames;pline(`${frames.length} keyframes${r.scrolledUp?' (you scrolled up, flipping to oldest-first)':''}`);
-      }else{
-        pline(`Preparing ${flow.files.length} screenshot${flow.files.length>1?'s':''}`);
-        frames=[];for(let i=0;i<flow.files.length;i++){frames.push(await imageToB64(flow.files[i]));pbar(i/flow.files.length*0.3)}
-        if($('#shotsReverse').checked)frames.reverse();
-      }
-      if(!frames.length)throw new Error('No frames found.');
-      const l2=pline('Reading the messages…');
-      const r=await transcribeImages(frames,(d,n)=>{pbar(0.35+0.6*d/n);l2.textContent=`Reading the messages… ${d} of ${n}`},ab);
-      items=r.items;contact=r.contact;
-      msgs=buildMessages(items,new Date());
-      pline(`Putting ${msgs.length} messages back in order`);
-    }
+    const files=flow.files,n=files.length;
+    pline(`Opening ${n} screenshot${n>1?'s':''}`);
+    const l=pline('Reading the messages…');let done=0;
+    const shots=await pool(files,4,async(f,i)=>{if(ab.aborted)throw new Error('cancelled');const r=await readShot(f,i,ab.signal);done++;l.textContent=`Reading the messages… ${done} of ${n}`;pbar(0.05+0.8*done/n);return r});
     if(ab.aborted)return;
-    if(msgs.length<3)throw new Error(`Only ${msgs.length} message${msgs.length===1?'':'s'} could be read. Try a clearer recording (scroll slower), or check that your model can read images.`);
+    const raw=shots.reduce((s,x)=>s+x.items.filter(i=>i.k==='m').length,0);
+    pline('Matching up the overlaps');
+    let all=shots;
+    if(flow.existing)all=[{idx:-1,name:'earlier',items:msgsToItems(flow.existing.msgs),contact:null}].concat(shots);
+    const st=stitch(all);
+    flow.stitch=st;flow.items=chainsToItems(st.chains);
+    const msgs=buildMessages(flow.items);
+    pline(`Putting ${msgs.length} messages back in order`);
+    if(msgs.length<3)throw new Error(`Only ${msgs.length} message${msgs.length===1?'':'s'} could be read. Check the screenshots show the chat clearly, and that your model can read images.`);
+    st.info.raw=raw;
     pbar(1);pline('All read ✓');
-    flow.msgs=msgs;flow.contact=(contact&&contact!=='null'?String(contact).split(/\s+/)[0]:'')||'';
-    await sleep(500);setupReview();show('review');
+    const contact=shots.map(s=>s.contact).find(Boolean);
+    flow.msgs=msgs;if(!flow.existing)flow.contact=contact?contact.split(/\s+/)[0]:'';
+    await sleep(400);setupReview();show('review');
     hist=hist.filter(x=>x!=='proc');
   }catch(e){
     if(e.message==='cancelled'||e.name==='AbortError')return;
@@ -692,20 +687,28 @@ function quality(msgs){const days=new Set(msgs.filter(m=>m.ts).map(m=>m.ts.slice
 let editMode=false;
 function setupReview(){
   editMode=false;$('#txView').classList.remove('edit');$('#editTx').textContent='Edit';
-  const isWA=flow.source==='txt';$('#waPick').hidden=!isWA;$('#swapSides').hidden=isWA;
-  if(isWA){
-    const ppl=flow.people;const counts=ppl.map(p=>flow.waRaw.filter(m=>m.from===p).length);
-    $('#waMe').innerHTML=ppl.map((p,i)=>`<option value="${esc(p)}">${esc(p)} (${counts[i]})</option>`).join('');
-    const applyWA=()=>{const me=$('#waMe').value;flow.msgs=flow.waRaw.map(m=>Object.assign({},m,{from:m.from===me?'me':(ppl.length<=2?'them':m.from)}));if(ppl.length<=2)flow.contact=(ppl.find(p=>p!==me)||'').split(/\s+/)[0];$('#contactName').value=flow.contact;renderTx()};
-    $('#waMe').onchange=applyWA;applyWA();
-  }
   $('#contactName').value=flow.contact||'';renderTx();
+}
+function stitchSummary(){
+  const i=flow.stitch?.info;if(!i)return '';
+  const bits=[`<b>${i.shots} screenshot${i.shots>1?'s':''}</b> → ${i.gaps?`${i.gaps+1} stretches`:'1 continuous thread'}`];
+  if(i.dupMsgs)bits.push(`${i.dupMsgs} repeated message${i.dupMsgs>1?'s':''} removed`);
+  if(i.dupShots)bits.push(`${i.dupShots} duplicate screenshot${i.dupShots>1?'s':''} skipped`);
+  if(i.reversedUpload)bits.push('put back in oldest-first order');
+  let h=`<div class="card stitch"><div>🧩 ${bits.join(' · ')}</div>`;
+  if(i.gaps)h+=`<div class="hint" style="margin-top:6px">${i.gaps} spot${i.gaps>1?'s':''} didn't overlap with the next screenshot (shown as a dashed line). Messages may be missing there. Add screenshots that overlap a little to fill ${i.gaps>1?'them':'it'}.</div>`;
+  if(flow.stitch.chains.length>1)h+=`<button class="chip" id="flipOrder" type="button" style="margin-top:10px">⇅ Wrong order? Flip it</button>`;
+  return h+'</div>';
 }
 function renderTx(){
   const msgs=flow.msgs;$('#revCount').textContent=msgs.length;const [q,c]=quality(msgs);$('#revBadge').textContent=q;$('#revBadge').style.color=c;
-  const name=$('#contactName').value||'Them';let lastDay='';
-  $('#txView').innerHTML=msgs.map((m,i)=>{const day=m.ts?m.ts.slice(0,10):'';let sep='';if(day&&day!==lastDay){sep=`<div class="daysep">${esc(niceDate(day))}</div>`;lastDay=day}
-    const who=m.from==='me'?'':(m.from==='them'?'':`<span class="who">${esc(m.from)}</span>`);
+  $('#stitchInfo').innerHTML=stitchSummary();
+  const fb=$('#flipOrder');if(fb)fb.onclick=()=>{flow.stitch.chains.reverse();flow.items=chainsToItems(flow.stitch.chains);flow.msgs=buildMessages(flow.items);renderTx();toast('Order flipped')};
+  let lastDay='';
+  $('#txView').innerHTML=msgs.map((m,i)=>{const day=m.ts?m.ts.slice(0,10):'';let sep='';
+    if(m.gap)sep+='<div class="gapsep">gap: screenshots don\'t connect here</div>';
+    if(day&&day!==lastDay){sep+=`<div class="daysep">${esc(niceDate(day))}</div>`;lastDay=day}
+    const who=m.from==='me'||m.from==='them'?'':`<span class="who">${esc(m.from)}</span>`;
     return sep+`<div class="bub ${m.from==='me'?'me':'them'}">${who}${m.media?`<span class="media">[${esc(m.media)}]</span> `:''}${esc(m.text)}<button class="x" data-i="${i}" aria-label="Delete message">×</button></div>`}).join('');
   $$('#txView .x').forEach(b=>b.onclick=()=>{flow.msgs.splice(+b.dataset.i,1);renderTx()});
 }
@@ -791,7 +794,7 @@ const PATHS={
 const pathLabel=(type,k)=>(PATHS[type]||PATHS.default)[k]||PATHS.default[k]||[k,''];
 function transcriptText(msgs,contact,me){
   let out=[],lastDay='';const nm=p=>p==='me'?(me||'ME').toUpperCase():(p==='them'?contact.toUpperCase():p.toUpperCase());
-  for(const m of msgs){const d=m.ts?new Date(m.ts):null;const day=d?ymd(d):'';if(day&&day!==lastDay){out.push(`--- ${day} ---`);lastDay=day}
+  for(const m of msgs){if(m.gap)out.push('--- [gap: some messages between screenshots may be missing] ---');const d=m.ts?new Date(m.ts):null;const day=d?ymd(d):'';if(day&&day!==lastDay){out.push(`--- ${day} ---`);lastDay=day}
     const t=d&&(d.getHours()||d.getMinutes())?`[${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}] `:'';
     out.push(`${t}${nm(m.from)}: ${m.media?`[${m.media}] `:''}${m.text.replace(/\n/g,' / ')}`)}
   let s=out.join('\n');if(s.length>120000)s='[…earlier messages trimmed…]\n'+s.slice(-120000);return s;
@@ -805,7 +808,7 @@ How to read:
 - Ground every claim in the transcript and the computed stats. Quote real messages word-for-word as evidence. NEVER invent messages, events, dates, or numbers. If unsure, say so.
 - Be specific: use the names, places, plans, inside jokes and dates from this chat.
 - Look at patterns: who initiates, who proposes plans, who follows through, reply length and warmth, questions asked, deflections ("lol", topic changes), how things shifted over time, and the moments where something important was said or dodged.
-- Be fair to both people. Separate "not interested" from "busy", "slow-burn", "avoidant" or "friend-zone". Note real positive signals too. A recording is a slice: account for what it might not show (in-person time, calls).
+- Be fair to both people. Separate "not interested" from "busy", "slow-burn", "avoidant" or "friend-zone". Note real positive signals too. Screenshots are a slice: account for what it might not show (in-person time, calls).
 - Voice: talk directly to the user ("you"), by first name if known. Vivid, warm, funny where it's earned, honest where it stings, never cruel to either person, no therapy clichés. Short paragraphs. Use **bold** for the key lines.
 - Write everything in ${c.lang}.
 
@@ -845,7 +848,7 @@ ${JSON.stringify(sum)}
 
 TRANSCRIPT (oldest first; "--- date ---" lines are day separators):
 ${transcriptText(chat.msgs,chat.contact,me)}`}];
-  return await callJSON({system:reportSystem(chat),parts,maxTokens:12000});
+  return await callJSON({system:reportSystem(chat),parts,maxTokens:16000});
 }
 function bubble(from,text,contact){const me=from==='me';const who=me?'':(from==='them'?'':`<span class="who">${esc(from)}</span>`);return `<div class="bub ${me?'me':'them'}">${who}${esc(text)}</div>`}
 function reportHTML(chat,R,idx){
@@ -883,7 +886,7 @@ function reportHTML(chat,R,idx){
   h+=`<div class="sec ask" id="askBox"><div class="sec-h"><div class="em">💬</div><h2>Ask about this chat</h2><hr></div><div id="askLog"></div>
   <textarea class="t" id="askIn" placeholder="e.g. Should I mention the dad dinner thing? Rewrite option 2 to sound more casual."></textarea><button class="btn" id="askGo">Ask</button></div>`;
   h+=`<div class="sec" id="statsBox"><div class="sec-h"><div class="em">📊</div><h2>The stats</h2><hr></div>${statsHTML(chat.stats,chat.msgs)}</div>`;
-  h+=`<div class="sec"><button class="btn vio" id="regen">↻ Get a fresh report</button><button class="btn ghost" id="newRec">＋ Add a newer recording</button>${chat.reports.length>1?`<div class="row" style="margin-top:14px;justify-content:center">${chat.reports.map((r,i)=>`<button class="chip${i===idx?' sel':''}" data-rep="${i}">Report ${i+1}</button>`).join('')}</div>`:''}<button class="btn ghost" id="delChat" style="color:var(--bad)">Delete this chat</button>
+  h+=`<div class="sec"><button class="btn vio" id="regen">↻ Get a fresh report</button><button class="btn ghost" id="newRec">＋ Add more screenshots</button>${chat.reports.length>1?`<div class="row" style="margin-top:14px;justify-content:center">${chat.reports.map((r,i)=>`<button class="chip${i===idx?' sel':''}" data-rep="${i}">Report ${i+1}</button>`).join('')}</div>`:''}<button class="btn ghost" id="delChat" style="color:var(--bad)">Delete this chat</button>
   <details class="raw"><summary>View transcript (${chat.msgs.length} messages)</summary><div class="tx" style="margin-top:8px">${chat.msgs.map(m=>bubble(m.from,(m.media?`[${m.media}] `:'')+m.text,chat.contact)).join('')}</div></details></div></div>`;
   return h;
 }
@@ -942,7 +945,7 @@ $('#makeReport').onclick=()=>{
   else chat={id:flow.id,type:flow.type,app:flow.app,contact:flow.contact,msgs:flow.msgs,reports:[],qa:[],created:Date.now()};
   Object.assign(chat,{me,goal:$('#goal').value.trim(),extra:$('#extra').value.trim(),lang:$('#lang').value,updated:Date.now()});
   chat.stats=computeStats(chat.msgs,chat.contact);
-  makeReportFor(chat,flow.existing?'This is a newer recording of a chat you reported on before. Mention what has changed since the earlier messages if visible.':'');
+  makeReportFor(chat,flow.existing?'The user added more screenshots to a chat you reported on before. Mention what has changed since the earlier report if the new messages show it.':'');
 };
 
 /* ---------------- settings ---------------- */
@@ -974,7 +977,7 @@ $('#loadModels').onclick=async()=>{const f=readForm();const P=f.provider;const b
 
 renderHome();
 if(!apiKey()&&settings.provider!=='mock'&&!chats.length){/* first visit: gentle */}
-window.RTR={extractFrames,mergeItems,buildMessages,computeStats,parseWhatsApp,get flow(){return flow},get chats(){return chats}};
+window.RTR={stitch,sameItem,overlap,chainsToItems,buildMessages,computeStats,get flow(){return flow},get chats(){return chats}};
 }
 </script>
 </body>
