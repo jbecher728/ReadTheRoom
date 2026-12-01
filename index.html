@@ -176,6 +176,14 @@ input.t:focus,select.t:focus,textarea.t:focus,button:focus-visible{outline:3px s
 .feat{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:16px}
 .feat div{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:14px;font-size:14px;color:var(--soft)}
 .feat b{display:block;color:var(--ink);font-size:16px;font-family:"Familjen Grotesk"}
+.feat .wide{grid-column:1/-1}
+.howlink{display:inline-block;margin-top:8px;font-weight:700;color:var(--vio);text-decoration:none;min-height:24px}
+.howto h3{font-size:19px;margin:22px 0 6px}
+.howto ol,.howto ul{margin:6px 0 0;padding-left:20px}
+.howto li{margin:5px 0}
+.howto details{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;margin-top:10px}
+.howto summary{font-weight:700;cursor:pointer;font-family:"Familjen Grotesk";font-size:17px}
+.howto .tag{font-size:12px;font-weight:700;border-radius:99px;padding:2px 9px;margin-left:6px;background:var(--mint);color:#0d6a48;vertical-align:middle}
 .modal{position:fixed;inset:0;background:rgba(15,12,25,.5);display:none;align-items:flex-end;justify-content:center;z-index:50;padding:0}
 .modal.on{display:flex}
 .sheet{background:var(--bg);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:26px 26px 0 0;padding:20px 18px 30px}
@@ -232,8 +240,9 @@ details.raw summary{cursor:pointer;color:var(--soft);font-size:14px;margin-top:1
   <div class="feat">
     <div><b>Full report</b>Every section unlocked, every time.</div>
     <div><b>Your next move</b>Escalate, hold, or walk away, plus what to send.</div>
-    <div><b>Your own AI</b>Claude, ChatGPT, Grok, Gemini, OpenRouter.</div>
-    <div><b>Any order</b>Overlapping screenshots get stitched into one thread.</div>
+    <div class="wide"><b>Any order</b>Upload overlapping screenshots in any order. They get stitched into one thread.</div>
+    <div class="wide"><b>Your own AI</b>You will need to provide your own API key from any of the following models: Claude, ChatGPT, Grok, Gemini, or OpenRouter. <a href="#" class="howlink" data-howto>How to get an API key →</a></div>
+    
   </div>
   <div id="homeList" style="margin-top:28px"></div>
 </section>
@@ -334,7 +343,7 @@ details.raw summary{cursor:pointer;color:var(--soft);font-size:14px;margin-top:1
     <div id="baseWrap" hidden><label class="f" for="baseUrl">Base URL</label><input class="t" id="baseUrl" placeholder="https://your-endpoint/v1"></div>
     <label class="f" for="apiKey">API key</label>
     <input class="t" id="apiKey" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your key">
-    <p class="hint" id="keyHelp"></p>
+    <p class="hint"><span id="keyHelp"></span> <a href="#" data-howto>Step-by-step guide</a></p>
     <label class="f" for="model">Model</label>
     <div class="row" style="flex-wrap:nowrap"><input class="t" id="model" list="modelList" autocomplete="off" spellcheck="false"><button class="btn ghost small" id="loadModels" type="button">Load</button></div>
     <datalist id="modelList"></datalist>
@@ -342,6 +351,55 @@ details.raw summary{cursor:pointer;color:var(--soft);font-size:14px;margin-top:1
     <label class="row" style="gap:10px;margin-top:14px"><input type="checkbox" id="rememberKey" checked style="width:22px;height:22px"> Remember my key in this browser</label>
     <div id="setMsg"></div>
     <div class="row" style="margin-top:6px"><button class="btn ghost" id="testKey" type="button" style="flex:1">Test connection</button><button class="btn" id="saveSettings" type="button" style="flex:1">Save</button></div>
+  </div>
+</div>
+<!-- HOW TO GET A KEY -->
+<div class="modal" id="howto" role="dialog" aria-modal="true" aria-labelledby="howTitle">
+  <div class="sheet howto">
+    <div class="row" style="justify-content:space-between"><h2 id="howTitle">How to get an API key</h2><button class="iconbtn" data-close aria-label="Close">✕</button></div>
+    <p class="sub" style="margin-bottom:0">An API key is like a password that lets ReadTheRoom use an AI on your account. You get one from the AI company, paste it into ReadTheRoom once, and you're set.</p>
+    <h3>What it costs</h3>
+    <ul>
+      <li>You pay the AI company directly, only for what you use. A report usually costs a few cents.</li>
+      <li>Gemini has a free tier, so it's the easiest way to try ReadTheRoom without paying.</li>
+      <li>A ChatGPT Plus or Claude Pro subscription does <b>not</b> include an API key. API use is billed separately.</li>
+    </ul>
+    <h3>Pick one and follow the steps</h3>
+    <details open><summary>Gemini (Google)<span class="tag">Free to start</span></summary><ol>
+      <li>Go to <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> and sign in with your Google account.</li>
+      <li>Tap <b>Create API key</b>.</li>
+      <li>Copy the key.</li></ol></details>
+    <details><summary>Claude (Anthropic)</summary><ol>
+      <li>Go to <a href="https://console.anthropic.com" target="_blank" rel="noopener">console.anthropic.com</a> and create an account.</li>
+      <li>Add credit under <b>Billing</b>. $5 covers a lot of reports.</li>
+      <li>Open <b>API Keys</b>, tap <b>Create Key</b>, and copy it.</li></ol></details>
+    <details><summary>ChatGPT (OpenAI)</summary><ol>
+      <li>Go to <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">platform.openai.com/api-keys</a> and sign in.</li>
+      <li>Add credit under <b>Billing</b>.</li>
+      <li>Tap <b>Create new secret key</b> and copy it. You can only see it once.</li></ol></details>
+    <details><summary>Grok (xAI)</summary><ol>
+      <li>Go to <a href="https://console.x.ai" target="_blank" rel="noopener">console.x.ai</a> and sign in.</li>
+      <li>Add credit, then create an API key and copy it.</li>
+      <li>If Grok gives a connection error in ReadTheRoom, use it through OpenRouter instead.</li></ol></details>
+    <details><summary>OpenRouter (hundreds of models, one key)</summary><ol>
+      <li>Go to <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">openrouter.ai/keys</a> and sign in.</li>
+      <li>Add credit, then tap <b>Create Key</b> and copy it.</li>
+      <li>In ReadTheRoom, tap <b>Load</b> next to Model to pick any model that can read images.</li></ol></details>
+    <h3>Add it to ReadTheRoom</h3>
+    <ol>
+      <li>Tap ⚙ at the top of the page.</li>
+      <li>Choose the same provider you got the key from.</li>
+      <li>Paste the key and tap <b>Test connection</b>. If it complains about the model, tap <b>Load</b> and pick one.</li>
+      <li>Tap <b>Save</b>.</li>
+    </ol>
+    <h3>Keep it safe</h3>
+    <ul>
+      <li>Your key is stored only in this browser and sent only to the AI company you chose.</li>
+      <li>Don't share it or post it anywhere. If it leaks, delete it on the provider's site and make a new one.</li>
+      <li>On a shared device, untick <b>Remember my key</b> in settings.</li>
+    </ul>
+    <p class="hint">These sites change their menus often, so button names may be slightly different.</p>
+    <button class="btn vio" id="howtoSettings" type="button">Open settings →</button>
   </div>
 </div>
 <div class="toast" id="toast"></div>
@@ -1065,6 +1123,13 @@ $('#loadModels').onclick=async()=>{const f=readForm();const P=f.provider;const b
     else if(P!=='mock'){const base=(P==='custom'?f.baseUrl:PROVIDERS[P].base).replace(/\/+$/,'');const r=await fetch(base+'/models',{headers:f.key?{authorization:'Bearer '+f.key}:{}});const j=await r.json();if(!r.ok)throw new Error(j.error?.message||r.status);list=(j.data||[]).filter(m=>P!=='openrouter'||(m.architecture?.input_modalities||['image']).includes('image')).map(m=>m.id)}
     fillModels(list);$('#setMsg').innerHTML=`<div class="okmsg">${list.length} models found. Tap the Model box to pick one.</div>`;
   }catch(e){$('#setMsg').innerHTML=`<div class="err">Couldn't load models: ${esc(e.message)}</div>`}b.textContent='Load'};
+
+/* ---------------- how-to ---------------- */
+function openHowto(){$('#settings').classList.remove('on');$('#howto').classList.add('on');$('#howto .sheet').scrollTop=0}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-howto]');if(t){e.preventDefault();openHowto()}});
+$('#howto [data-close]').onclick=()=>$('#howto').classList.remove('on');
+$('#howto').onclick=e=>{if(e.target.id==='howto')$('#howto').classList.remove('on')};
+$('#howtoSettings').onclick=()=>{$('#howto').classList.remove('on');openSettings()};
 
 renderHome();
 if(!apiKey()&&settings.provider!=='mock'&&!chats.length){/* first visit: gentle */}
