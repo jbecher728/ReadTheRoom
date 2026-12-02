@@ -199,6 +199,24 @@ input.t:focus,select.t:focus,textarea.t:focus,button:focus-visible{outline:3px s
 .trythis{background:var(--lemon);border-radius:18px;padding:14px 16px;margin:18px 0}
 .trythis p{margin:4px 0 0}
 .keyline{border-left:4px solid var(--vio);padding:6px 0 6px 12px;font-weight:600;font-size:17px;margin:18px 0}
+.resource{display:flex;gap:14px;align-items:flex-start}
+.resource .ic{width:46px;height:46px;border-radius:14px;background:var(--lemon);display:grid;place-items:center;font-size:22px;flex:none}
+.qbar{height:8px;border-radius:9px;background:var(--line);overflow:hidden;margin:12px 0 14px}
+.qbar i{display:block;height:100%;background:var(--vio);border-radius:9px;transition:width .3s}
+.qles{color:var(--soft);font-weight:600}
+.qopt{gap:12px;padding:14px 16px}
+.qopt .qk{width:32px;height:32px;border-radius:10px;background:var(--vio2);color:var(--vio);display:grid;place-items:center;font-weight:700;flex:none}
+.qopt:disabled{cursor:default}
+.qopt.right{border-color:var(--ok);box-shadow:0 3px 0 var(--ok);background:#effbf6}
+.qopt.right .qk{background:var(--ok);color:#fff}
+.qopt.wrong{border-color:var(--bad);box-shadow:0 3px 0 var(--bad);background:#fff4f2}
+.qopt.wrong .qk{background:var(--bad);color:#fff}
+.qmiss{border-top:1px solid var(--line);margin-top:8px;padding-top:6px;font-size:15px}
+.testcard{background:var(--lemon)!important;border-color:#e8c95a!important;box-shadow:0 3px 0 #e8c95a!important}
+.disc{background:#fff4d6;border:1.5px solid #f0d48a;color:#5c4300;border-radius:16px;padding:12px 14px;font-size:14.5px;margin:8px 0 12px}
+.pchat{max-height:52vh;min-height:220px}
+.coach{font-size:13px;color:var(--soft);background:var(--vio2);border-radius:12px;padding:7px 10px;margin:6px 8% 10px;text-align:center}
+.typing{margin:6px 4px;font-style:italic}
 .pbcard{margin-top:16px;background:var(--vio2);border-color:#d4cbff}
 .pbsec{border:2px solid var(--vio);border-radius:var(--r);padding:18px;background:var(--card)}
 .pbsec .pt{border-top:1px solid var(--line);padding:12px 0}
@@ -234,7 +252,7 @@ input.t:focus,select.t:focus,textarea.t:focus,button:focus-visible{outline:3px s
 .pdfnote{font-size:12px;color:#5d5870;border-top:1px solid var(--line);padding-top:10px;margin-top:24px}
 .busy{position:fixed;inset:0;background:var(--bg);z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-weight:700;font-family:"Familjen Grotesk";font-size:20px}
 .busy .spin{width:34px;height:34px;border-color:var(--line);border-top-color:var(--vio)}
-@media print{.top,.toolbar,#askBox,.tabs,[data-copy],#pdfBtn,#regen,#newRec,#delChat,details.raw,.toast{display:none!important}.pathpane{display:block!important}.screen{display:none!important}.screen[data-s=report]{display:block!important}body{background:#fff}.sec{break-inside:auto}.bub,.card,.msgcard,.sc,.verdict{break-inside:avoid}}
+@media print{.noprint,.top,.toolbar,#askBox,.tabs,[data-copy],#pdfBtn,#regen,#newRec,#delChat,details.raw,.toast{display:none!important}.pathpane{display:block!important}.screen{display:none!important}.screen[data-s=report]{display:block!important}body{background:#fff}.sec{break-inside:auto}.bub,.card,.msgcard,.sc,.verdict{break-inside:avoid}}
 details.raw summary{cursor:pointer;color:var(--soft);font-size:14px;margin-top:10px}
 @media(max-width:420px){.hbar{grid-template-columns:4.6em minmax(0,1fr) 2.8em}.words{font-size:17px}}
 </style>
@@ -270,7 +288,7 @@ details.raw summary{cursor:pointer;color:var(--soft);font-size:14px;margin-top:1
   <div class="feat">
     <div><b>Full report</b>Every section unlocked, every time.</div>
     <div><b>Your next move</b>Escalate, hold, or walk away, plus what to send.</div>
-    <div class="wide coursefeat"><b>Free course: Read The Room 101</b>9 short lessons on reading interest, texting your way to real plans, handling flakes, saying what you want, and walking away with dignity. <a href="#" class="howlink" data-course>Start the course →</a></div>
+    <div class="wide coursefeat"><b>Free course: Read The Room 101</b>9 short lessons on reading interest, texting your way to real plans, handling flakes, saying what you want, and walking away with dignity. <a href="#" class="howlink" data-course>Start the course →</a> <a href="#" class="howlink" data-quiz style="margin-left:14px">Take the test →</a></div>
     <div class="wide"><b>Any order</b>Upload overlapping screenshots in any order. They get stitched into one thread.</div>
     <div class="wide"><b>Your own AI</b>You will need to provide your own API key from any of the following models: Claude, ChatGPT, Grok, Gemini, or OpenRouter. <a href="#" class="howlink" data-howto>How to get an API key →</a></div>
     
@@ -367,6 +385,8 @@ details.raw summary{cursor:pointer;color:var(--soft);font-size:14px;margin-top:1
 <!-- COURSE -->
 <section class="screen" data-s="course"><div id="courseView"></div></section>
 <section class="screen" data-s="lesson"><div id="lessonView"></div></section>
+<section class="screen" data-s="quiz"><div id="quizView"></div></section>
+<section class="screen" data-s="practice"><div id="practiceView"></div></section>
 
 <!-- REPORT -->
 <section class="screen" data-s="report"><div id="reportView"></div></section>
@@ -985,7 +1005,7 @@ function reportHTML(chat,R,idx){
   const v=R.verdict||{};const call=['escalate','hold','walk_away'].includes(v.call)?v.call:'hold';
   let h=`<div class="rep"><h1>${esc(R.title||'Your report')}</h1>
   <div class="byline"><span class="avatar"><svg viewBox="0 0 32 32"><rect x="7" y="4" width="18" height="24" rx="3" fill="#fff"/><path d="M11 28V9l10-2v21" fill="#ff5a46"/></svg></span><div style="font-size:14px"><b>ReadTheRoom</b> · Report ${idx+1}<br><span style="color:var(--soft)">${esc(chat.contact)} · ${chat.msgs.length} messages · ${new Date(chat.reports[idx].at).toLocaleDateString()}</span></div></div>
-  <div class="toolbar"><button class="chip" data-act="stats">📊 Stats</button><button class="chip" data-act="move">🎯 Next move</button><button class="chip" data-act="pdf">⬇ PDF</button><button class="chip" data-act="copy">Copy report</button></div>`;
+  <div class="toolbar"><button class="chip" data-act="stats">📊 Stats</button><button class="chip" data-act="move">🎯 Next move</button><button class="chip" data-act="practice">🎭 Practice</button><button class="chip" data-act="pdf">⬇ PDF</button><button class="chip" data-act="copy">Copy report</button></div>`;
   h+=`<div style="margin-top:8px">${arr(R.hook).map(p=>`<p>${fmt(p)}</p>`).join('')}</div>`;
   if(R.interest)h+=`<div class="card" style="margin:8px 0 6px"><h3 style="font-size:18px;margin-bottom:10px">Interest level</h3>${[['them',chat.contact],['you','You']].map(([k,n])=>`<div class="hbar"><span>${esc(n)}</span><span class="tr"><i style="width:${Math.max(0,Math.min(100,+R.interest[k]||0))}%;background:${k==='you'?'#ff8fe0':'#ffc400'}"></i></span><span>${+R.interest[k]||0}</span></div>`).join('')}${R.interest.label?`<p class="hint" style="margin-top:8px">${fmt(R.interest.label)}</p>`:''}</div>`;
   for(const s of arr(R.sections)){
@@ -1015,6 +1035,7 @@ function reportHTML(chat,R,idx){
   if(arr(R.bluntTruth).length)h+=`<div class="sec"><div class="blunt"><div class="sec-h"><div class="em" style="background:#2c2838;border-color:#3a3549">🧭</div><h2>What nobody loves you enough to tell you</h2></div>${arr(R.bluntTruth).map(p=>`<p>${fmt(p)}</p>`).join('')}</div></div>`;
   if(chat.type==='romantic'){const picks=lessonPicks(chat,R);
     h+=`<div class="sec"><div class="sec-h"><div class="em">🎓</div><h2>Lessons for your situation</h2><hr></div><div class="list">${picks.map(id=>{const l=LESSON(id);return `<button class="item" data-lesson="${l.id}"><span class="ini" style="background:var(--vio2);border-color:#d4cbff">${courseDone.has(l.id)?'✓':l.e}</span><span style="flex:1"><b>${esc(l.t)}</b><small>${esc(l.blurb)} · ${l.min} min</small></span><span aria-hidden="true">›</span></button>`}).join('')}</div><p class="hint">From the free <a href="#" data-course>${esc(COURSE.name)}</a> course.</p></div>`}
+  h+=`<div class="sec noprint"><div class="card resource"><span class="ic">🎭</span><div><b style="font-family:'Familjen Grotesk';font-size:17px">Rehearse the conversation</b><p class="hint" style="margin:4px 0 8px">Chat with an AI that imitates how ${esc(chat.contact)} texts, based on this chat, and get suggestions for what to say. It's a best guess: the real ${esc(chat.contact)} may answer very differently.</p><button class="btn small vio" id="practiceBtn" type="button">Start practising →</button></div></div></div>`;
   // ask
   h+=`<div class="sec ask" id="askBox"><div class="sec-h"><div class="em">💬</div><h2>Ask about this chat</h2><hr></div><div id="askLog"></div>
   <textarea class="t" id="askIn" placeholder="e.g. Should I mention the dad dinner thing? Rewrite option 2 to sound more casual."></textarea><button class="btn" id="askGo">Ask</button></div>`;
@@ -1049,7 +1070,7 @@ function pdfDoc(chat,idx){
   wrap.innerHTML=`<div class="pdfhead"><svg width="24" height="24" viewBox="0 0 32 32"><rect x="5" y="3" width="22" height="27" rx="4" fill="#17141f"/><path d="M11 30V9.5L22 7v23" fill="#5b3df5"/><circle cx="19" cy="18.5" r="1.6" fill="#fff0b3"/></svg>ReadTheRoom<span>${esc(new Date(chat.reports[idx].at).toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'}))}</span></div>`+reportHTML(chat,R,idx);
   const q=s=>wrap.querySelectorAll(s);
   // strip interactive bits
-  q('.toolbar,#askBox,[data-copy],details.raw').forEach(e=>e.remove());
+  q('.toolbar,#askBox,[data-copy],details.raw,.noprint').forEach(e=>e.remove());
   const btnSec=wrap.querySelector('#regen')?.closest('.sec');if(btnSec)btnSec.remove();
   q('[id]').forEach(e=>e.removeAttribute('id'));
   const by=wrap.querySelector('.byline div');if(by)by.innerHTML=`<b>${esc(chat.me?`Prepared for ${chat.me}`:'Your report')}</b> · chat with ${esc(chat.contact)}<br><span style="color:var(--soft)">${chat.msgs.length} messages${range?` · ${esc(range)}`:''}</span>`;
@@ -1124,6 +1145,7 @@ function openChat(c,idx){
   rv.querySelector('[data-act=stats]').onclick=()=>$('#statsBox').scrollIntoView({behavior:'smooth'});
   rv.querySelector('[data-act=move]').onclick=()=>$('#nextMove').scrollIntoView({behavior:'smooth'});
   rv.querySelector('[data-act=copy]').onclick=()=>copy(reportPlain(c,R));
+  rv.querySelector('[data-act=practice]').onclick=$('#practiceBtn').onclick=()=>openPractice(c);
   rv.querySelector('[data-act=pdf]').onclick=$('#pdfBtn').onclick=()=>downloadPDF(c,idx);
   $('#regen').onclick=()=>makeReportFor(c);
   $('#newRec').onclick=()=>{flow={id:c.id,existing:c,type:c.type,app:c.app,files:[],msgs:[],contact:c.contact,source:null};$('#fileInfo').innerHTML='';$('#uploadNext').disabled=true;$('#fileIn').value='';show('upload')};
@@ -1335,7 +1357,8 @@ function lessonBlocksHTML(L){return L.body.map(b=>{
 function renderCourse(){
   const n=COURSE.lessons.length,d=COURSE.lessons.filter(l=>courseDone.has(l.id)).length;
   $('#courseView').innerHTML=`<div class="coursehero"><div class="tagc">Free course</div><h1>${esc(COURSE.name)}</h1><p>${esc(COURSE.tagline)}</p><div class="meter"><i style="width:${Math.round(d/n*100)}%"></i></div><small>${d} of ${n} lessons done · about ${COURSE.lessons.reduce((s,l)=>s+l.min,0)} minutes total</small></div>
-  <div class="list" style="margin-top:18px">${COURSE.lessons.map((l,i)=>`<button class="item" data-lesson="${l.id}"><span class="ini" style="background:${courseDone.has(l.id)?'var(--mint)':'var(--vio2)'};border-color:${courseDone.has(l.id)?'#8be0bd':'#d4cbff'}">${courseDone.has(l.id)?'✓':l.e}</span><span style="flex:1"><b>${i+1}. ${esc(l.t)}</b><small>${esc(l.blurb)} · ${l.min} min</small></span><span aria-hidden="true">›</span></button>`).join('')}</div>
+  ${(()=>{const q=store.get('rtr.quiz',null);return `<button class="item testcard" data-quiz style="margin-top:14px"><span class="ini" style="background:var(--lemon)">📝</span><span style="flex:1"><b>Test yourself</b><small>${QUIZ.length} quick questions from the lessons${q?` · best score ${q.best}%`:''} · see what to work on to reach 100%</small></span><span aria-hidden="true">›</span></button>`})()}
+  <div class="list" style="margin-top:12px">${COURSE.lessons.map((l,i)=>`<button class="item" data-lesson="${l.id}"><span class="ini" style="background:${courseDone.has(l.id)?'var(--mint)':'var(--vio2)'};border-color:${courseDone.has(l.id)?'#8be0bd':'#d4cbff'}">${courseDone.has(l.id)?'✓':l.e}</span><span style="flex:1"><b>${i+1}. ${esc(l.t)}</b><small>${esc(l.blurb)} · ${l.min} min</small></span><span aria-hidden="true">›</span></button>`).join('')}</div>
   <p class="hint" style="margin-top:14px">Turn the lessons into your own rules in your <a href="#" data-playbook>dating playbook</a>, and every romantic report will check your chats against them.</p>`;
 }
 function closeModals(){$$('.modal').forEach(m=>m.classList.remove('on'))}
@@ -1350,7 +1373,125 @@ function openLesson(id){
   $('#lessonDone').onclick=()=>{if(courseDone.has(L.id))courseDone.delete(L.id);else{courseDone.add(L.id);toast('Lesson done ✓')}store.set('rtr.course',[...courseDone]);if(courseDone.has(L.id)&&next)openLesson(next.id);else openLesson(L.id)};
   closeModals();show('lesson');
 }
-document.addEventListener('click',e=>{const l=e.target.closest('[data-lesson]');if(l){e.preventDefault();openLesson(l.dataset.lesson);return}const c=e.target.closest('[data-course]');if(c){e.preventDefault();openCourse()}});
+document.addEventListener('click',e=>{const qz=e.target.closest('[data-quiz]');if(qz){e.preventDefault();openQuiz();return}const l=e.target.closest('[data-lesson]');if(l){e.preventDefault();openLesson(l.dataset.lesson);return}const c=e.target.closest('[data-course]');if(c){e.preventDefault();openCourse()}});
+
+/* ---------------- course test ---------------- */
+const QUIZ=[
+ {l:'investment',q:'Which is the strongest sign someone is interested?',o:['Long replies with lots of emojis','They suggested a time to meet without being asked','They always reply within a minute','They say “we should hang out sometime”'],a:1,why:'Proposing a plan costs effort. Emojis, fast replies and vague “sometime”s cost nothing.'},
+ {l:'investment',q:'After weeks of starting conversations, she replied slowly once this week. What does it most likely mean?',o:['She’s losing interest','Probably nothing. Judge the pattern, not one moment','You should text to ask if everything’s okay','You should wait a week before replying'],a:1,why:'One slow reply is noise. A pattern of three or four things in the same direction is a signal.'},
+ {l:'effort',q:'You’ve sent the last three messages with no reply. Best move?',o:['Send a fourth to check in','Wait for their reply and get on with your day','Send “guess you’re busy”','Unfollow them'],a:1,why:'Don’t send another message until something changes. Leave space for them to answer.'},
+ {l:'effort',q:'“Matching effort” means…',o:['Pretending to care less than you do','Replying slower than them on purpose','Leaving room for them to invest, so you can see what they want','Never texting first'],a:2,why:'It isn’t a game or a timer. It’s making space so their interest can show.'},
+ {l:'textToDate',q:'Which invite is strongest?',o:['“We should get food sometime”','“Free this week?”','“Tacos at Rosa’s Thursday at 7?”','“Let me know if you ever want to hang”'],a:2,why:'A day, a time and a place make it easy to say yes or no, and either answer tells you something.'},
+ {l:'textToDate',q:'You’ve texted every day for three weeks but haven’t met. Best next step?',o:['Keep texting until it feels right','Suggest a specific plan to meet','Ask what they think this is','Text less to create mystery'],a:1,why:'Texting is the hallway. Move it into the room with a specific plan.'},
+ {l:'flakes',q:'They cancel tonight’s plan. Best reply?',o:['“No worries! Tomorrow? Sunday? Tuesday?”','“Typical.”','“No problem. Sunday afternoon instead? If not, let me know what works”','Don’t reply'],a:2,why:'Gracious, one alternative, and the next step is theirs. Three options makes you their scheduler.'},
+ {l:'flakes',q:'They’ve cancelled twice and never offered a new time. What does that suggest?',o:['They’re very busy. Keep offering new times','It’s a pattern worth noticing. Let them make the next move','Plan something bigger to impress them','Ask a mutual friend what’s going on'],a:1,why:'People who want to see you usually suggest a new time. Let their follow-through answer the question.'},
+ {l:'confidence',q:'They took six hours to reply. Best response?',o:['“Are you mad at me?”','Reply normally, like nothing happened','Wait six hours to reply back','“Glad you remembered I exist lol”'],a:1,why:'Silence is rarely about you. Asking for reassurance or keeping score drains confidence.'},
+ {l:'confidence',q:'Which is the most confident invite?',o:['“Sorry if this is weird but maybe dinner? No pressure lol”','“I’d like to take you to dinner Friday. Are you in?”','“Would you hate me if I asked you out?”','“My friend thinks we should go out haha”'],a:1,why:'One clear sentence, no apology, no escape hatch. Easy to answer either way.'},
+ {l:'honest',q:'Best way to tell someone you want more than friendship?',o:['“So what are we even doing? You never text first”','Keep hinting until they figure it out','“I really like spending time with you and I’d like it to be more than friends. How do you feel?”','Post a vague story about it'],a:2,why:'Talk about your feelings, not their behaviour, and end with a real question.'},
+ {l:'honest',q:'When is a good time to say what you want?',o:['After your first long text conversation','Once you’ve spent real time together and you’d rather know than keep guessing','Never. Let it happen naturally','Only when they bring it up first'],a:1,why:'After real time in person, a clear question beats months of guessing.'},
+ {l:'walkAway',q:'You said what you want and they said “not like that”. Best next step?',o:['“Clearly you don’t care. Have a nice life”','Keep hanging out hoping they change their mind','Send a kind, clear message and step back','Block them without a word'],a:2,why:'Leave warmly and clearly. You keep your dignity and they keep their respect for you.'},
+ {l:'walkAway',q:'You’re not sure whether to walk away. What’s a good way to find out?',o:['Try to make them jealous','Stop initiating for a couple of weeks and see what they do','Ask everyone you know','Send a long message listing everything wrong'],a:1,why:'Their move, or lack of one, when you stop carrying it, makes the decision clearer.'},
+ {l:'inPerson',q:'Which cluster best suggests someone is engaged on a date?',o:['They check their phone often','They lean in, ask follow-up questions and suggest a next stop','They give short answers','They keep plans vague'],a:1,why:'Read clusters of signals. Leaning in, curiosity and wanting more time together go together.'},
+ {l:'inPerson',q:'You’re not sure a hug or touch would be welcome. Best move?',o:['Go for it. Confidence is attractive','Ask, or let them lead','Wait for them to say no','Ask a friend about it later'],a:1,why:'Interest is never permission. Asking is always okay, and it’s respectful.'},
+ {l:'moveOn',q:'A week after it ended, what helps most?',o:['Rereading old messages for clues','Texting to “just check in”','Archiving the chat and making plans with friends','Starting something new right away'],a:2,why:'Create distance from the chat and lean on your people. You don’t need closure from them.'},
+ {l:'moveOn',q:'When is it worth talking to a counsellor?',o:['Never. It’s just dating','Only if they ask you to','If weeks later it’s still affecting your sleep, work or mood','Only after a long relationship'],a:2,why:'If it’s still hurting your daily life after a few weeks, support can make a real difference.'}
+];
+let quizState=null;
+function openQuiz(){closeModals();quizState={i:0,ans:[],picked:null};renderQuiz();show('quiz')}
+function renderQuiz(){
+  const st=quizState,el=$('#quizView');
+  if(st.i>=QUIZ.length)return renderQuizResult();
+  const Q=QUIZ[st.i],L=LESSON(Q.l),picked=st.picked;
+  el.innerHTML=`<div class="row" style="justify-content:space-between"><button class="chip" data-course type="button">← Course</button><span class="hint" style="margin:0">Question ${st.i+1} of ${QUIZ.length}</span></div>
+  <div class="qbar"><i style="width:${Math.round(st.i/QUIZ.length*100)}%"></i></div>
+  <small class="qles">${L.e} ${esc(L.t)}</small>
+  <h2 style="margin:6px 0 16px">${esc(Q.q)}</h2>
+  ${Q.o.map((o,k)=>{let cls='opt qopt';if(picked!=null){if(k===Q.a)cls+=' right';else if(k===picked)cls+=' wrong'}return `<button class="${cls}" data-k="${k}" ${picked!=null?'disabled':''}><span class="qk">${'ABCD'[k]}</span><span>${esc(o)}</span></button>`}).join('')}
+  ${picked!=null?`<div class="${picked===Q.a?'okmsg':'err'}" style="white-space:normal"><b>${picked===Q.a?'Right.':'Not quite.'}</b> ${esc(Q.why)}</div><button class="btn" id="qNext">${st.i+1<QUIZ.length?'Next question →':'See my score →'}</button>`:''}`;
+  el.querySelectorAll('.qopt').forEach(b=>b.onclick=()=>{st.picked=+b.dataset.k;st.ans[st.i]=st.picked;renderQuiz()});
+  const n=$('#qNext');if(n)n.onclick=()=>{st.i++;st.picked=null;renderQuiz();window.scrollTo(0,0)};
+}
+function quizScore(ans){return Math.round(QUIZ.filter((Q,i)=>ans[i]===Q.a).length/QUIZ.length*100)}
+function renderQuizResult(){
+  const ans=quizState.ans,score=quizScore(ans);
+  const hist=store.get('rtr.quiz',{best:0,attempts:0});const best=Math.max(hist.best||0,score);
+  if(!quizState.saved){store.set('rtr.quiz',{best,last:score,attempts:(hist.attempts||0)+1,at:Date.now()});quizState.saved=true}
+  const label=score===100?['Room reader','You nailed every one. Now go use it.']:score>=85?['Sharp','Just a couple of blind spots left.']:score>=70?['Getting there','Solid basics. A few lessons will close the gap.']:['Keep learning','Work through the lessons below, then try again.'];
+  const by={};QUIZ.forEach((Q,i)=>{(by[Q.l]=by[Q.l]||{n:0,ok:0,miss:[]}).n++;if(ans[i]===Q.a)by[Q.l].ok++;else by[Q.l].miss.push(i)});
+  const misses=COURSE.lessons.filter(l=>by[l.id]&&by[l.id].miss.length);
+  $('#quizView').innerHTML=`<div class="coursehero" style="text-align:center"><div class="tagc">Your score</div><div class="big" style="margin:8px 0 4px">${score}%</div><h2 style="color:#fff">${label[0]}</h2><p style="margin:4px 0 0">${label[1]}</p>${best>score?`<small>Best so far: ${best}%</small>`:''}</div>
+  <h3 style="font-size:21px;margin:24px 0 8px">By lesson</h3>
+  <div class="card">${COURSE.lessons.filter(l=>by[l.id]).map(l=>{const b=by[l.id],pct=Math.round(b.ok/b.n*100);return `<div class="hbar" style="grid-template-columns:minmax(0,1fr) 34% 3em"><span style="font-weight:500">${l.e} ${esc(l.t)}</span><span class="tr"><i style="width:${pct}%;background:${pct===100?'var(--ok)':pct?'var(--warn)':'var(--bad)'}"></i></span><span>${b.ok}/${b.n}</span></div>`}).join('')}</div>
+  ${misses.length?`<h3 style="font-size:21px;margin:24px 0 4px">How to get to 100%</h3><p class="hint" style="margin:0 0 10px">Here's what to change, lesson by lesson.</p>
+  ${misses.map(l=>`<div class="msgcard"><b style="font-family:'Familjen Grotesk';font-size:17px">${l.e} ${esc(l.t)}</b>${by[l.id].miss.map(i=>{const Q=QUIZ[i];return `<div class="qmiss"><div class="hint" style="margin:6px 0 2px">${esc(Q.q)}</div><div>You picked: <s>${esc(Q.o[ans[i]]??'')}</s></div><div><b>Better:</b> ${esc(Q.o[Q.a])}</div><div class="hint" style="margin-top:2px">${esc(Q.why)}</div></div>`}).join('')}
+    <div class="keyline" style="margin:10px 0 6px">🔑 ${fmt(l.body.find(b=>b.key)?.key||'')}</div><button class="chip" data-lesson="${l.id}">Review the lesson →</button></div>`).join('')}`:'<div class="okmsg">Perfect score. Every lesson is locked in.</div>'}
+  <button class="btn vio" id="qRetake">↻ Retake the test</button><button class="btn ghost" data-course>Back to the course</button>`;
+  $('#qRetake').onclick=()=>openQuiz();
+}
+
+/* ---------------- practice chat (AI plays the other person) ---------------- */
+let practiceChat=null;
+function practiceContext(c){
+  const R=c.reports[c.reports.length-1]?.data||{};
+  const sum=[R.verdict?`Verdict: ${R.verdict.call} (${R.verdict.confidence}%): ${R.verdict.headline||''}`:'',R.interest?`Estimated interest: ${c.contact} ${R.interest.them}/100, user ${R.interest.you}/100`:'',(Array.isArray(R.hook)?R.hook.join(' '):'').slice(0,1200)].filter(Boolean).join('\n');
+  const msgs=c.msgs.slice(-160);
+  return `REAL CHAT between the user and ${c.contact} (most recent ${msgs.length} messages, oldest first):\n${transcriptText(msgs,c.contact,c.me)}\n\nANALYSIS SUMMARY:\n${sum}${c.extra?`\n\nCONTEXT FROM THE USER: ${c.extra}`:''}`;
+}
+function personaSystem(c){
+  const me=c.me||'the user';
+  return `You are playing ${c.contact} in a private rehearsal tool. ${me} wants to practise a conversation with ${c.contact} before having it for real. Reply exactly as ${c.contact} most plausibly would, by text.
+- Base ${c.contact}'s personality, texting style (message length, punctuation, capitals, emoji, slang, how many messages in a row) and current level of interest ONLY on the real chat and analysis provided.
+- Be realistic, not flattering. If the chat shows low investment, reply the way they plausibly would: short, deflecting, slow to commit. Don't become warmer or more available than the evidence supports just because ${me} says something nice. If the evidence shows real warmth, show it.
+- Don't invent major facts about ${c.contact}'s life. If asked something the chat doesn't show, answer vaguely, the way they might.
+- Keep it clean: no sexual content. If ${me} seems genuinely distressed or unsafe, step out of character in "read" and respond supportively.
+Return ONLY JSON: {"messages":["1-3 texts exactly as ${c.contact} would send them"],"read":"one or two sentences, out of character: how ${c.contact} likely took that message and why, based on the real chat"}`;
+}
+function practiceLog(p,c){return p.log.filter(x=>x.from).map(x=>`${x.from==='me'?(c.me||'USER').toUpperCase():c.contact.toUpperCase()}: ${x.text}`).join('\n')}
+function openPractice(c){
+  practiceChat=c;c.practice=c.practice||{log:[]};renderPractice();show('practice');
+}
+function renderPractice(){
+  const c=practiceChat,p=c.practice,R=c.reports[c.reports.length-1]?.data||{};
+  const starters=[...(Array.isArray(R.paths)?R.paths:[]).map(x=>x.messages?.[0]?.text).filter(Boolean),'Hey! How’s your week going?'].slice(0,4);
+  $('#practiceView').innerHTML=`<div class="row" style="justify-content:space-between"><button class="chip" id="pBack" type="button">← Report</button><button class="chip" id="pReset" type="button">↺ Start over</button></div>
+  <h2 style="margin:14px 0 4px">Practice with ${esc(c.contact)}</h2>
+  <div class="disc">🎭 <b>This is a best guess, not ${esc(c.contact)}.</b> The AI imitates how ${esc(c.contact)} might reply, based on ${c.msgs.length} real messages. Real people surprise us, and what ${esc(c.contact)} actually says may be very different. Use it to practise what you want to say, not to predict their answer.</div>
+  <div class="tx pchat" id="pLog">${p.log.length?p.log.map(x=>x.coach?`<div class="coach">🧭 ${fmt(x.coach)}</div>`:`<div class="bub ${x.from==='me'?'me':'them'}">${esc(x.text)}</div>`).join(''):`<p class="hint" style="text-align:center;margin:30px 10px">Send a message the way you'd text ${esc(c.contact)}. Try one of these to start:</p>`}</div>
+  ${!p.log.length?`<div class="chips" style="margin-top:10px">${starters.map(t=>`<button class="chip pstart" type="button">${esc(t)}</button>`).join('')}</div>`:''}
+  <div id="pSug"></div>
+  <textarea class="t" id="pIn" placeholder="Your message to ${esc(c.contact)}…" style="margin-top:12px;min-height:70px"></textarea>
+  <div class="row" style="margin-top:10px;flex-wrap:nowrap"><button class="btn ghost" id="pSuggest" type="button" style="margin:0;flex:1">💡 Suggest replies</button><button class="btn vio" id="pSend" type="button" style="margin:0;flex:1">Send</button></div>
+  <div id="pErr"></div>`;
+  const log=$('#pLog');log.scrollTop=log.scrollHeight;
+  $('#pBack').onclick=()=>openChat(c);
+  $('#pReset').onclick=()=>{c.practice={log:[]};saveChats();renderPractice()};
+  $$('.pstart').forEach(b=>b.onclick=()=>{$('#pIn').value=b.textContent;$('#pIn').focus()});
+  $('#pSend').onclick=practiceSend;$('#pSuggest').onclick=practiceSuggest;
+  $('#pIn').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&window.matchMedia('(hover:hover)').matches){e.preventDefault();practiceSend()}};
+}
+async function practiceSend(){
+  const c=practiceChat,p=c.practice,text=$('#pIn').value.trim();if(!text)return;
+  const btn=$('#pSend');btn.disabled=true;btn.innerHTML='<span class="spin"></span>';
+  p.log.push({from:'me',text});const keep=text;$('#pIn').value='';
+  const log=$('#pLog');if(p.log.length===1)log.innerHTML='';log.insertAdjacentHTML('beforeend',`<div class="bub me">${esc(text)}</div><div class="hint typing">${esc(c.contact)} is typing…</div>`);log.scrollTop=log.scrollHeight;
+  try{
+    const j=await callJSON({system:personaSystem(c),parts:[{type:'text',text:`${practiceContext(c)}\n\nREHEARSAL SO FAR:\n${practiceLog(p,c)}\n\nReply as ${c.contact} to the user's last message.`}],maxTokens:4000});
+    (Array.isArray(j.messages)?j.messages:[j.messages]).filter(Boolean).slice(0,4).forEach(m=>p.log.push({from:'them',text:String(m)}));
+    if(j.read)p.log.push({coach:String(j.read)});
+    saveChats();renderPractice();
+  }catch(e){p.log.pop();$('#pIn').value=keep;renderPractice();$('#pErr').innerHTML=`<div class="err">${esc(e.message)}</div>`}
+}
+async function practiceSuggest(){
+  const c=practiceChat,p=c.practice,btn=$('#pSuggest');btn.disabled=true;btn.innerHTML='<span class="spin" style="border-color:#ccc;border-top-color:var(--ink)"></span>';
+  try{
+    const j=await callJSON({system:`You are ReadTheRoom's coach. The user is practising a text conversation with ${c.contact}, played by an AI imitating ${c.contact} from their real chat. Suggest 3 different messages the user could send next, in the user's own texting style, honest, direct and kind: no mind games, guilt-trips, jealousy plays or pressure. Make them meaningfully different (e.g. warm and light / clear and direct / give space). Return ONLY JSON: {"options":[{"label":"2-3 words","text":"the message","why":"one short sentence"}]}`,
+      parts:[{type:'text',text:`${practiceContext(c)}\n\nREHEARSAL SO FAR:\n${practiceLog(p,c)||'(nothing yet: suggest an opening message)'}`}],maxTokens:3000});
+    const opts=(Array.isArray(j.options)?j.options:[]).slice(0,3);
+    $('#pSug').innerHTML=`<div class="card" style="margin-top:12px"><b>Ways you could respond</b>${opts.map((o,i)=>`<div class="msgcard" style="margin-top:10px"><div class="hint" style="margin:0 0 6px;font-weight:700">${esc(o.label||'')}</div><div class="bub me">${esc(o.text||'')}</div><div class="row"><span class="why">${fmt(o.why||'')}</span><button class="chip puse" data-i="${i}" type="button">Use</button></div></div>`).join('')}<p class="hint" style="margin:8px 0 0">These are suggestions based on a best guess. ${esc(c.contact)} may react differently in real life.</p></div>`;
+    $$('.puse').forEach(b=>b.onclick=()=>{$('#pIn').value=opts[+b.dataset.i].text||'';$('#pIn').focus()});
+  }catch(e){$('#pErr').innerHTML=`<div class="err">${esc(e.message)}</div>`}
+  btn.disabled=false;btn.textContent='💡 Suggest replies';
+}
 
 /* ---------------- how-to ---------------- */
 function openHowto(){$('#settings').classList.remove('on');$('#howto').classList.add('on');$('#howto .sheet').scrollTop=0}

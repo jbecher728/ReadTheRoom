@@ -17,6 +17,8 @@ ReadTheRoom turns screenshots of any chat into an honest, no-paywall report: who
 - **Ask about this chat**: follow-up questions and message rewrites.
 - **Dating playbook** (romantic chats): write your own principles, from a course, coach or your own rules, and each report adds a section that checks the chat against them (following it / partly / not yet), with a next step for each. Starter notes are included.
 - **Free course: Read The Room 101**: 9 short, original lessons (reading interest, matching effort, texting to real plans, handling flakes, confident invites, saying what you want, walking away, reading people in person, moving on), with examples, a "try this" for each, and progress tracking. Romantic reports recommend the 2–3 lessons that fit your situation.
+- **Course test**: 18 scenario questions drawn from the lessons, with instant explanations, a score, a by-lesson breakdown and a "How to get to 100%" list showing what to change and which lesson to review. Best score is saved.
+- **Practice chat**: rehearse a conversation with an AI that imitates the other person's texting style and likely interest, based on the uploaded chat. After each reply it notes how they probably took your message, and "Suggest replies" offers three honest options. Clearly labelled as a best guess: the real person may answer very differently.
 - **Download a PDF** of any report: every section, the verdict, all three paths with their ready-to-send messages, do's and don'ts, your follow-up Q&A, and the stats.
 - **History**: chats and reports are saved in your browser; re-run for a fresh report or add a newer recording later.
 
