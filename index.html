@@ -177,6 +177,28 @@ input.t:focus,select.t:focus,textarea.t:focus,button:focus-visible{outline:3px s
 .feat div{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:14px;font-size:14px;color:var(--soft)}
 .feat b{display:block;color:var(--ink);font-size:16px;font-family:"Familjen Grotesk"}
 .feat .wide{grid-column:1/-1}
+.coursefeat{background:var(--ink)!important;border-color:var(--ink)!important;color:#d9d5e6!important}
+.coursefeat b{color:#fff!important}.coursefeat .howlink{color:#fff0b3}
+.coursehero{background:var(--ink);color:#e9e6f2;border-radius:var(--r);padding:22px 20px}
+.coursehero h1{color:#fff;font-size:clamp(30px,8vw,40px);margin:6px 0 8px}
+.coursehero .tagc{display:inline-block;background:var(--lemon);color:var(--ink);font-weight:700;font-size:13px;border-radius:99px;padding:3px 11px}
+.coursehero .meter{height:10px;border-radius:9px;background:rgba(255,255,255,.18);overflow:hidden;margin:14px 0 6px}
+.coursehero .meter i{display:block;height:100%;background:var(--lemon);border-radius:9px}
+.coursehero small{color:#b9b4c9}
+.lessonhead{display:flex;gap:14px;align-items:center;margin:18px 0 10px}
+.lessonhead .em{width:58px;height:58px;border-radius:18px;background:var(--vio2);display:grid;place-items:center;font-size:28px;flex:none}
+.lessonhead small{color:var(--soft);font-weight:600}
+.lessonhead h1{font-size:clamp(26px,6.5vw,34px)}
+.lessonbody p,.lessonbody li{font-size:17px;line-height:1.65}
+.lessonbody h3{font-size:20px;margin:22px 0 4px}
+.lessonbody ul{padding-left:20px;margin:6px 0 12px}
+.ex{background:var(--card);border:1.5px solid var(--line);border-radius:var(--r);padding:14px;margin:16px 0;display:grid;gap:10px}
+.exlab{font-size:13px;font-weight:700;margin-bottom:4px}
+.exside.bad .exlab{color:var(--bad)}.exside.good .exlab{color:var(--ok)}
+.exside.bad .bub{opacity:.75}
+.trythis{background:var(--lemon);border-radius:18px;padding:14px 16px;margin:18px 0}
+.trythis p{margin:4px 0 0}
+.keyline{border-left:4px solid var(--vio);padding:6px 0 6px 12px;font-weight:600;font-size:17px;margin:18px 0}
 .pbcard{margin-top:16px;background:var(--vio2);border-color:#d4cbff}
 .pbsec{border:2px solid var(--vio);border-radius:var(--r);padding:18px;background:var(--card)}
 .pbsec .pt{border-top:1px solid var(--line);padding:12px 0}
@@ -248,6 +270,7 @@ details.raw summary{cursor:pointer;color:var(--soft);font-size:14px;margin-top:1
   <div class="feat">
     <div><b>Full report</b>Every section unlocked, every time.</div>
     <div><b>Your next move</b>Escalate, hold, or walk away, plus what to send.</div>
+    <div class="wide coursefeat"><b>Free course: Read The Room 101</b>9 short lessons on reading interest, texting your way to real plans, handling flakes, saying what you want, and walking away with dignity. <a href="#" class="howlink" data-course>Start the course →</a></div>
     <div class="wide"><b>Any order</b>Upload overlapping screenshots in any order. They get stitched into one thread.</div>
     <div class="wide"><b>Your own AI</b>You will need to provide your own API key from any of the following models: Claude, ChatGPT, Grok, Gemini, or OpenRouter. <a href="#" class="howlink" data-howto>How to get an API key →</a></div>
     
@@ -341,6 +364,10 @@ details.raw summary{cursor:pointer;color:var(--soft);font-size:14px;margin-top:1
   <button class="btn vio" id="makeReport">✨ Create my report</button>
 </section>
 
+<!-- COURSE -->
+<section class="screen" data-s="course"><div id="courseView"></div></section>
+<section class="screen" data-s="lesson"><div id="lessonView"></div></section>
+
 <!-- REPORT -->
 <section class="screen" data-s="report"><div id="reportView"></div></section>
 
@@ -378,6 +405,7 @@ details.raw summary{cursor:pointer;color:var(--soft);font-size:14px;margin-top:1
     <textarea class="t" id="pbNotes" style="min-height:260px"></textarea>
     <div class="row" style="margin-top:8px"><button class="chip" id="pbReset" type="button">Restore starter notes</button></div>
     <label class="row" style="gap:10px;margin-top:16px;font-weight:600;flex-wrap:nowrap"><input type="checkbox" id="pbDefault" style="width:22px;height:22px;flex:none"> Use it for every romantic chat by default</label>
+    <p class="hint" style="margin-top:16px">New to this? The free <a href="#" data-course>Read The Room 101</a> course has a short lesson for each starter principle.</p>
     <button class="btn" id="pbSave" type="button">Save playbook</button>
   </div>
 </div>
@@ -935,7 +963,7 @@ Return ONLY this JSON (no markdown fences):
  "watchFor": ["how to read their reply: signs it's going well / badly"],
  "bluntTruth": ["1-3 paragraphs: what nobody loves you enough to tell you"]
 }
-Make 4-6 sections, each 2-5 paragraphs with 1-3 quotes. Include a section on what changed recently if the energy shifted. Hall of fame: 3-5 moments.${c.playbook?playbookPrompt(c.playbook):''}`;
+Make 4-6 sections, each 2-5 paragraphs with 1-3 quotes. Include a section on what changed recently if the energy shifted. Hall of fame: 3-5 moments.${c.playbook?playbookPrompt(c.playbook):''}${c.type==='romantic'?lessonsPrompt():''}`;
 }
 async function generateReport(chat,extra){
   const st=chat.stats;
@@ -985,6 +1013,8 @@ function reportHTML(chat,R,idx){
   if(R.playbook&&arr(R.playbook.points).length){const SL={on:'Following it',mixed:'Partly',off:'Not yet'};
     h+=`<div class="sec"><div class="sec-h"><div class="em">📘</div><h2>${esc(chat.playbook?.name||'Your playbook')}</h2><hr></div><div class="pbsec">${R.playbook.summary?`<p>${fmt(R.playbook.summary)}</p>`:''}${arr(R.playbook.points).map(x=>{const st=['on','mixed','off'].includes(x.status)?x.status:'mixed';return `<div class="pt"><b>${esc(x.principle)}<span class="st ${st}">${SL[st]}</span></b><div class="lbl">In your chat</div><div>${fmt(x.inChat||'')}</div><div class="lbl">Do this</div><div>${fmt(x.doThis||'')}</div></div>`}).join('')}</div></div>`}
   if(arr(R.bluntTruth).length)h+=`<div class="sec"><div class="blunt"><div class="sec-h"><div class="em" style="background:#2c2838;border-color:#3a3549">🧭</div><h2>What nobody loves you enough to tell you</h2></div>${arr(R.bluntTruth).map(p=>`<p>${fmt(p)}</p>`).join('')}</div></div>`;
+  if(chat.type==='romantic'){const picks=lessonPicks(chat,R);
+    h+=`<div class="sec"><div class="sec-h"><div class="em">🎓</div><h2>Lessons for your situation</h2><hr></div><div class="list">${picks.map(id=>{const l=LESSON(id);return `<button class="item" data-lesson="${l.id}"><span class="ini" style="background:var(--vio2);border-color:#d4cbff">${courseDone.has(l.id)?'✓':l.e}</span><span style="flex:1"><b>${esc(l.t)}</b><small>${esc(l.blurb)} · ${l.min} min</small></span><span aria-hidden="true">›</span></button>`}).join('')}</div><p class="hint">From the free <a href="#" data-course>${esc(COURSE.name)}</a> course.</p></div>`}
   // ask
   h+=`<div class="sec ask" id="askBox"><div class="sec-h"><div class="em">💬</div><h2>Ask about this chat</h2><hr></div><div id="askLog"></div>
   <textarea class="t" id="askIn" placeholder="e.g. Should I mention the dad dinner thing? Rewrite option 2 to sound more casual."></textarea><button class="btn" id="askGo">Ask</button></div>`;
@@ -1000,6 +1030,7 @@ function reportPlain(chat,R){
   for(const s of arr(R.sections)){t+=`\n${s.emoji||''} ${s.title}\n`;for(const b of arr(s.blocks))t+=b.quote?`  ${nm(b.from)}: "${b.quote}"\n`:`${strip(b.p)}\n`}
   const v=R.verdict||{};t+=`\nVERDICT: ${pathLabel(chat.type,v.call)[0]} (${v.confidence}%)\n${strip(v.headline)}\n${strip(v.why)}\n`;
   for(const p of arr(R.paths)){t+=`\n${pathLabel(chat.type,p.call)[0]}:\n`+arr(p.messages).map(m=>`  • ${m.text}`).join('\n')+'\n'}
+  if(chat.type==='romantic')t+=`\nLessons for your situation (${COURSE.name}):\n`+lessonPicks(chat,R).map(id=>`  • ${LESSON(id).t}`).join('\n')+'\n';
   if(R.playbook&&arr(R.playbook.points).length){t+=`\n${chat.playbook?.name||'Your playbook'}:\n${strip(R.playbook.summary||'')}\n`+arr(R.playbook.points).map(x=>`  • ${x.principle} (${x.status}): ${strip(x.inChat)} → ${strip(x.doThis)}`).join('\n')+'\n'}
   if(arr(R.bluntTruth).length)t+=`\nWhat nobody tells you:\n${arr(R.bluntTruth).map(strip).join('\n\n')}\n`;
   return t;
@@ -1165,9 +1196,14 @@ const PB_STARTER=`Starter notes. Replace them with your own.
 3. Flaking: when a plan falls through, don't punish and don't over-accommodate. Offer one specific alternative, then let them pick it up.
 4. Lead with confidence: make clear, specific invitations. Don't ask for reassurance or "are we good?" over text.
 5. Read investment: watch what they put in. Do they ask questions, start conversations, suggest times, follow through?
-6. Escalate honestly: when the signs are there, say what you want plainly. When they aren't, step back with dignity.`;
+6. Escalate honestly: when the signs are there, say what you want plainly. When they aren't, step back with dignity.
+
+Each of these has a short lesson in the free Read The Room 101 course.`;
 const pbDefaults={enabled:false,name:'My dating playbook',notes:PB_STARTER};
 let playbook=Object.assign({},pbDefaults,store.get('rtr.playbook',{}));
+function lessonsPrompt(){return `
+
+The app has a free course. Add a top-level "lessons" field: an array of the 2-3 lesson ids most useful for this user right now, most useful first. Lesson ids: ${COURSE.lessons.map(l=>`${l.id} (${l.t})`).join('; ')}.`}
 function playbookPrompt(pb){return `
 
 PLAYBOOK: The user follows a personal dating playbook called "${pb.name}". Their principles, in their own words, are between the <playbook> tags:
@@ -1189,6 +1225,132 @@ function syncPbCard(keepChoice){
   const n=(playbook.notes.match(/^\s*(\d+[.)]|[-•*])\s+/gm)||[]).length;
   $('#pbDesc').textContent=playbook.notes?`Adds a “${playbook.name}” section to the report${n?` that checks your chat against ${n} principles`:''}.`:'Your playbook is empty. Tap Edit playbook to add your principles.';
 }
+
+/* ---------------- Read The Room 101: the course ---------------- */
+// Lesson blocks: {h}, {p}, {list:[]}, {ex:{bad:[[from,text]...], good:[[from,text]...], note}}, {try}, {key}
+const COURSE={name:'Read The Room 101',tagline:'A free, no-games course on reading people, texting with confidence, and knowing when to lean in or walk away.',lessons:[
+{id:'investment',e:'📊',t:'Read the investment, not the words',min:4,blurb:'What actually tells you someone is interested.',body:[
+ {p:'Words are cheap over text. "Haha yes we should!" costs nothing to send. What someone **does** costs time and effort, and that’s the signal worth reading.'},
+ {h:'The four investments'},
+ {list:['**Initiating:** do they ever start the conversation, or is it always you?','**Curiosity:** do they ask you questions back, or just answer yours?','**Proposing:** do they ever suggest a day, a time, or a plan?','**Follow-through:** when a plan is made, does it happen? If it falls apart, do they help rebuild it?']},
+ {p:'One person who scores high on these is interested, even if their texts are short. One who scores low is not invested yet, however warm the words sound.'},
+ {h:'Patterns, not moments'},
+ {p:'Everyone has busy weeks, slow replies and dry days. Judge the last few weeks, not the last few hours. A pattern of three or four things in the same direction is real. A single late reply is noise.'},
+ {ex:{bad:[['me','Did I do something? You’ve been quiet'],['them','lol no just busy']],good:[['them','How did the interview go??'],['them','Also free Thursday if you still want tacos']],note:'The second person asked a question and proposed a plan without being prompted. That’s investment.'}},
+ {try:'Scroll back through your last two weeks of messages. Count who started each conversation and who suggested each plan. Write the two numbers down.'},
+ {key:'Interest shows up as effort. Count the effort, not the emojis.'}]},
+{id:'effort',e:'⚖️',t:'Match effort, don’t chase',min:4,blurb:'Why carrying the whole conversation backfires.',body:[
+ {p:'When one person sends three messages for every one they get back, it quietly changes how both people feel. The one chasing feels anxious. The one being chased feels pressure, or gets used to not having to try.'},
+ {h:'What matching looks like'},
+ {list:['Reply at roughly the length and energy they reply with.','If you asked the last question, let them carry the next beat.','If you planned the last two hangouts, leave room for them to suggest the next one.','Don’t send a follow-up to an unanswered text unless something actually changed.']},
+ {h:'This isn’t a game'},
+ {p:'Matching effort is not about playing it cool or pretending to care less. It’s about **leaving space for the other person to show you what they want**. You can’t see their interest if you fill every gap yourself.'},
+ {p:'The best way to stop chasing is to have a full life: plans, friends, projects. Then a slow reply is just a slow reply, not the centre of your day.'},
+ {ex:{bad:[['me','Hey!'],['me','How was your day?'],['me','Oh you’re probably busy haha']],good:[['me','Hope the presentation went well. Tell me how it went when you’re free']],note:'One warm, complete message that doesn’t need an instant reply.'}},
+ {try:'For the next week, don’t send a second message until they’ve answered the first. Notice how much space that opens up.'},
+ {key:'Leave room for them to invest. Their effort is the answer you’re looking for.'}]},
+{id:'textToDate',e:'🚪',t:'Texting is the hallway, not the room',min:4,blurb:'Move from endless texting to real plans.',body:[
+ {p:'Long text threads feel like progress, but you can text someone for months and still be strangers. Texting is the hallway. The room is time together in person.'},
+ {h:'A simple rhythm'},
+ {list:['**Banter:** a bit of back and forth, enough to share a laugh or a real moment.','**Invite:** a specific plan with a day, a time and a place.','**Logistics:** confirm, then save the good conversation for when you see them.']},
+ {h:'Specific beats vague'},
+ {p:'“We should hang out sometime” is easy to agree to and easy to never do. A specific invite is easy to say yes or no to, and either answer tells you something.'},
+ {ex:{bad:[['me','We should get food sometime'],['them','Yeah def!']],good:[['me','Tacos at Rosa’s Thursday at 7? I’ll grab a table'],['them','Yes! See you there']],note:'Day, time, place. Nothing left to negotiate.'}},
+ {try:'Turn your next “we should…” into a plan with a day, a time and a place.'},
+ {key:'If it’s worth texting about for an hour, it’s worth meeting up for.'}]},
+{id:'flakes',e:'🌧️',t:'When plans fall through',min:3,blurb:'Handle cancellations without punishing or over-accommodating.',body:[
+ {p:'People cancel. Sometimes it’s life, sometimes it’s low interest. Your job isn’t to guess which. It’s to respond in a way that lets their next move answer the question.'},
+ {h:'The one-reschedule rule'},
+ {list:['Be gracious. No guilt, no sarcasm.','Offer **one** specific alternative, or invite them to pick a time.','If they reschedule with a real time, great. If they don’t, let the ball sit with them.','Don’t offer three new days in one message. That turns you into their scheduler.']},
+ {ex:{bad:[['them','So sorry, can’t do tonight'],['me','No worries!! Tomorrow? Or Sunday? Or Tuesday works too, I’m flexible']],good:[['them','So sorry, can’t do tonight'],['me','No problem. Want to do Sunday afternoon instead? If not, just let me know when works']],note:'One option, a warm tone, and the next step is theirs.'}},
+ {p:'A person who wants to see you will usually offer a new time themselves. Two or three cancellations without a counter-offer is a pattern worth noticing.'},
+ {try:'Next time a plan falls through, send one gracious message with one alternative, and then wait.'},
+ {key:'One gracious reschedule. After that, their follow-through tells you what you need to know.'}]},
+{id:'confidence',e:'🎯',t:'Ask clearly, skip the reassurance loop',min:4,blurb:'Confident invitations without pressure.',body:[
+ {p:'Confidence over text isn’t swagger. It’s being **clear and relaxed** about what you’re asking for, and okay with either answer.'},
+ {h:'Habits that drain confidence'},
+ {list:['Asking “are we good?” or “are you mad?” after a slow reply.','Apologising for asking someone out.','Over-explaining a simple message.','Hiding a real invite inside a joke so it’s easy to retreat.']},
+ {h:'Habits that build it'},
+ {list:['Say what you want in one sentence.','Accept a “no” warmly and move on with your day.','Let silence be silence. It’s rarely about you.','Bring up worries in person, calmly, rather than over text.']},
+ {ex:{bad:[['me','Sorry if this is weird but would you maybe want to get dinner sometime? No pressure lol totally fine if not']],good:[['me','I’d like to take you to dinner Friday. Are you in?']],note:'Short, warm, clear. Easy to answer either way.'}},
+ {try:'Rewrite your last invite in one sentence with no apology and no escape hatch.'},
+ {key:'Clear is kind, to them and to you.'}]},
+{id:'honest',e:'💬',t:'Say what you want (honestly)',min:5,blurb:'How to make your intentions clear without pressure.',body:[
+ {p:'A lot of situationships stall because nobody says what they want. Hinting feels safer, but it keeps both people guessing for months.'},
+ {h:'When to say it'},
+ {list:['You’ve spent real time together, in person, more than a couple of times.','You notice you want more than what you have now.','You’d rather know than keep guessing.']},
+ {h:'How to say it'},
+ {list:['In person or on a call if you can. Text is fine if that’s how you two talk, but keep it short.','Talk about your own feelings, not their behaviour.','Ask a real question, and be ready for any answer.','Don’t make it a test or an ultimatum.']},
+ {ex:{bad:[['me','So what are we even doing? You never text first']],good:[['me','I really like spending time with you, and I’d like it to be more than friends. How do you feel about that?']],note:'About you, not an accusation. A real question at the end.'}},
+ {p:'If the answer is yes, wonderful. If it’s no or “I don’t know”, you’ve got information you didn’t have yesterday, and that’s worth a lot.'},
+ {try:'Write the one sentence you’d want to say. Then say it out loud once, so it’s ready when the moment comes.'},
+ {key:'Saying what you want is a risk worth taking. Guessing costs more.'}]},
+{id:'walkAway',e:'🚶',t:'Walking away with dignity',min:4,blurb:'When to step back, and how to do it well.',body:[
+ {p:'Sometimes the kindest thing, for both of you, is to stop. Walking away isn’t losing. It’s choosing where to put your time.'},
+ {h:'Signs it might be time'},
+ {list:['You’ve made it clear what you want, and the answer was no or a long maybe.','You’ve stopped initiating for a while and nothing comes back.','You feel worse about yourself after most conversations.','Plans keep falling through and are never rebuilt.']},
+ {h:'Two ways to do it'},
+ {list:['**Quietly:** simply stop initiating. Stay friendly if they reach out. This fits when nothing much was ever said.','**Out loud:** send one kind, clear message. This fits when there was something real, or you said what you wanted.']},
+ {ex:{bad:[['me','Clearly you don’t care so I’m done. Have a nice life']],good:[['me','I’ve really enjoyed our time together. I want more than this is, so I’m going to step back. No hard feelings at all. I wish you the best']],note:'Warm, clear, no blame. You leave with your head high.'}},
+ {try:'If you’re unsure, give it two weeks of not initiating. Their next move, or lack of one, will make the decision easier.'},
+ {key:'Leave the way you’d want to be remembered.'}]},
+{id:'inPerson',e:'👀',t:'Reading people in person',min:4,blurb:'Signals of comfort and interest, and their limits.',body:[
+ {p:'In person you have far more to go on than text. But body language is a hint, not a verdict. Read clusters of signals, and when in doubt, ask.'},
+ {h:'Signs someone is comfortable and engaged'},
+ {list:['They face you and lean in when you talk.','Conversation flows both ways, with questions and follow-ups.','They stay longer than planned, or suggest a next stop.','They’re relaxed: easy laughter, open posture, steady eye contact.']},
+ {h:'Signs to slow down'},
+ {list:['Short answers and glancing at the phone or the door.','Turning their body away or creating distance.','Ending things early or keeping plans vague.']},
+ {h:'Respect first'},
+ {p:'Interest is never permission. Any physical contact should be clearly welcome, and it’s always okay to ask. If someone pulls back, give them space without making it awkward.'},
+ {try:'On your next hangout, notice one moment they leaned in, and one moment they pulled back. What was happening each time?'},
+ {key:'Read clusters, not single signals. When unsure, ask.'}]},
+{id:'moveOn',e:'🌱',t:'After it ends: moving on',min:4,blurb:'Getting over a breakup or a fizzle.',body:[
+ {p:'Whether it was a long relationship or a few weeks of hope, losing it hurts. That’s normal, and it passes faster with a few deliberate habits.'},
+ {h:'What helps'},
+ {list:['Take a break from their socials and your old chat. Archive it so you’re not rereading it.','Lean on friends. Make plans that have nothing to do with dating.','Move your body, sleep, and eat properly. Your mood follows.','Write down what you learned and what you want next time.']},
+ {h:'What to avoid'},
+ {list:['Texting to “just check in” when you really want them back.','Analysing old messages for hidden meaning.','Jumping into something new only to fill the gap.']},
+ {p:'If you’re still struggling after a few weeks, or it’s affecting your sleep, work or mood, talking to a counsellor or someone you trust can make a real difference.'},
+ {try:'Archive the chat today, and make one plan with a friend this week.'},
+ {key:'You don’t need closure from them to move forward.'}]}
+]};
+const LESSON=id=>COURSE.lessons.find(l=>l.id===id);
+const VERDICT_LESSONS={escalate:['honest','confidence','textToDate'],hold:['effort','investment','flakes'],walk_away:['walkAway','investment','moveOn']};
+let courseDone=new Set(store.get('rtr.course',[]));
+function lessonPicks(chat,R){
+  const valid=arr2(R.lessons).filter(id=>LESSON(id));
+  const v=['escalate','hold','walk_away'].includes(R.verdict?.call)?R.verdict.call:'hold';
+  return [...new Set(valid.concat(VERDICT_LESSONS[v]))].slice(0,3);
+}
+function arr2(x){return Array.isArray(x)?x:(x?[x]:[])}
+function lessonBlocksHTML(L){return L.body.map(b=>{
+  if(b.h)return `<h3>${esc(b.h)}</h3>`;
+  if(b.p)return `<p>${fmt(b.p)}</p>`;
+  if(b.list)return `<ul>${b.list.map(x=>`<li>${fmt(x)}</li>`).join('')}</ul>`;
+  if(b.ex){const side=(arr,cls,lab)=>`<div class="exside ${cls}"><div class="exlab">${lab}</div>${arr.map(([f,t])=>`<div class="bub ${f==='me'?'me':'them'}">${esc(t)}</div>`).join('')}</div>`;
+    return `<div class="ex">${side(b.ex.bad,'bad','Instead of')}${side(b.ex.good,'good','Try')}${b.ex.note?`<p class="hint" style="margin:8px 0 0">${fmt(b.ex.note)}</p>`:''}</div>`}
+  if(b.try)return `<div class="trythis"><b>Try this</b><p>${fmt(b.try)}</p></div>`;
+  if(b.key)return `<div class="keyline">🔑 ${fmt(b.key)}</div>`;
+  return '';}).join('')}
+function renderCourse(){
+  const n=COURSE.lessons.length,d=COURSE.lessons.filter(l=>courseDone.has(l.id)).length;
+  $('#courseView').innerHTML=`<div class="coursehero"><div class="tagc">Free course</div><h1>${esc(COURSE.name)}</h1><p>${esc(COURSE.tagline)}</p><div class="meter"><i style="width:${Math.round(d/n*100)}%"></i></div><small>${d} of ${n} lessons done · about ${COURSE.lessons.reduce((s,l)=>s+l.min,0)} minutes total</small></div>
+  <div class="list" style="margin-top:18px">${COURSE.lessons.map((l,i)=>`<button class="item" data-lesson="${l.id}"><span class="ini" style="background:${courseDone.has(l.id)?'var(--mint)':'var(--vio2)'};border-color:${courseDone.has(l.id)?'#8be0bd':'#d4cbff'}">${courseDone.has(l.id)?'✓':l.e}</span><span style="flex:1"><b>${i+1}. ${esc(l.t)}</b><small>${esc(l.blurb)} · ${l.min} min</small></span><span aria-hidden="true">›</span></button>`).join('')}</div>
+  <p class="hint" style="margin-top:14px">Turn the lessons into your own rules in your <a href="#" data-playbook>dating playbook</a>, and every romantic report will check your chats against them.</p>`;
+}
+function closeModals(){$$('.modal').forEach(m=>m.classList.remove('on'))}
+function openCourse(){closeModals();renderCourse();show('course')}
+function openLesson(id){
+  const L=LESSON(id);if(!L)return;const i=COURSE.lessons.indexOf(L),prev=COURSE.lessons[i-1],next=COURSE.lessons[i+1];
+  $('#lessonView').innerHTML=`<button class="chip" data-course type="button">← All lessons</button>
+  <div class="lessonhead"><span class="em">${L.e}</span><div><small>Lesson ${i+1} of ${COURSE.lessons.length} · ${L.min} min</small><h1>${esc(L.t)}</h1></div></div>
+  <div class="lessonbody">${lessonBlocksHTML(L)}</div>
+  <button class="btn ${courseDone.has(L.id)?'ghost':'vio'}" id="lessonDone" type="button">${courseDone.has(L.id)?'✓ Done · mark as not done':'Mark as done'}</button>
+  <div class="row" style="justify-content:space-between;margin-top:14px">${prev?`<button class="chip" data-lesson="${prev.id}">← ${esc(prev.t)}</button>`:'<span></span>'}${next?`<button class="chip" data-lesson="${next.id}">${esc(next.t)} →</button>`:''}</div>`;
+  $('#lessonDone').onclick=()=>{if(courseDone.has(L.id))courseDone.delete(L.id);else{courseDone.add(L.id);toast('Lesson done ✓')}store.set('rtr.course',[...courseDone]);if(courseDone.has(L.id)&&next)openLesson(next.id);else openLesson(L.id)};
+  closeModals();show('lesson');
+}
+document.addEventListener('click',e=>{const l=e.target.closest('[data-lesson]');if(l){e.preventDefault();openLesson(l.dataset.lesson);return}const c=e.target.closest('[data-course]');if(c){e.preventDefault();openCourse()}});
 
 /* ---------------- how-to ---------------- */
 function openHowto(){$('#settings').classList.remove('on');$('#howto').classList.add('on');$('#howto .sheet').scrollTop=0}
