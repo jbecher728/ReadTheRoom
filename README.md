@@ -15,6 +15,7 @@ ReadTheRoom turns screenshots of any chat into an honest, no-paywall report: who
 - **Full report**, never locked: a specific title, the core dynamic, 4–6 themed sections quoting real messages, Hall of Fame moments, green/yellow/red signals, a timeline of how things shifted, and "what nobody loves you enough to tell you".
 - **Your next move**: a verdict (escalate / hold steady / walk away, or lean in / keep as is / step back for non-romantic chats) with confidence, plus ready-to-copy messages for every path, do's and don'ts, and how to read their reply.
 - **Ask about this chat**: follow-up questions and message rewrites.
+- **Dating playbook** (romantic chats): write your own principles, from a course, coach or your own rules, and each report adds a section that checks the chat against them (following it / partly / not yet), with a next step for each. Starter notes are included.
 - **Download a PDF** of any report: every section, the verdict, all three paths with their ready-to-send messages, do's and don'ts, your follow-up Q&A, and the stats.
 - **History**: chats and reports are saved in your browser; re-run for a fresh report or add a newer recording later.
 
