@@ -1,0 +1,1565 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ReadTheRoom</title>
+<meta name="description" content="Turn screenshots of any chat into an honest report with a clear next move.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Familjen+Grotesk:wght@500;600;700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: a frank, funny friend who reads your chat and tells you straight.
+IDEA: a lit doorway into a room; the report is what you see once you step in.
+PICTURE: chat bubbles and big stat cards; the report quotes real messages as bubbles.
+COLOUR and TYPE: ink on near-white, one violet, coral accent, pastel stat cards; Familjen Grotesk + Figtree.
+LAYOUT: one centred mobile column (max 640px), wizard steps with a progress bar.
+*/
+:root{
+  --bg:#f7f6fb;--card:#fff;--ink:#17141f;--soft:#5d5870;--line:#e6e3ee;
+  --vio:#5b3df5;--vio2:#ece8ff;--coral:#ff5a46;--mint:#c8f2e1;--lemon:#fff0b3;--pink:#ffd5de;--peach:#ffdcc7;--lilac:#e2dbff;
+  --me:#2f6bff;--them:#ebe9f2;--ok:#0f9d6b;--warn:#c98600;--bad:#d93a2b;
+  --r:22px;
+}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Figtree,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip}
+h1,h2,h3,.disp{font-family:"Familjen Grotesk",Figtree,system-ui,sans-serif;letter-spacing:-.01em;line-height:1.1;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+a{color:var(--vio)}
+.wrap{max-width:640px;margin:0 auto;padding:0 18px 80px}
+.top{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.top .in{max-width:640px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:10px 18px;min-height:60px}
+.logo{display:flex;align-items:center;gap:9px;font-family:"Familjen Grotesk";font-weight:700;font-size:20px;border:0;background:none;padding:0}
+.logo b{color:var(--vio)}
+.iconbtn{width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;flex:none}
+.iconbtn svg{width:20px;height:20px}
+.sp{flex:1}
+.prog{display:flex;align-items:center;gap:12px;padding:6px 18px 12px;max-width:640px;margin:0 auto}
+.prog .bar{flex:1;height:10px;border-radius:9px;background:var(--line);overflow:hidden}
+.prog .bar i{display:block;height:100%;background:var(--vio);border-radius:9px;transition:width .35s}
+.prog span{font-size:14px;color:var(--soft);white-space:nowrap}
+.screen{display:none;padding-top:26px}
+.screen.on{display:block;animation:fade .25s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.screen.on{animation:none}*{transition:none!important}}
+h1{font-size:clamp(30px,7vw,44px)}
+h2{font-size:clamp(24px,5.4vw,30px);margin-bottom:6px}
+.sub{color:var(--soft);margin:6px 0 22px}
+.opt{display:flex;align-items:center;gap:16px;width:100%;text-align:left;background:var(--card);border:1.5px solid var(--line);border-radius:var(--r);padding:16px 18px;margin-bottom:12px;box-shadow:0 3px 0 var(--line);transition:transform .1s,border-color .15s}
+.opt:hover{border-color:#cfc9de}.opt:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+.opt.sel{border-color:var(--vio);box-shadow:0 3px 0 var(--vio)}
+.opt .ic{width:54px;height:54px;border-radius:16px;display:grid;place-items:center;font-size:27px;flex:none}
+.opt b{display:block;font-size:18px;font-family:"Familjen Grotesk"}
+.opt small{color:var(--soft);font-size:15px}
+.chips{display:flex;flex-wrap:wrap;gap:10px}
+.chip{border:1.5px solid var(--line);background:var(--card);border-radius:99px;padding:11px 17px;font-weight:600;min-height:44px}
+.chip.sel{border-color:var(--vio);background:var(--vio2);color:var(--vio)}
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;min-height:56px;border:0;border-radius:18px;background:var(--ink);color:#fff;font-weight:700;font-size:18px;margin-top:18px;box-shadow:0 4px 0 #000;transition:transform .1s}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 #000}
+.btn:disabled{background:#a9a6b3;box-shadow:0 4px 0 #8b8896;cursor:not-allowed}
+.btn.ghost{background:var(--card);color:var(--ink);border:1.5px solid var(--line);box-shadow:0 3px 0 var(--line)}
+.btn.vio{background:var(--vio);box-shadow:0 4px 0 #3a22b8}
+.btn.small{min-height:44px;font-size:15px;width:auto;padding:0 16px;margin:0}
+.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.drop{border:2px dashed #cdc7dc;border-radius:var(--r);background:var(--card);padding:34px 20px;text-align:center;display:block;cursor:pointer}
+.drop.hot{border-color:var(--vio);background:var(--vio2)}
+.drop svg{width:52px;height:52px;color:var(--soft)}
+.drop b{display:block;font-size:19px;margin-top:8px}
+.drop small{color:var(--soft)}
+.note{display:flex;gap:8px;align-items:flex-start;color:var(--soft);font-size:14px;margin-top:14px}
+.card{background:var(--card);border:1.5px solid var(--line);border-radius:var(--r);padding:18px}
+label.f{display:block;font-weight:600;margin:16px 0 6px}
+input.t,select.t,textarea.t{width:100%;border:1.5px solid var(--line);background:var(--card);border-radius:14px;padding:13px 14px;font-size:16px;min-height:50px}
+textarea.t{min-height:96px;resize:vertical}
+input.t:focus,select.t:focus,textarea.t:focus,button:focus-visible{outline:3px solid color-mix(in srgb,var(--vio) 40%,transparent);outline-offset:1px}
+.hint{font-size:14px;color:var(--soft);margin-top:6px}
+.err{background:#fff0ee;border:1.5px solid #ffc9c1;color:#8f2316;border-radius:14px;padding:12px 14px;margin-top:14px;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
+.okmsg{background:#e9faf3;border:1.5px solid #b6ebd5;color:#0d6a48;border-radius:14px;padding:12px 14px;margin-top:14px;font-size:15px}
+/* processing */
+.proc{border-radius:var(--r);background:linear-gradient(160deg,#ff5a46,#ff3d7f 45%,#ffb13d);padding:26px 18px;min-height:330px;color:var(--ink);position:relative;overflow:hidden}
+.proc .lines{display:flex;flex-direction:column;gap:10px;align-items:flex-start}
+.pl{background:rgba(255,255,255,.92);border-radius:22px;padding:11px 17px;font-weight:500;box-shadow:0 3px 0 rgba(0,0,0,.08);max-width:92%;animation:fade .3s}
+.pl.dim{opacity:.6}
+.pbar{height:8px;background:rgba(255,255,255,.4);border-radius:9px;margin-top:18px;overflow:hidden}
+.pbar i{display:block;height:100%;width:0;background:#fff;transition:width .3s}
+.big{font-family:"Familjen Grotesk";font-weight:700;font-size:clamp(54px,15vw,88px);line-height:1;color:#fff;text-align:center;margin-top:12px}
+.badge{display:inline-block;background:#fff;color:#b0123b;font-family:"Familjen Grotesk";font-weight:700;padding:8px 18px;border-radius:14px;transform:rotate(-3deg);font-size:20px}
+/* transcript */
+.tx{max-height:380px;overflow:auto;border:1.5px solid var(--line);border-radius:var(--r);background:var(--card);padding:12px}
+.daysep{text-align:center;font-size:12px;color:var(--soft);margin:10px 0 6px}
+.bub{max-width:82%;padding:9px 13px;border-radius:18px;margin:3px 0;font-size:15px;line-height:1.4;overflow-wrap:anywhere;position:relative}
+.bub.me{margin-left:auto;background:var(--me);color:#fff;border-bottom-right-radius:6px}
+.bub.them{background:var(--them);border-bottom-left-radius:6px}
+.bub .who{display:block;font-size:12px;font-weight:700;color:var(--vio)}
+.bub.me .who{color:#d7e2ff}
+.bub .x{position:absolute;top:-8px;right:-8px;width:24px;height:24px;border-radius:50%;border:0;background:#fff;color:var(--bad);font-weight:700;box-shadow:0 1px 4px rgba(0,0,0,.25);display:none;line-height:24px;padding:0}
+.tx.edit .bub .x{display:block}
+.media{font-style:italic;opacity:.85}
+.gapsep{text-align:center;font-size:12px;color:var(--bad);border-top:2px dashed #f0b4ac;margin:14px 0 8px;padding-top:4px}
+.thumbs{display:grid;grid-template-columns:repeat(auto-fill,minmax(46px,1fr));gap:6px;margin-top:10px}
+.thumbs i{aspect-ratio:9/19;border-radius:8px;background:#ddd center/cover;border:1px solid var(--line)}
+.stitch{font-size:15px}
+/* stats */
+.stats{display:grid;gap:12px}
+.sc{border-radius:var(--r);padding:18px}
+.sc h3{font-size:19px;margin-bottom:12px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px}
+.num{font-family:"Familjen Grotesk";font-weight:700;font-size:clamp(36px,10vw,48px);line-height:1}
+.num small{font-size:16px;font-weight:600;opacity:.7;margin-left:4px}
+.dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:7px;vertical-align:middle;border:2px solid rgba(0,0,0,.15)}
+.hbar{display:grid;grid-template-columns:5.5em minmax(0,1fr) 3em;gap:10px;align-items:center;margin:8px 0;font-weight:600}
+.hbar .tr{height:14px;border-radius:9px;background:rgba(0,0,0,.08);overflow:hidden}
+.hbar .tr i{display:block;height:100%;border-radius:9px}
+.hbar span:last-child{text-align:right}
+.heat{background:#171a35;color:#fff3c4;border-radius:var(--r);padding:18px}
+.heat .yr{color:#9aa0c2;font-weight:600;margin:4px 0 8px}
+.hm{display:grid;grid-template-columns:16px repeat(31,minmax(0,1fr));gap:3px;align-items:center}
+.hm span{font-size:10px;color:#9aa0c2;font-weight:700}
+.hm i{aspect-ratio:1;border-radius:3px;background:#2a2e52}
+.hm i.na{background:transparent}
+.words{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:4px 12px;font-family:"Familjen Grotesk";font-weight:600;font-size:19px}
+.emo{font-size:30px;line-height:1.3}
+.quote{background:var(--card);border-radius:16px;padding:12px}
+/* report */
+.rep h1{font-size:clamp(30px,7.5vw,42px);margin:4px 0 16px}
+.byline{display:flex;gap:12px;align-items:center;border:1.5px solid var(--line);border-radius:18px;padding:12px 14px;background:var(--card)}
+.avatar{width:46px;height:46px;border-radius:50%;background:var(--vio);display:grid;place-items:center;flex:none}
+.avatar svg{width:26px;height:26px}
+.rep p{margin:0 0 14px;font-size:17px;line-height:1.65}
+.rep .sec{margin-top:36px}
+.sec-h{text-align:center;margin:0 0 18px}
+.sec-h .em{width:52px;height:52px;border-radius:50%;border:1.5px solid var(--line);background:var(--card);display:grid;place-items:center;font-size:24px;margin:0 auto 10px}
+.sec-h h2{font-size:clamp(24px,6vw,30px)}
+.sec-h hr{border:0;width:90px;border-top:1.5px solid var(--ink);margin:12px auto 0;position:relative}
+.rep .bub{font-size:16px;margin:8px 0 14px}
+.verdict{border-radius:26px;padding:22px 20px;color:#fff;margin-top:22px}
+.verdict.escalate{background:linear-gradient(150deg,#0f9d6b,#0b7a7a)}
+.verdict.hold{background:linear-gradient(150deg,#c27c00,#d35d1c)}
+.verdict.walk_away{background:linear-gradient(150deg,#c22d3b,#7b1f61)}
+.verdict .lab{font-size:13px;font-weight:700;opacity:.85;letter-spacing:.02em}
+.verdict h2{font-size:clamp(30px,8vw,40px);margin:4px 0 8px;color:#fff}
+.verdict p{color:#fff;opacity:.95;margin:0 0 6px}
+.meter{height:10px;border-radius:9px;background:rgba(255,255,255,.3);overflow:hidden;margin:10px 0 4px}
+.meter i{display:block;height:100%;background:#fff;border-radius:9px}
+.tabs{display:flex;gap:8px;overflow-x:auto;scroll-snap-type:x mandatory;padding-bottom:4px;margin:16px 0 12px}
+.tabs button{flex:none;scroll-snap-align:start}
+.msgcard{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:14px;margin-bottom:10px}
+.msgcard .bub{margin:0 0 8px auto}
+.msgcard .why{font-size:14px;color:var(--soft)}
+.msgcard .row{justify-content:space-between}
+.sig{list-style:none;padding:0;margin:0}
+.sig li{display:flex;gap:10px;padding:10px 0;border-bottom:1px solid var(--line);font-size:16px}
+.sig li:last-child{border:0}
+.sig .d{width:12px;height:12px;border-radius:50%;margin-top:6px;flex:none}
+.hof{display:grid;gap:12px}
+.hof .card .lbl{font-weight:700;font-family:"Familjen Grotesk";font-size:17px;margin-bottom:6px}
+.blunt{background:var(--ink);color:#fff;border-radius:var(--r);padding:22px}
+.blunt h2{color:#fff}
+.blunt p{color:#e9e6f2}
+.ask .bub{font-size:15px}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0}
+.list .item{display:flex;align-items:center;gap:14px;background:var(--card);border:1.5px solid var(--line);border-radius:var(--r);padding:14px 16px;margin-bottom:10px;width:100%;text-align:left;box-shadow:0 3px 0 var(--line)}
+.list .item b{display:block;font-family:"Familjen Grotesk";font-size:17px}
+.list .item small{color:var(--soft)}
+.ini{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-family:"Familjen Grotesk";font-size:20px;flex:none;background:var(--lemon);border:2px solid #e8c95a}
+.hero{padding:22px 0 8px}
+.hero h1{font-size:clamp(36px,9vw,54px)}
+.hero h1 em{font-style:normal;color:var(--vio)}
+.heroart{margin:22px 0 4px;background:var(--ink);border-radius:28px;padding:22px 18px;position:relative;overflow:hidden}
+.heroart .bub{font-size:15px;max-width:78%}
+.heroart .bub.them{background:#2c2838;color:#f1eff7}
+.heroart .tag{position:absolute;right:16px;bottom:16px;background:var(--lemon);color:var(--ink);font-weight:700;padding:7px 13px;border-radius:12px;transform:rotate(-4deg);font-family:"Familjen Grotesk"}
+.feat{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;margin-top:16px}
+.feat div{background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:14px;font-size:14px;color:var(--soft)}
+.feat b{display:block;color:var(--ink);font-size:16px;font-family:"Familjen Grotesk"}
+.feat .wide{grid-column:1/-1}
+.coursefeat{background:var(--ink)!important;border-color:var(--ink)!important;color:#d9d5e6!important}
+.coursefeat b{color:#fff!important}.coursefeat .howlink{color:#fff0b3}
+.coursehero{background:var(--ink);color:#e9e6f2;border-radius:var(--r);padding:22px 20px}
+.coursehero h1{color:#fff;font-size:clamp(30px,8vw,40px);margin:6px 0 8px}
+.coursehero .tagc{display:inline-block;background:var(--lemon);color:var(--ink);font-weight:700;font-size:13px;border-radius:99px;padding:3px 11px}
+.coursehero .meter{height:10px;border-radius:9px;background:rgba(255,255,255,.18);overflow:hidden;margin:14px 0 6px}
+.coursehero .meter i{display:block;height:100%;background:var(--lemon);border-radius:9px}
+.coursehero small{color:#b9b4c9}
+.lessonhead{display:flex;gap:14px;align-items:center;margin:18px 0 10px}
+.lessonhead .em{width:58px;height:58px;border-radius:18px;background:var(--vio2);display:grid;place-items:center;font-size:28px;flex:none}
+.lessonhead small{color:var(--soft);font-weight:600}
+.lessonhead h1{font-size:clamp(26px,6.5vw,34px)}
+.lessonbody p,.lessonbody li{font-size:17px;line-height:1.65}
+.lessonbody h3{font-size:20px;margin:22px 0 4px}
+.lessonbody ul{padding-left:20px;margin:6px 0 12px}
+.ex{background:var(--card);border:1.5px solid var(--line);border-radius:var(--r);padding:14px;margin:16px 0;display:grid;gap:10px}
+.exlab{font-size:13px;font-weight:700;margin-bottom:4px}
+.exside.bad .exlab{color:var(--bad)}.exside.good .exlab{color:var(--ok)}
+.exside.bad .bub{opacity:.75}
+.trythis{background:var(--lemon);border-radius:18px;padding:14px 16px;margin:18px 0}
+.trythis p{margin:4px 0 0}
+.keyline{border-left:4px solid var(--vio);padding:6px 0 6px 12px;font-weight:600;font-size:17px;margin:18px 0}
+.resource{display:flex;gap:14px;align-items:flex-start}
+.resource .ic{width:46px;height:46px;border-radius:14px;background:var(--lemon);display:grid;place-items:center;font-size:22px;flex:none}
+.qbar{height:8px;border-radius:9px;background:var(--line);overflow:hidden;margin:12px 0 14px}
+.qbar i{display:block;height:100%;background:var(--vio);border-radius:9px;transition:width .3s}
+.qles{color:var(--soft);font-weight:600}
+.qopt{gap:12px;padding:14px 16px}
+.qopt .qk{width:32px;height:32px;border-radius:10px;background:var(--vio2);color:var(--vio);display:grid;place-items:center;font-weight:700;flex:none}
+.qopt:disabled{cursor:default}
+.qopt.right{border-color:var(--ok);box-shadow:0 3px 0 var(--ok);background:#effbf6}
+.qopt.right .qk{background:var(--ok);color:#fff}
+.qopt.wrong{border-color:var(--bad);box-shadow:0 3px 0 var(--bad);background:#fff4f2}
+.qopt.wrong .qk{background:var(--bad);color:#fff}
+.qmiss{border-top:1px solid var(--line);margin-top:8px;padding-top:6px;font-size:15px}
+.testcard{background:var(--lemon)!important;border-color:#e8c95a!important;box-shadow:0 3px 0 #e8c95a!important}
+.disc{background:#fff4d6;border:1.5px solid #f0d48a;color:#5c4300;border-radius:16px;padding:12px 14px;font-size:14.5px;margin:8px 0 12px}
+.pchat{max-height:52vh;min-height:220px}
+.coach{font-size:13px;color:var(--soft);background:var(--vio2);border-radius:12px;padding:7px 10px;margin:6px 8% 10px;text-align:center}
+.typing{margin:6px 4px;font-style:italic}
+.intent,.yourplace{margin:10px 0;border-width:2px}
+.ichip{font-size:13px;font-weight:700;border-radius:99px;padding:4px 11px;background:var(--vio2);color:var(--vio);white-space:nowrap}
+.ichip.romantic{background:#ffe0ea;color:#b0123b}.ichip.casual{background:#ffe9d4;color:#9a4b00}.ichip.friendly{background:#dcf5ee;color:#0d6a48}
+.lbl2{font-weight:700;font-size:13px;color:var(--soft);margin-top:8px}
+.people{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.person .pn{font-family:"Familjen Grotesk";font-size:18px}
+.pbcard{margin-top:16px;background:var(--vio2);border-color:#d4cbff}
+.pbsec{border:2px solid var(--vio);border-radius:var(--r);padding:18px;background:var(--card)}
+.pbsec .pt{border-top:1px solid var(--line);padding:12px 0}
+.pbsec .pt:first-of-type{border-top:0}
+.pbsec .pt b{font-family:"Familjen Grotesk";font-size:17px;display:block;margin-bottom:4px}
+.pbsec .st{font-size:12px;font-weight:700;border-radius:99px;padding:2px 9px;margin-left:6px;vertical-align:middle}
+.st.on{background:#e9faf3;color:#0d6a48}.st.mixed{background:#fff3d6;color:#8a5a00}.st.off{background:#fff0ee;color:#a12a1c}
+.pbsec .lbl{font-weight:700;font-size:13px;color:var(--soft);margin-top:6px}
+.howlink{display:inline-block;margin-top:8px;font-weight:700;color:var(--vio);text-decoration:none;min-height:24px}
+.howto h3{font-size:19px;margin:22px 0 6px}
+.howto ol,.howto ul{margin:6px 0 0;padding-left:20px}
+.howto li{margin:5px 0}
+.howto details{background:var(--card);border:1.5px solid var(--line);border-radius:16px;padding:12px 14px;margin-top:10px}
+.howto summary{font-weight:700;cursor:pointer;font-family:"Familjen Grotesk";font-size:17px}
+.howto .tag{font-size:12px;font-weight:700;border-radius:99px;padding:2px 9px;margin-left:6px;background:var(--mint);color:#0d6a48;vertical-align:middle}
+.modal{position:fixed;inset:0;background:rgba(15,12,25,.5);display:none;align-items:flex-end;justify-content:center;z-index:50;padding:0}
+.modal.on{display:flex}
+.sheet{background:var(--bg);width:100%;max-width:640px;max-height:92vh;overflow:auto;border-radius:26px 26px 0 0;padding:20px 18px 30px}
+@media(min-width:700px){.modal{align-items:center}.sheet{border-radius:26px}}
+.spin{width:18px;height:18px;border:3px solid rgba(255,255,255,.35);border-top-color:#fff;border-radius:50%;animation:sp 0.8s linear infinite;display:inline-block}
+@keyframes sp{to{transform:rotate(360deg)}}
+.toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:12px 18px;border-radius:14px;z-index:60;font-weight:600;display:none;max-width:90vw}
+.pdfdoc{position:absolute;left:0;top:0;width:760px;background:#fff;color:#17141f;z-index:-1;padding:0;font-size:15px}
+.pdfdoc .rep p{font-size:15px;line-height:1.6}
+.pdfdoc .bub{font-size:14.5px}
+.pdfdoc .sec{margin-top:26px}
+.pdfdoc *{animation:none!important;transition:none!important}
+.pdfhead{display:flex;align-items:center;gap:10px;border-bottom:2px solid #17141f;padding:0 0 10px;margin-bottom:14px;font-family:"Familjen Grotesk",sans-serif;font-weight:700;font-size:18px}
+.pdfhead span{margin-left:auto;font-family:Figtree,sans-serif;font-weight:500;font-size:13px;color:#5d5870}
+.pdfpath{border:1.5px solid var(--line);border-radius:18px;padding:14px;margin-top:12px}
+.pdfpath h3{font-size:18px;margin-bottom:6px}
+.pdfpath .rec{background:var(--vio);color:#fff;font-size:12px;border-radius:99px;padding:2px 9px;margin-left:6px;vertical-align:middle}
+.pdfnote{font-size:12px;color:#5d5870;border-top:1px solid var(--line);padding-top:10px;margin-top:24px}
+.busy{position:fixed;inset:0;background:var(--bg);z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-weight:700;font-family:"Familjen Grotesk";font-size:20px}
+.busy .spin{width:34px;height:34px;border-color:var(--line);border-top-color:var(--vio)}
+@media print{.noprint,.top,.toolbar,#askBox,.tabs,[data-copy],#pdfBtn,#regen,#newRec,#delChat,details.raw,.toast{display:none!important}.pathpane{display:block!important}.screen{display:none!important}.screen[data-s=report]{display:block!important}body{background:#fff}.sec{break-inside:auto}.bub,.card,.msgcard,.sc,.verdict{break-inside:avoid}}
+details.raw summary{cursor:pointer;color:var(--soft);font-size:14px;margin-top:10px}
+@media(max-width:420px){.hbar{grid-template-columns:4.6em minmax(0,1fr) 2.8em}.words{font-size:17px}}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="in">
+    <button class="logo" id="goHome" aria-label="ReadTheRoom home">
+      <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><rect x="5" y="3" width="22" height="27" rx="4" fill="#17141f"/><path d="M11 30V9.5L22 7v23" fill="#5b3df5"/><circle cx="19" cy="18.5" r="1.6" fill="#fff0b3"/></svg>
+      <span>Read<b>The</b>Room</span>
+    </button>
+    <span class="sp"></span>
+    <button class="iconbtn" id="openSettings" aria-label="AI settings"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+  </div>
+  <div class="prog" id="prog" hidden><button class="iconbtn" id="backBtn" aria-label="Back"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button><div class="bar"><i id="progBar"></i></div><span id="progTxt">1 of 5</span></div>
+</header>
+
+<main class="wrap">
+
+<!-- HOME -->
+<section class="screen on" data-s="home">
+  <div class="hero">
+    <h1>Know where you <em>actually</em> stand.</h1>
+    <p class="sub">Upload screenshots of any chat. Get the honest read, the numbers behind it, and exactly what to say next. No paywall.</p>
+  </div>
+  <div class="heroart" aria-hidden="true">
+    <div class="bub me">Had a really good time last night</div>
+    <div class="bub them">haha same</div>
+    <div class="bub me">So… round two Friday?</div>
+    <span class="tag">Read the room 👀</span>
+  </div>
+  <button class="btn vio" id="startNew">Read a new chat →</button>
+  <div class="feat">
+    <div><b>Full report</b>Every section unlocked, every time.</div>
+    <div><b>Your next move</b>Escalate, hold, or walk away, plus what to send.</div>
+    <div class="wide coursefeat"><b>Free course: Read The Room 101</b>9 short lessons on reading interest, texting your way to real plans, handling flakes, saying what you want, and walking away with dignity. <a href="#" class="howlink" data-course>Start the course →</a> <a href="#" class="howlink" data-quiz style="margin-left:14px">Take the test →</a></div>
+    <div class="wide"><b>Any order</b>Upload overlapping screenshots in any order. They get stitched into one thread.</div>
+    <div class="wide"><b>Your own AI</b>You will need to provide your own API key from any of the following models: Claude, ChatGPT, Grok, Gemini, or OpenRouter. <a href="#" class="howlink" data-howto>How to get an API key →</a></div>
+    
+  </div>
+  <div id="homeList" style="margin-top:28px"></div>
+</section>
+
+<!-- STEP 1: type -->
+<section class="screen" data-s="type">
+  <h2>What kind of chat is this?</h2>
+  <p class="sub">It changes how the conversation gets read.</p>
+  <div id="typeOpts"></div>
+</section>
+
+<!-- STEP 2: app -->
+<section class="screen" data-s="app">
+  <h2>Where's the chat from?</h2>
+  <p class="sub">Helps the reader know which side is you and how dates look.</p>
+  <div class="chips" id="appOpts"></div>
+  <button class="btn" id="appNext" disabled>Continue →</button>
+</section>
+
+<!-- STEP 3: upload -->
+<section class="screen" data-s="upload">
+  <h2>Upload your screenshots</h2>
+  <p class="sub">Screenshot the chat as you scroll, letting each one overlap the last a little. Any order works: ReadTheRoom lines them up, removes the repeats and builds one continuous thread.</p>
+  <label class="drop" id="drop">
+    <input type="file" id="fileIn" accept="image/*" multiple hidden>
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2.5"/><path d="M9 7h6M9 11h4M11 15h4"/></svg>
+    <b>Choose screenshots</b>
+    <small>Select them all at once · up to 80</small>
+  </label>
+  <div id="fileInfo"></div>
+  <details class="card" style="margin-top:14px">
+    <summary style="font-weight:600;cursor:pointer">How to take good screenshots</summary>
+    <ol style="margin:10px 0 0;padding-left:20px;color:var(--soft)">
+      <li>Open the chat and scroll to where you want the read to start.</li>
+      <li>Take a screenshot, scroll about half a screen, take another. Keep a few messages overlapping each time.</li>
+      <li>Make sure the date separators (like “Tuesday, Oct 20”) show up as you go, so the timeline works.</li>
+      <li>Select all the screenshots here in one go. Order doesn't matter.</li>
+    </ol>
+  </details>
+  <div class="note"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>Your screenshots go only to the AI provider you chose, straight from this browser.</span></div>
+  <button class="btn" id="uploadNext" disabled>Read them →</button>
+</section>
+
+<!-- PROCESSING -->
+<section class="screen" data-s="proc">
+  <h2 id="procTitle">Reading your chat</h2>
+  <p class="sub">Keep this screen open until it's done.</p>
+  <div class="proc"><div class="lines" id="procLines"></div><div class="pbar"><i id="procBar"></i></div></div>
+  <div id="procErr"></div>
+</section>
+
+<!-- STEP 4: review -->
+<section class="screen" data-s="review">
+  <div class="proc" style="min-height:0;text-align:center;padding:28px 18px">
+    <div class="big" id="revCount">0</div>
+    <div style="color:#fff;font-weight:700;font-size:20px;margin:2px 0 12px">messages</div>
+    <span class="badge" id="revBadge">Strong signal</span>
+  </div>
+  <label class="f" for="contactName">Who are you talking to?</label>
+  <input class="t" id="contactName" placeholder="Their first name" autocomplete="off">
+  <div id="grpInfo"></div>
+  <div id="stitchInfo" style="margin-top:16px"></div>
+  <div class="row" style="justify-content:space-between;margin:20px 0 8px">
+    <b>Check the transcript</b>
+    <div class="row"><button class="chip" id="swapSides" type="button">⇄ Swap sides</button><button class="chip" id="editTx" type="button">Edit</button></div>
+  </div>
+  <div class="tx" id="txView"></div>
+  <p class="hint">Blue is you. If sides look flipped, tap Swap. Tap Edit to delete misread lines.</p>
+  <button class="btn" id="reviewNext">Looks right →</button>
+</section>
+
+<!-- STEP 5: context -->
+<section class="screen" data-s="context">
+  <h2>Last bit of context</h2>
+  <p class="sub">All optional, but it makes the read sharper.</p>
+  <label class="f" for="myName">Your first name</label>
+  <input class="t" id="myName" placeholder="So the report can talk to you" autocomplete="given-name">
+  <label class="f" for="goal">What do you want to know?</label>
+  <textarea class="t" id="goal" placeholder="e.g. Is she actually into me? Did I do something in November? Should I ask her out properly?"></textarea>
+  <label class="f" for="extra">Anything the chat doesn't show?</label>
+  <textarea class="t" id="extra" placeholder="e.g. We've been on 6 dates. We met at work. She just got out of a relationship."></textarea>
+  <label class="f" for="lang">Report language</label>
+  <select class="t" id="lang"></select>
+  <div class="card pbcard" id="pbWrap">
+    <label class="row" style="gap:10px;font-weight:700;flex-wrap:nowrap"><input type="checkbox" id="pbUse" style="width:22px;height:22px;flex:none"> <span>Read it through my dating playbook</span></label>
+    <p class="hint" id="pbDesc" style="margin:6px 0 0"></p>
+    <a href="#" data-playbook class="howlink">Edit playbook →</a>
+  </div>
+  <button class="btn vio" id="makeReport">✨ Create my report</button>
+</section>
+
+<!-- COURSE -->
+<section class="screen" data-s="course"><div id="courseView"></div></section>
+<section class="screen" data-s="lesson"><div id="lessonView"></div></section>
+<section class="screen" data-s="quiz"><div id="quizView"></div></section>
+<section class="screen" data-s="practice"><div id="practiceView"></div></section>
+
+<!-- REPORT -->
+<section class="screen" data-s="report"><div id="reportView"></div></section>
+
+</main>
+
+<!-- SETTINGS -->
+<div class="modal" id="settings" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+  <div class="sheet">
+    <div class="row" style="justify-content:space-between"><h2 id="setTitle">Your AI</h2><button class="iconbtn" id="closeSettings" aria-label="Close">✕</button></div>
+    <p class="sub" style="margin-bottom:6px">ReadTheRoom runs on your own API key. You pay the provider directly, usually a few cents per report.</p>
+    <label class="f" for="prov">Provider</label>
+    <select class="t" id="prov"></select>
+    <div id="baseWrap" hidden><label class="f" for="baseUrl">Base URL</label><input class="t" id="baseUrl" placeholder="https://your-endpoint/v1"></div>
+    <label class="f" for="apiKey">API key</label>
+    <input class="t" id="apiKey" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your key">
+    <p class="hint"><span id="keyHelp"></span> <a href="#" data-howto>Step-by-step guide</a></p>
+    <label class="f" for="model">Model</label>
+    <div class="row" style="flex-wrap:nowrap"><input class="t" id="model" list="modelList" autocomplete="off" spellcheck="false"><button class="btn ghost small" id="loadModels" type="button">Load</button></div>
+    <datalist id="modelList"></datalist>
+    <p class="hint">Must be able to read images. Tap Load to see the models your key can use.</p>
+    <p class="hint" style="margin-top:14px">Dating playbook: <a href="#" data-playbook>edit the coaching lens used in romantic reports</a></p>
+    <label class="row" style="gap:10px;margin-top:14px"><input type="checkbox" id="rememberKey" checked style="width:22px;height:22px"> Remember my key in this browser</label>
+    <div id="setMsg"></div>
+    <div class="row" style="margin-top:6px"><button class="btn ghost" id="testKey" type="button" style="flex:1">Test connection</button><button class="btn" id="saveSettings" type="button" style="flex:1">Save</button></div>
+  </div>
+</div>
+<!-- PLAYBOOK -->
+<div class="modal" id="playbook" role="dialog" aria-modal="true" aria-labelledby="pbTitle">
+  <div class="sheet howto">
+    <div class="row" style="justify-content:space-between"><h2 id="pbTitle">Your dating playbook</h2><button class="iconbtn" data-close aria-label="Close">✕</button></div>
+    <p class="sub" style="margin-bottom:0">When it's on, romantic reports get an extra section that checks the chat against these principles: where you're following them, where you're not, and what to do next. Write them in your own words, from a course, a coach, a book, or your own rules.</p>
+    <label class="f" for="pbName">Playbook name</label>
+    <input class="t" id="pbName" placeholder="e.g. My dating playbook">
+    <label class="f" for="pbNotes">Principles</label>
+    <textarea class="t" id="pbNotes" style="min-height:260px"></textarea>
+    <div class="row" style="margin-top:8px"><button class="chip" id="pbReset" type="button">Restore starter notes</button></div>
+    <label class="row" style="gap:10px;margin-top:16px;font-weight:600;flex-wrap:nowrap"><input type="checkbox" id="pbDefault" style="width:22px;height:22px;flex:none"> Use it for every romantic chat by default</label>
+    <p class="hint" style="margin-top:16px">New to this? The free <a href="#" data-course>Read The Room 101</a> course has a short lesson for each starter principle.</p>
+    <button class="btn" id="pbSave" type="button">Save playbook</button>
+  </div>
+</div>
+
+<!-- HOW TO GET A KEY -->
+<div class="modal" id="howto" role="dialog" aria-modal="true" aria-labelledby="howTitle">
+  <div class="sheet howto">
+    <div class="row" style="justify-content:space-between"><h2 id="howTitle">How to get an API key</h2><button class="iconbtn" data-close aria-label="Close">✕</button></div>
+    <p class="sub" style="margin-bottom:0">An API key is like a password that lets ReadTheRoom use an AI on your account. You get one from the AI company, paste it into ReadTheRoom once, and you're set.</p>
+    <h3>What it costs</h3>
+    <ul>
+      <li>You pay the AI company directly, only for what you use. A report usually costs a few cents.</li>
+      <li>Gemini has a free tier, so it's the easiest way to try ReadTheRoom without paying.</li>
+      <li>A ChatGPT Plus or Claude Pro subscription does <b>not</b> include an API key. API use is billed separately.</li>
+    </ul>
+    <h3>Pick one and follow the steps</h3>
+    <details open><summary>Gemini (Google)<span class="tag">Free to start</span></summary><ol>
+      <li>Go to <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> and sign in with your Google account.</li>
+      <li>Tap <b>Create API key</b>.</li>
+      <li>Copy the key.</li></ol></details>
+    <details><summary>Claude (Anthropic)</summary><ol>
+      <li>Go to <a href="https://console.anthropic.com" target="_blank" rel="noopener">console.anthropic.com</a> and create an account.</li>
+      <li>Add credit under <b>Billing</b>. $5 covers a lot of reports.</li>
+      <li>Open <b>API Keys</b>, tap <b>Create Key</b>, and copy it.</li></ol></details>
+    <details><summary>ChatGPT (OpenAI)</summary><ol>
+      <li>Go to <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">platform.openai.com/api-keys</a> and sign in.</li>
+      <li>Add credit under <b>Billing</b>.</li>
+      <li>Tap <b>Create new secret key</b> and copy it. You can only see it once.</li></ol></details>
+    <details><summary>Grok (xAI)</summary><ol>
+      <li>Go to <a href="https://console.x.ai" target="_blank" rel="noopener">console.x.ai</a> and sign in.</li>
+      <li>Add credit, then create an API key and copy it.</li>
+      <li>If Grok gives a connection error in ReadTheRoom, use it through OpenRouter instead.</li></ol></details>
+    <details><summary>OpenRouter (hundreds of models, one key)</summary><ol>
+      <li>Go to <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">openrouter.ai/keys</a> and sign in.</li>
+      <li>Add credit, then tap <b>Create Key</b> and copy it.</li>
+      <li>In ReadTheRoom, tap <b>Load</b> next to Model to pick any model that can read images.</li></ol></details>
+    <h3>Add it to ReadTheRoom</h3>
+    <ol>
+      <li>Tap ⚙ at the top of the page.</li>
+      <li>Choose the same provider you got the key from.</li>
+      <li>Paste the key and tap <b>Test connection</b>. If it complains about the model, tap <b>Load</b> and pick one.</li>
+      <li>Tap <b>Save</b>.</li>
+    </ol>
+    <h3>Keep it safe</h3>
+    <ul>
+      <li>Your key is stored only in this browser and sent only to the AI company you chose.</li>
+      <li>Don't share it or post it anywhere. If it leaks, delete it on the provider's site and make a new one.</li>
+      <li>On a shared device, untick <b>Remember my key</b> in settings.</li>
+    </ul>
+    <p class="hint">These sites change their menus often, so button names may be slightly different.</p>
+    <button class="btn vio" id="howtoSettings" type="button">Open settings →</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+{
+'use strict';
+/* ---------------- helpers ---------------- */
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const fmt=s=>esc(s).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/(^|[^*\w])\*([^*\n]+?)\*(?![*\w])/g,'$1<i>$2</i>').replace(/`([^`]+)`/g,'<code>$1</code>');
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v));return true}catch(e){return false}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+function toast(t){const el=$('#toast');el.textContent=t;el.style.display='block';clearTimeout(toast.h);toast.h=setTimeout(()=>el.style.display='none',2400)}
+async function copy(t){try{await navigator.clipboard.writeText(t);toast('Copied')}catch(e){toast('Copy failed: long-press to select')}}
+const ymd=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const MONTHS=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+const niceDate=s=>{if(!s)return'';const [y,m,d]=s.split('-').map(Number);return `${d} ${['January','February','March','April','May','June','July','August','September','October','November','December'][m-1]} ${y}`};
+
+/* ---------------- config ---------------- */
+const TYPES=[
+ {id:'romantic',e:'💌',bg:'#ffb3df',t:'Romantic',s:'Crush, dating, situationship, partner, ex…'},
+ {id:'friends',e:'😂',bg:'#ffd23f',t:'Friends group',s:'Group chat, trip chat, team…'},
+ {id:'friend',e:'🫶',bg:'#8be0bd',t:'A friend',s:'Best friend, old friend, work bestie…'},
+ {id:'family',e:'🏠',bg:'#ffb58f',t:'Family',s:'Parent, sibling, family group…'},
+ {id:'work',e:'📋',bg:'#9fb3ff',t:'Work',s:'Boss, colleague, client…'},
+ {id:'other',e:'🤷',bg:'#c9b8ff',t:'Something else',s:'Roommate, neighbour, seller, anything…'}];
+const APPS=['Text messages','iMessage','WhatsApp','Instagram','Messenger','Snapchat','Telegram','Discord','Hinge','Tinder','Bumble','Other'];
+const LANGS=['English','Spanish','French','Portuguese','German','Italian','Dutch','Polish','Turkish','Arabic','Hindi','Japanese','Korean','Chinese'];
+const PROVIDERS={
+ anthropic:{name:'Claude (Anthropic)',model:'claude-sonnet-5-5',models:['claude-sonnet-5-5','claude-opus-5-5','claude-haiku-5-5'],help:'Get a key at console.anthropic.com → API Keys.'},
+ openai:{name:'ChatGPT (OpenAI)',model:'gpt-6.1-sol',base:'https://api.openai.com/v1',models:['gpt-6.1-sol','gpt-6.2-sol','gpt-6.1-terra','gpt-6-luna'],help:'Get a key at platform.openai.com → API keys.'},
+ xai:{name:'Grok (xAI)',model:'grok-4.7',base:'https://api.x.ai/v1',models:['grok-4.7','grok-latest'],help:'Get a key at console.x.ai.'},
+ gemini:{name:'Gemini (Google)',model:'gemini-flash-latest',models:['gemini-flash-latest','gemini-3.7-flash','gemini-3.6-flash'],help:'Get a free key at aistudio.google.com → Get API key.'},
+ openrouter:{name:'OpenRouter (any model)',model:'openai/gpt-4o',base:'https://openrouter.ai/api/v1',models:['openai/gpt-4o','~x-ai/grok-latest'],help:'One key for hundreds of models: openrouter.ai/keys. Tap Load to browse.'},
+ custom:{name:'Other (OpenAI-compatible)',model:'',base:'',models:[],help:'Any OpenAI-compatible endpoint, e.g. Groq, Together, Mistral, or a local Ollama at http://localhost:11434/v1.'}
+};
+if(/[?&]mock=1/.test(location.search))PROVIDERS.mock={name:'Mock (testing)',model:'mock',models:['mock'],help:'Test mode.'};
+
+/* ---------------- state ---------------- */
+const defaults={provider:'anthropic',model:PROVIDERS.anthropic.model,key:'',baseUrl:'',remember:true};
+let settings=Object.assign({},defaults,store.get('rtr.settings',{}));
+if(!PROVIDERS[settings.provider])settings.provider='anthropic';
+let sessionKey='';
+let flow=null; // current new-chat flow
+let chats=store.get('rtr.chats',[]);
+const saveChats=()=>{if(!store.set('rtr.chats',chats)){/* trim old reports if quota */chats.forEach(c=>c.reports=c.reports.slice(-2));store.set('rtr.chats',chats)}};
+const apiKey=()=>settings.remember?settings.key:sessionKey;
+
+/* ---------------- navigation ---------------- */
+const STEPS=['type','app','upload','review','context'];
+let cur='home',hist=[];
+function show(s,push=true){
+  if(push&&cur!==s)hist.push(cur);
+  cur=s;$$('.screen').forEach(x=>x.classList.toggle('on',x.dataset.s===s));
+  const i=STEPS.indexOf(s);
+  $('#prog').hidden=!(i>=0||s==='proc');
+  if(i>=0){$('#progBar').style.width=((i+1)/STEPS.length*100)+'%';$('#progTxt').textContent=`${i+1} of ${STEPS.length}`}
+  window.scrollTo(0,0);
+}
+$('#backBtn').onclick=()=>{if(cur==='proc'){if(proc.abort)proc.abort.aborted=true}const p=hist.pop()||'home';show(p==='proc'?'upload':p,false)};
+$('#goHome').onclick=()=>{hist=[];renderHome();show('home',false)};
+
+/* ---------------- home ---------------- */
+function renderHome(){
+  const el=$('#homeList');
+  if(!chats.length){el.innerHTML='';return}
+  el.innerHTML='<h2 style="font-size:22px;margin-bottom:12px">Your reads</h2><div class="list">'+chats.slice().sort((a,b)=>b.updated-a.updated).map(c=>`<button class="item" data-id="${esc(c.id)}"><span class="ini">${esc((c.contact||'?').trim().charAt(0).toUpperCase()||'?')}</span><span style="flex:1"><b>${esc(c.title||(`You & ${c.contact||'them'}`))}</b><small>${esc(c.contact||'Chat')} · ${c.msgs.length} messages · ${c.reports.length} report${c.reports.length===1?'':'s'}</small></span><span aria-hidden="true">›</span></button>`).join('')+'</div>';
+  el.querySelectorAll('.item').forEach(b=>b.onclick=()=>{const c=chats.find(x=>x.id===b.dataset.id);if(c)openChat(c)});
+}
+$('#startNew').onclick=()=>{
+  if(!apiKey()&&settings.provider!=='mock'){openSettings('Add your AI key first. It takes a minute.');return}
+  flow={id:uid(),type:null,app:null,files:[],msgs:[],contact:'',source:null};
+  $$('#typeOpts .opt').forEach(o=>o.classList.remove('sel'));$$('#appOpts .chip').forEach(o=>o.classList.remove('sel'));
+  $('#appNext').disabled=true;$('#fileInfo').innerHTML='';$('#uploadNext').disabled=true;$('#fileIn').value='';
+  ['goal','extra'].forEach(i=>$('#'+i).value='');
+  show('type');
+};
+
+/* ---------------- step 1/2 ---------------- */
+$('#typeOpts').innerHTML=TYPES.map(t=>`<button class="opt" data-id="${t.id}"><span class="ic" style="background:${t.bg}">${t.e}</span><span><b>${t.t}</b><small>${t.s}</small></span></button>`).join('');
+$$('#typeOpts .opt').forEach(b=>b.onclick=()=>{flow.type=b.dataset.id;$$('#typeOpts .opt').forEach(o=>o.classList.toggle('sel',o===b));setTimeout(()=>show('app'),140)});
+$('#appOpts').innerHTML=APPS.map(a=>`<button class="chip" data-a="${esc(a)}">${esc(a)}</button>`).join('');
+$$('#appOpts .chip').forEach(b=>b.onclick=()=>{flow.app=b.dataset.a;$$('#appOpts .chip').forEach(o=>o.classList.toggle('sel',o===b));$('#appNext').disabled=false});
+$('#appNext').onclick=()=>show('upload');
+
+/* ---------------- step 3: screenshots ---------------- */
+const drop=$('#drop');
+['dragenter','dragover'].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.add('hot')}));
+['dragleave','drop'].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.remove('hot')}));
+drop.addEventListener('drop',ev=>setFiles([...ev.dataTransfer.files]));
+$('#fileIn').onchange=e=>setFiles([...e.target.files]);
+const MAX_SHOTS=80;
+function setFiles(fs){
+  let imgs=fs.filter(f=>f.type.startsWith('image/')||/\.(png|jpe?g|webp|heic|heif)$/i.test(f.name));
+  // upload order: by time taken, then by name
+  imgs.sort((a,b)=>(a.lastModified-b.lastModified)||a.name.localeCompare(b.name,undefined,{numeric:true}));
+  let msg,ok=imgs.length>0;
+  if(!ok)msg='Those don\'t look like screenshots. Choose image files (PNG or JPG).';
+  else{if(imgs.length>MAX_SHOTS){imgs=imgs.slice(0,MAX_SHOTS)}msg=`🖼️ ${imgs.length} screenshot${imgs.length>1?'s':''} ready${fs.length>imgs.length?` (skipped ${fs.length-imgs.length} other file${fs.length-imgs.length>1?'s':''})`:''}`}
+  flow.files=ok?imgs:[];
+  $('#fileInfo').innerHTML=`<div class="${ok?'okmsg':'err'}">${esc(msg)}</div>`+(ok?`<div class="thumbs">${imgs.slice(0,24).map(()=>'<i></i>').join('')}</div>`:'');
+  if(ok)$$('#fileInfo .thumbs i').forEach((el,i)=>{const u=URL.createObjectURL(imgs[i]);el.style.backgroundImage=`url("${u}")`});
+  $('#uploadNext').disabled=!ok;
+}
+$('#uploadNext').onclick=()=>runRead();
+function blobToB64(b){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(b)})}
+async function imageToB64(file){
+  let bmp;try{bmp=await createImageBitmap(file)}catch(e){throw new Error(`Couldn't open ${file.name}. If it's a HEIC photo, take a normal screenshot (PNG/JPG) instead.`)}
+  const w=Math.min(1000,bmp.width),h=Math.round(bmp.height*w/bmp.width);
+  const c=document.createElement('canvas');c.width=w;c.height=h;c.getContext('2d').drawImage(bmp,0,0,w,h);
+  return await blobToB64(await new Promise(r=>c.toBlob(r,'image/jpeg',0.86)));
+}
+
+/* ---------------- LLM ---------------- */
+let lastTruncated=false;
+async function callLLM({system,parts,maxTokens=8000,json=true,signal}){
+  lastTruncated=false;
+  const P=settings.provider,model=settings.model||PROVIDERS[P].model,key=apiKey();
+  if(P!=='anthropic'&&P!=='mock')maxTokens=Math.max(maxTokens,32000);
+  if(P==='mock'){if(!window.mockLLM)throw new Error('No mock');return await window.mockLLM({system,parts})}
+  if(!key)throw new Error('No API key set. Open settings (⚙) and add one.');
+  if(!model)throw new Error('No model set. Open settings (⚙) and choose one.');
+  let res,data;
+  const go=async(url,opt)=>{try{res=await fetch(url,Object.assign({signal},opt))}catch(e){throw new Error(`Couldn't reach ${PROVIDERS[P].name}. Check your connection${P==='custom'?' and the base URL':''}. (${e.message})`)}
+    const txt=await res.text();try{data=JSON.parse(txt)}catch(e){data={raw:txt}}
+    if(!res.ok){const m=data?.error?.message||data?.error?.type||data?.message||data?.raw||res.statusText;
+      let hint='';if(res.status===401||res.status===403)hint=' Check that your API key is correct.';else if(res.status===404)hint=' Check the model name in settings.';else if(res.status===429)hint=' You hit a rate or credit limit. Wait a minute or check your billing.';
+      throw new Error(`${PROVIDERS[P].name} error ${res.status}: ${String(m).slice(0,300)}.${hint}`)}};
+  if(P==='anthropic'){
+    const content=parts.map(p=>p.type==='image'?{type:'image',source:{type:'base64',media_type:p.mime||'image/jpeg',data:p.data}}:{type:'text',text:p.text});
+    await go('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model,max_tokens:maxTokens,system,messages:[{role:'user',content}]})});
+    if(data.stop_reason==='max_tokens')lastTruncated=true;
+    return (data.content||[]).filter(c=>c.type==='text').map(c=>c.text).join('');
+  }
+  if(P==='gemini'){
+    const ps=parts.map(p=>p.type==='image'?{inline_data:{mime_type:p.mime||'image/jpeg',data:p.data}}:{text:p.text});
+    const gc={maxOutputTokens:maxTokens};if(json)gc.responseMimeType='application/json';
+    await go(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model.replace(/^models\//,''))}:generateContent`,{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':key},body:JSON.stringify({systemInstruction:{parts:[{text:system}]},contents:[{role:'user',parts:ps}],generationConfig:gc})});
+    const c=data.candidates?.[0];if(!c)throw new Error('Gemini returned nothing'+(data.promptFeedback?.blockReason?` (blocked: ${data.promptFeedback.blockReason})`:'')+'.');
+    if(c.finishReason==='MAX_TOKENS')lastTruncated=true;
+    return (c.content?.parts||[]).filter(p=>!p.thought).map(p=>p.text||'').join('');
+  }
+  // OpenAI-compatible
+  const base=(P==='custom'?settings.baseUrl:PROVIDERS[P].base).replace(/\/+$/,'');
+  const content=parts.map(p=>p.type==='image'?{type:'image_url',image_url:{url:`data:${p.mime||'image/jpeg'};base64,${p.data}`}}:{type:'text',text:p.text});
+  const body={model,messages:[{role:'system',content:system},{role:'user',content}]};
+  if(P==='openai')body.max_completion_tokens=maxTokens;else body.max_tokens=maxTokens;
+  const headers={'content-type':'application/json','authorization':'Bearer '+key};
+  if(P==='openrouter'){headers['HTTP-Referer']=location.origin.startsWith('http')?location.origin:'https://readtheroom.app';headers['X-Title']='ReadTheRoom'}
+  await go(base+'/chat/completions',{method:'POST',headers,body:JSON.stringify(body)});
+  if(data.choices?.[0]?.finish_reason==='length')lastTruncated=true;
+  const m=data.choices?.[0]?.message;let t=m?.content;
+  if(Array.isArray(t))t=t.map(x=>x.text||'').join('');
+  if(!t&&m?.refusal)throw new Error('The model declined: '+m.refusal);
+  return t||'';
+}
+function parseJSON(t){
+  t=String(t||'').trim().replace(/^```(?:json)?\s*/i,'').replace(/```\s*$/,'');
+  const a=t.indexOf('{'),b=t.lastIndexOf('}');if(a<0||b<a)throw new Error('no JSON');
+  const s=t.slice(a,b+1);
+  try{return JSON.parse(s)}catch(e){return JSON.parse(s.replace(/,\s*([}\]])/g,'$1'))}
+}
+function salvageItems(t){const out=[];for(const m of String(t).matchAll(/\{[^{}]*\}/g)){try{const o=JSON.parse(m[0]);if(o&&(o.k==='m'||o.k==='d'))out.push(o)}catch(e){}}return out}
+async function callJSON(req,tries=2){
+  let last;for(let i=0;i<tries;i++){
+    const t=await callLLM(i?Object.assign({},req,{parts:req.parts.concat([{type:'text',text:'IMPORTANT: Your last reply was not valid JSON. Reply with ONLY the JSON object, no other text.'}])}):req);
+    try{return parseJSON(t)}catch(e){last=t}
+    if(req.salvage){const items=salvageItems(t);if(items.length>=2){const c=String(t).match(/"contact"\s*:\s*"([^"]+)"/);return {contact:c?c[1]:null,items,salvaged:true}}}
+  }
+  throw new Error((lastTruncated?'The AI ran out of room before finishing its answer. Try again, or switch to a model with a bigger output limit in settings.':'The AI replied in an unexpected format. Try again, or pick a stronger model in settings.')+'\n\n'+String(last).slice(0,160)+(String(last).length>160?'…':''));
+}
+async function pool(items,n,fn){const out=new Array(items.length);let i=0;await Promise.all(Array.from({length:Math.min(n,items.length)},async()=>{while(i<items.length){const k=i++;out[k]=await fn(items[k],k)}}));return out}
+
+function parseSep(raw,ref,prev){
+  if(!raw)return null;const r=raw.toLowerCase();const base=new Date(ref);base.setHours(12,0,0,0);
+  let d=null;
+  const tm=raw.match(/(\d{1,2})[:.](\d{2})\s*([ap])\.?\s?m\.?/i)||raw.match(/\b(\d{1,2})[:.](\d{2})\b/);
+  if(/\btoday\b/.test(r))d=new Date(base);else if(/\byesterday\b/.test(r)){d=new Date(base);d.setDate(d.getDate()-1)}
+  if(!d){let m=raw.match(/(\d{4})[-\/.](\d{1,2})[-\/.](\d{1,2})/);if(m)d=new Date(+m[1],m[2]-1,+m[3],12)}
+  if(!d){let m=raw.match(/(\d{1,2})[\/.](\d{1,2})[\/.](\d{2,4})/);if(m){let a=+m[1],b=+m[2],y=+m[3];if(y<100)y+=2000;d=a>12?new Date(y,b-1,a,12):new Date(y,a-1,b,12)}}
+  if(!d){const mi=MONTHS.findIndex(mm=>new RegExp('\\b'+mm,'i').test(raw));if(mi>=0){const dm=raw.match(new RegExp(MONTHS[mi]+'[a-z]*\\.?\\s+(\\d{1,2})','i'))||raw.match(new RegExp('(\\d{1,2})(?:st|nd|rd|th)?\\s+'+MONTHS[mi],'i'));const ym=raw.match(/\b(20\d\d)\b/);if(dm){d=new Date(ym?+ym[1]:base.getFullYear(),mi,+dm[1],12);if(!ym&&d>base)d.setFullYear(d.getFullYear()-1)}}}
+  if(!d){const wd=['sun','mon','tue','wed','thu','fri','sat'].findIndex(w=>new RegExp('\\b'+w,'i').test(raw));if(wd>=0){d=new Date(base);let k=0;do{d.setDate(d.getDate()-1);k++}while(d.getDay()!==wd&&k<8)}}
+  if(!d)return null;
+  if(tm){let h=+tm[1];const mi=+tm[2];if(tm[3]){const pm=tm[3].toLowerCase()==='p';if(h===12)h=pm?12:0;else if(pm)h+=12}d.setHours(h,mi,0,0)}
+  return d;
+}
+/* ---------------- reading one screenshot ---------------- */
+function shotSystem(ref){
+  return `You transcribe ONE screenshot of a messaging app into structured JSON. Accuracy matters more than anything.
+Rules:
+- List every message bubble from top to bottom, exactly as shown.
+- "me" = the phone owner: bubbles on the RIGHT side (usually coloured). "them" = bubbles on the LEFT. In a group chat, use the sender name shown above left-side bubbles instead of "them".
+- Copy text verbatim (keep typos, slang, emoji, line breaks as spaces). Never summarize, fix spelling, or guess hidden words.
+- If a bubble is cut off by the top or bottom edge of the screen (or hidden behind the keyboard or input bar), still include the readable part and set "partial": true.
+- Skip anything that is not a message: app header, input bar, keyboard, "typing…", read receipts ("Read", "Seen", "Delivered"), reactions, banners, the scroll-to-bottom button.
+- Photos/videos/stickers/GIFs/voice notes/links/files: a message with "media" set ("photo","video","sticker","gif","voice","link","file") and "text" = the caption or link title, else "".
+- Date/time separators between messages (e.g. "Friday, Jan 9 • 7:30 PM", "Yesterday 4:12 PM", "Saturday", "12/03/2025") become items with "k":"d": the exact text in "raw", and your best ISO date-time in "iso" (YYYY-MM-DDTHH:MM, or YYYY-MM-DD if no time). This screenshot was taken on ${ymd(ref)} (${ref.toLocaleDateString('en-US',{weekday:'long'})}): "Today"/"Yesterday" and a bare weekday are relative to that day; dates without a year are the most recent occurrence on or before it.
+- If a message shows its own timestamp (e.g. "21:14" or "8:05 PM" under the bubble), put it in "time" exactly as shown.
+Return ONLY this JSON:
+{"contact":"name in the chat header, or null","items":[{"k":"d","raw":"...","iso":"..."},{"k":"m","from":"me","text":"...","time":null,"media":null,"partial":false}]}`;
+}
+function resolveDate(it,ref){
+  let d=null;
+  if(it.iso&&/^\d{4}-\d{2}-\d{2}/.test(it.iso)){d=new Date(it.iso.length<=10?it.iso+'T12:00':it.iso);if(isNaN(d))d=null;else if(d>new Date(ref.getTime()+864e5))d.setFullYear(d.getFullYear()-1)}
+  if(!d)d=parseSep(it.raw,ref);
+  return d;
+}
+async function readShot(file,idx,signal){
+  const data=await imageToB64(file);
+  const ref=new Date(file.lastModified||Date.now());
+  const j=await callJSON({system:shotSystem(ref),parts:[{type:'text',text:`App: ${flow.app||'unknown'}. Chat type: ${flow.type}. Transcribe this screenshot.`},{type:'image',data,mime:'image/jpeg'}],maxTokens:12000,salvage:true,signal});
+  const items=(Array.isArray(j.items)?j.items:[]).filter(x=>x&&(x.k==='m'||x.k==='d')).map(x=>{
+    if(x.k==='d'){const d=resolveDate(x,ref);return {k:'d',raw:String(x.raw||''),ts:d?d.toISOString():null}}
+    return {k:'m',from:x.from==='me'?'me':(x.from&&x.from!=='them'?String(x.from):'them'),text:String(x.text||'').trim(),time:x.time?String(x.time):null,media:x.media||null,partial:!!x.partial}
+  }).filter(x=>x.k==='d'||x.text||x.media);
+  return {idx,name:file.name,items,contact:j.contact&&j.contact!=='null'?String(j.contact):null};
+}
+
+/* ---------------- stitching screenshots into one thread ---------------- */
+const norm=s=>String(s||'').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+function lev(a,b){if(a===b)return 0;if(!a.length)return b.length;if(!b.length)return a.length;let p=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[b.length]}
+function sim(a,b){if(a===b)return 1;if(!a||!b)return 0;if(a.length>300||b.length>300)return a.slice(0,150)===b.slice(0,150)?0.95:0;return 1-lev(a,b)/Math.max(a.length,b.length)}
+const normTime=t=>{if(!t)return null;const m=String(t).match(/(\d{1,2})[:.](\d{2})\s*([ap])?/i);if(!m)return null;let h=+m[1];if(m[3]){const pm=m[3].toLowerCase()==='p';if(h===12)h=pm?12:0;else if(pm)h+=12}return h*60+(+m[2])};
+function sameItem(x,y){
+  if(x.k!==y.k)return false;
+  if(x.k==='d'){if(norm(x.raw)&&norm(x.raw)===norm(y.raw))return true;return !!(x.ts&&y.ts&&Math.abs(new Date(x.ts)-new Date(y.ts))<60e3)}
+  if(x.from!==y.from)return false;
+  const tx=normTime(x.time),ty=normTime(y.time);if(tx!=null&&ty!=null&&Math.abs(tx-ty)>1&&Math.abs(tx-ty)!==720)return false;
+  const a=norm(x.text),b=norm(y.text);
+  if(!a&&!b)return (x.media||'')===(y.media||'');
+  if(x.partial||y.partial){const [s,l]=a.length<=b.length?[a,b]:[b,a];if(s.length>=3&&l.includes(s))return true;if(s.length>=6&&sim(s,l.slice(0,s.length))>=0.8)return true;if(s.length>=6&&sim(s,l.slice(-s.length))>=0.8)return true}
+  return sim(a,b)>=(Math.min(a.length,b.length)<8?0.9:0.82);
+}
+const weight=x=>x.k==='d'?12:Math.min(40,norm(x.text).length)+(x.media?4:0)+(x.time?6:0);
+// how many items at the end of A repeat at the start of B (A comes right before B)
+function overlap(A,B){
+  const max=Math.min(A.length,B.length);
+  for(let k=max;k>=1;k--){
+    let miss=0,strength=0;const allow=k>=7?1+Math.floor(k/12):0;
+    for(let j=0;j<k;j++){const a=A[A.length-k+j],b=B[j];if(sameItem(a,b))strength+=weight(a);else if(++miss>allow)break}
+    if(miss>allow)continue;
+    // the boundary items must line up (edges may be partial)
+    if(!sameItem(A[A.length-1],B[k-1])&&!A[A.length-1].partial&&!B[k-1].partial)continue;
+    if(!sameItem(A[A.length-k],B[0])&&!B[0].partial&&!A[A.length-k].partial)continue;
+    if(strength<10&&k<3)continue; // "lol" alone isn't proof
+    return {k,strength};
+  }
+  return null;
+}
+// is B entirely inside A (duplicate screenshot)?
+function containedIn(B,A){
+  if(!B.length)return true;if(B.length>A.length)return false;
+  const allow=Math.floor(B.length*0.15);
+  for(let o=0;o<=A.length-B.length;o++){let miss=0;for(let j=0;j<B.length&&miss<=allow;j++)if(!sameItem(A[o+j],B[j]))miss++;if(miss<=allow)return true}
+  return false;
+}
+function pickBetter(a,b){ // when the same message appears twice, keep the fuller copy
+  if(a.k!=='m')return a.ts?a:b;
+  const r=Object.assign({},a);
+  if(a.partial&&!b.partial||(norm(b.text).length>norm(a.text).length&&b.partial===a.partial)){r.text=b.text;r.partial=b.partial}
+  if(!r.time&&b.time)r.time=b.time;if(!r.media&&b.media)r.media=b.media;return r;
+}
+function stitch(shots){
+  const info={shots:shots.length,dupShots:0,dupMsgs:0,overlaps:0,gaps:0};
+  // 1. drop empty and duplicate screenshots
+  let S=shots.filter(s=>s.items.length);
+  S.sort((a,b)=>b.items.length-a.items.length);
+  const keep=[];for(const s of S){const host=keep.find(k=>containedIn(s.items,k.items));if(host){info.dupShots++;info.dupMsgs+=s.items.filter(x=>x.k==='m').length}else keep.push(s)}
+  S=keep.sort((a,b)=>a.idx-b.idx);
+  // 2. find overlaps between every pair
+  const edges=[];
+  for(const a of S)for(const b of S){if(a===b)continue;const o=overlap(a.items,b.items);if(o)edges.push({a,b,...o})}
+  edges.sort((x,y)=>y.strength-x.strength||y.k-x.k);
+  // 3. link the strongest overlaps into chains (each screenshot: one before, one after, no loops)
+  const next=new Map(),prev=new Map();
+  const headOf=s=>{let h=s,g=0;while(prev.has(h)&&g++<500)h=prev.get(h).a;return h};
+  for(const e of edges){if(next.has(e.a)||prev.has(e.b))continue;if(headOf(e.a)===e.b)continue;next.set(e.a,e);prev.set(e.b,e)}
+  let fwd=0,back=0;for(const e of next.values())(e.b.idx>e.a.idx?fwd++:back++);
+  const reversedUpload=back>fwd;
+  // 4. build chains
+  const chains=S.filter(s=>!prev.has(s)).map(h=>{
+    let items=h.items.slice(),members=[h],cur=h;
+    while(next.has(cur)){const e=next.get(cur);const k=e.k;
+      for(let j=0;j<k;j++){const ai=items.length-k+j;items[ai]=pickBetter(items[ai],e.b.items[j])}
+      items=items.concat(e.b.items.slice(k));info.overlaps++;info.dupMsgs+=e.b.items.slice(0,k).filter(x=>x.k==='m').length;cur=e.b;members.push(cur)}
+    const dates=items.filter(x=>x.k==='d'&&x.ts).map(x=>+new Date(x.ts));
+    const ord=Math.min(...members.map(m=>reversedUpload?-m.idx:m.idx));
+    return {items,members:members.map(m=>m.idx),first:dates.length?Math.min(...dates):null,last:dates.length?Math.max(...dates):null,ord};
+  });
+  // 5. order chains: by their dates when both have them, otherwise by upload order
+  chains.sort((x,y)=>(x.first!=null&&y.first!=null&&x.first!==y.first)?x.first-y.first:x.ord-y.ord);
+  info.gaps=Math.max(0,chains.length-1);info.reversedUpload=reversedUpload;
+  return {chains,info};
+}
+function chainsToItems(chains){const out=[];chains.forEach((c,i)=>{if(i)out.push({k:'gap'});out.push(...c.items)});return out}
+// turn stitched items into dated messages
+function buildMessages(items){
+  const out=[];let curD=null,sess=0,lastTs=null,gap=false;
+  for(const it of items){
+    if(it.k==='gap'){sess++;gap=true;curD=null;lastTs=null;continue}
+    if(it.k==='d'){if(it.ts){curD=new Date(it.ts);lastTs=null}sess++;continue}
+    if(it.k!=='m')continue;
+    const text=String(it.text||'').trim();if(!text&&!it.media)continue;
+    let ts=it.ts?new Date(it.ts):(curD?new Date(curD):null);
+    if(!it.ts&&ts&&it.time){const m=normTime(it.time);if(m!=null){ts.setHours(Math.floor(m/60),m%60,0,0)}}
+    if(!it.ts&&ts&&lastTs&&it.time&&(ts-lastTs)>4*3600e3)sess++;
+    if(ts&&it.time)lastTs=ts;
+    const msg={from:it.from,text,media:it.media||null,ts:ts?ts.toISOString():null,sess};
+    if(gap){msg.gap=true;gap=false}
+    out.push(msg);
+  }
+  return out;
+}
+// existing chat messages back into stitchable items (for "add more screenshots")
+function msgsToItems(msgs){const out=[];let lastDay='';for(const m of msgs){const d=m.ts?m.ts.slice(0,10):'';if(d&&d!==lastDay){out.push({k:'d',raw:'',ts:m.ts});lastDay=d}out.push({k:'m',from:m.from,text:m.text,media:m.media,time:null,ts:m.ts,partial:false})}return out}
+
+/* ---------------- processing screen ---------------- */
+const proc={abort:null};
+function pline(t,dim){const el=document.createElement('div');el.className='pl'+(dim?' dim':'');el.textContent=t;$('#procLines').appendChild(el);const all=$$('#procLines .pl');if(all.length>5)all[0].remove();return el}
+const pbar=f=>$('#procBar').style.width=Math.round(f*100)+'%';
+async function runRead(){
+  show('proc');$('#procTitle').textContent='Reading your chat';$('#procLines').innerHTML='';$('#procErr').innerHTML='';pbar(0.02);
+  const ab={aborted:false,ctrl:new AbortController()};ab.signal=ab.ctrl.signal;proc.abort=ab;
+  try{
+    const files=flow.files,n=files.length;
+    pline(`Opening ${n} screenshot${n>1?'s':''}`);
+    const l=pline('Reading the messages…');let done=0;
+    const shots=await pool(files,4,async(f,i)=>{if(ab.aborted)throw new Error('cancelled');const r=await readShot(f,i,ab.signal);done++;l.textContent=`Reading the messages… ${done} of ${n}`;pbar(0.05+0.8*done/n);return r});
+    if(ab.aborted)return;
+    const raw=shots.reduce((s,x)=>s+x.items.filter(i=>i.k==='m').length,0);
+    pline('Matching up the overlaps');
+    let all=shots;
+    if(flow.existing)all=[{idx:-1,name:'earlier',items:msgsToItems(flow.existing.msgs),contact:null}].concat(shots);
+    const st=stitch(all);
+    flow.stitch=st;flow.items=chainsToItems(st.chains);
+    const msgs=buildMessages(flow.items);
+    pline(`Putting ${msgs.length} messages back in order`);
+    if(msgs.length<3)throw new Error(`Only ${msgs.length} message${msgs.length===1?'':'s'} could be read. Check the screenshots show the chat clearly, and that your model can read images.`);
+    st.info.raw=raw;
+    pbar(1);pline('All read ✓');
+    const contact=shots.map(s=>s.contact).find(Boolean);
+    flow.msgs=msgs;if(!flow.existing)flow.contact=contact?contact.split(/\s+/)[0]:'';
+    await sleep(400);setupReview();show('review');
+    hist=hist.filter(x=>x!=='proc');
+  }catch(e){
+    if(e.message==='cancelled'||e.name==='AbortError')return;
+    console.error(e);$('#procErr').innerHTML=`<div class="err">${esc(e.message)}</div><button class="btn ghost" id="procBack">← Back</button>`;
+    $('#procBack').onclick=()=>show('upload',false);
+  }
+}
+
+/* ---------------- review ---------------- */
+function quality(msgs){const days=new Set(msgs.filter(m=>m.ts).map(m=>m.ts.slice(0,10))).size;const n=msgs.length;
+  if(n>=150||(n>=80&&days>=10))return['Strong signal','#0d7a52'];if(n>=50)return['Good signal','#3a5bd9'];return['Weak signal','#b0123b']}
+let editMode=false;
+function setupReview(){
+  editMode=false;$('#txView').classList.remove('edit');$('#editTx').textContent='Edit';
+  const ppl=othersOf(flow.msgs),grp=flow.type==='friends'||ppl.length>1;flow.group=grp;
+  $('label[for=contactName]').textContent=grp?'What should we call this group?':'Who are you talking to?';
+  $('#contactName').placeholder=grp?'e.g. Uni crew, Family chat':'Their first name';
+  $('#contactName').value=flow.contact||(grp?'Group chat':'');
+  $('#grpInfo').innerHTML=grp?`<p class="hint">${ppl.length} other ${ppl.length===1?'person':'people'} found: ${ppl.map(esc).join(', ')}. Each one gets their own breakdown.</p>`:'';
+  renderTx();
+}
+function stitchSummary(){
+  const i=flow.stitch?.info;if(!i)return '';
+  const bits=[`<b>${i.shots} screenshot${i.shots>1?'s':''}</b> → ${i.gaps?`${i.gaps+1} stretches`:'1 continuous thread'}`];
+  if(i.dupMsgs)bits.push(`${i.dupMsgs} repeated message${i.dupMsgs>1?'s':''} removed`);
+  if(i.dupShots)bits.push(`${i.dupShots} duplicate screenshot${i.dupShots>1?'s':''} skipped`);
+  if(i.reversedUpload)bits.push('put back in oldest-first order');
+  let h=`<div class="card stitch"><div>🧩 ${bits.join(' · ')}</div>`;
+  if(i.gaps)h+=`<div class="hint" style="margin-top:6px">${i.gaps} spot${i.gaps>1?'s':''} didn't overlap with the next screenshot (shown as a dashed line). Messages may be missing there. Add screenshots that overlap a little to fill ${i.gaps>1?'them':'it'}.</div>`;
+  if(flow.stitch.chains.length>1)h+=`<button class="chip" id="flipOrder" type="button" style="margin-top:10px">⇅ Wrong order? Flip it</button>`;
+  return h+'</div>';
+}
+function renderTx(){
+  const msgs=flow.msgs;$('#revCount').textContent=msgs.length;const [q,c]=quality(msgs);$('#revBadge').textContent=q;$('#revBadge').style.color=c;
+  $('#stitchInfo').innerHTML=stitchSummary();
+  const fb=$('#flipOrder');if(fb)fb.onclick=()=>{flow.stitch.chains.reverse();flow.items=chainsToItems(flow.stitch.chains);flow.msgs=buildMessages(flow.items);renderTx();toast('Order flipped')};
+  let lastDay='';
+  $('#txView').innerHTML=msgs.map((m,i)=>{const day=m.ts?m.ts.slice(0,10):'';let sep='';
+    if(m.gap)sep+='<div class="gapsep">gap: screenshots don\'t connect here</div>';
+    if(day&&day!==lastDay){sep+=`<div class="daysep">${esc(niceDate(day))}</div>`;lastDay=day}
+    const who=m.from==='me'||m.from==='them'?'':`<span class="who">${esc(m.from)}</span>`;
+    return sep+`<div class="bub ${m.from==='me'?'me':'them'}">${who}${m.media?`<span class="media">[${esc(m.media)}]</span> `:''}${esc(m.text)}<button class="x" data-i="${i}" aria-label="Delete message">×</button></div>`}).join('');
+  $$('#txView .x').forEach(b=>b.onclick=()=>{flow.msgs.splice(+b.dataset.i,1);renderTx()});
+}
+$('#editTx').onclick=()=>{editMode=!editMode;$('#txView').classList.toggle('edit',editMode);$('#editTx').textContent=editMode?'Done':'Edit'};
+$('#swapSides').onclick=()=>{flow.msgs.forEach(m=>{if(m.from==='me')m.from='them';else if(m.from==='them')m.from='me'});renderTx();toast('Sides swapped')};
+$('#reviewNext').onclick=()=>{flow.contact=$('#contactName').value.trim()||'Them';$('#myName').value=store.get('rtr.myName','');syncPbCard();show('context')};
+$('#lang').innerHTML=LANGS.map(l=>`<option>${l}</option>`).join('');
+$('#lang').value=store.get('rtr.lang','English');
+
+/* ---------------- stats ---------------- */
+const STOP=new Set(('a an the and or but if so to of in on at for with from by as is are was were be been being am i im i\'m me my mine you your yours u ur he she it its we us our they them their this that these those there here what when where who why how not no yes yeah ok okay k do did does done dont don\'t doesnt didnt cant can\'t can could would should will wont just like get got go going gonna wanna want lol haha hahaha lmao omg oh ah um uh too very really all any some one two up down out about then than also have has had having make made know think see let lets let\'s im ill i\'ll ive i\'ve youre you\'re thats that\'s its it\'s whats what\'s sure good well back now still yea yep nah hey hi hello thanks thank ya r n b 2 4 de la el que y en lo un una es se por con para mi te tu yo').split(' '));
+function topWords(msgs,n=3){const c={};for(const m of msgs)for(const w of norm(m.text).split(' '))if(w.length>2&&!STOP.has(w)&&!/^\d+$/.test(w))c[w]=(c[w]||0)+1;return Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,n).map(x=>x[0])}
+const EMO=/\p{Extended_Pictographic}(?:\uFE0F|\u200D\p{Extended_Pictographic}|\p{Emoji_Modifier})*/gu;
+function topEmoji(msgs,n=3){const c={};for(const m of msgs)for(const e of (m.text.match(EMO)||[]))c[e]=(c[e]||0)+1;return Object.entries(c).sort((a,b)=>b[1]-a[1]).slice(0,n).map(x=>x[0])}
+const wc=t=>(String(t).trim().match(/\S+/g)||[]).length;
+const othersOf=msgs=>[...new Set((msgs||[]).map(m=>m.from).filter(f=>f!=='me'))];
+const isGroup=c=>c.type==='friends'||othersOf(c.msgs).length>1;
+function answerStats(msgs){
+  const answersYou={},youAnswer={};
+  for(let i=0;i<msgs.length-1;i++){const a=msgs[i],b=msgs[i+1];if(a.sess!==b.sess||a.from===b.from)continue;
+    if(a.from==='me')answersYou[b.from]=(answersYou[b.from]||0)+1;else if(b.from==='me')youAnswer[a.from]=(youAnswer[a.from]||0)+1}
+  return {answersYou,youAnswer};
+}
+function computeStats(msgs,contact){
+  const people=[...new Set(msgs.map(m=>m.from))].sort((a,b)=>(a==='me'?-1:b==='me'?1:0));
+  const label=p=>p==='me'?'You':p==='them'?contact:p;
+  const by={};people.forEach(p=>by[p]=msgs.filter(m=>m.from===p));
+  const total=msgs.length;
+  // sessions/starters
+  const sessFirst={};for(const m of msgs)if(!(m.sess in sessFirst))sessFirst[m.sess]=m.from;
+  const starters={};Object.values(sessFirst).forEach(p=>starters[p]=(starters[p]||0)+1);
+  const nSess=Object.keys(sessFirst).length;
+  // unanswered sessions: sessions where only one person spoke
+  const sessPeople={};msgs.forEach(m=>{(sessPeople[m.sess]=sessPeople[m.sess]||new Set()).add(m.from)});
+  const unanswered={};Object.entries(sessPeople).forEach(([s,set])=>{if(set.size===1){const p=[...set][0];unanswered[p]=(unanswered[p]||0)+1}});
+  // days
+  const perDay={};msgs.forEach(m=>{if(m.ts){const d=ymd(new Date(m.ts));perDay[d]=(perDay[d]||0)+1}});
+  const days=Object.keys(perDay).sort();
+  let record=null;for(const d of days)if(!record||perDay[d]>record[1])record=[d,perDay[d]];
+  let streak=0,run=0,silence=0;for(let i=0;i<days.length;i++){if(i){const gap=Math.round((new Date(days[i]+'T12:00')-new Date(days[i-1]+'T12:00'))/864e5);if(gap===1)run++;else{run=1;silence=Math.max(silence,gap-1)}}else run=1;streak=Math.max(streak,run)}
+  const longest={};people.forEach(p=>{let b=null;for(const m of by[p])if(!b||wc(m.text)>wc(b.text))b=m;longest[p]=b});
+  const questions={};people.forEach(p=>questions[p]=by[p].filter(m=>/\?/.test(m.text)).length);
+  const avgWords={};people.forEach(p=>avgWords[p]=by[p].length?+(by[p].reduce((s,m)=>s+wc(m.text),0)/by[p].length).toFixed(1):0);
+  // reply times (only when per-message timestamps exist)
+  const rt={};const hasTimes=msgs.filter(m=>m.ts).length>msgs.length*0.8&&new Set(msgs.map(m=>m.ts)).size>msgs.length*0.5;
+  if(hasTimes){for(let i=1;i<msgs.length;i++){const a=msgs[i-1],b=msgs[i];if(a.from!==b.from&&a.ts&&b.ts){const g=(new Date(b.ts)-new Date(a.ts))/6e4;if(g>=0&&g<24*60)(rt[b.from]=rt[b.from]||[]).push(g)}}}
+  const medRT={};Object.entries(rt).forEach(([p,a])=>{a.sort((x,y)=>x-y);medRT[p]=Math.round(a[Math.floor(a.length/2)])});
+  return {people,labels:Object.fromEntries(people.map(p=>[p,label(p)])),total,count:Object.fromEntries(people.map(p=>[p,by[p].length])),
+    share:Object.fromEntries(people.map(p=>[p,Math.round(by[p].length/total*100)])),
+    starters:Object.fromEntries(people.map(p=>[p,nSess?Math.round((starters[p]||0)/nSess*100):0])),sessions:nSess,unanswered,
+    perDay,firstDay:days[0]||null,lastDay:days[days.length-1]||null,activeDays:days.length,record,streak,silence,
+    longest:Object.fromEntries(people.map(p=>[p,longest[p]?{text:longest[p].text,words:wc(longest[p].text),day:longest[p].ts?ymd(new Date(longest[p].ts)):null}:null])),
+    words:Object.fromEntries(people.map(p=>[p,topWords(by[p])])),emoji:Object.fromEntries(people.map(p=>[p,topEmoji(by[p])])),
+    questions,avgWords,medianReplyMin:medRT,...answerStats(msgs)};
+}
+const COLORS=['#ff8fe0','#ffc400','#6fd3a6','#7aa2ff','#ff9a6b','#b79bff'];
+function statsHTML(st,msgs){
+  const P=st.people.slice(0,6),col=p=>COLORS[st.people.indexOf(p)%COLORS.length];
+  const lbl=p=>esc(st.labels[p]);
+  let h='<div class="stats">';
+  // heatmap
+  if(st.firstDay){
+    const f=new Date(st.firstDay+'T12:00'),l=new Date(st.lastDay+'T12:00');
+    let months=[];const m0=new Date(f.getFullYear(),f.getMonth(),1);for(let d=new Date(m0);d<=l;d.setMonth(d.getMonth()+1))months.push(new Date(d));
+    if(months.length>12)months=months.slice(-12);
+    const max=Math.max(...Object.values(st.perDay));
+    const yrs=[...new Set(months.map(d=>d.getFullYear()))].join('–');
+    h+=`<div class="heat"><h3 style="color:#fff3c4">Your messages, day by day</h3><div class="yr">${esc(yrs)} · brighter = more messages</div><div class="hm">`+months.map(m=>{const dim=new Date(m.getFullYear(),m.getMonth()+1,0).getDate();let r=`<span>${MONTHS[m.getMonth()][0]}</span>`;for(let d=1;d<=31;d++){if(d>dim){r+='<i class="na"></i>';continue}const k=ymd(new Date(m.getFullYear(),m.getMonth(),d));const v=st.perDay[k]||0;r+=v?`<i title="${k}: ${v}" style="background:rgba(255,206,92,${(0.3+0.7*v/max).toFixed(2)})"></i>`:'<i></i>'}return r}).join('')+'</div></div>';
+  }
+  h+=`<div class="sc" style="background:var(--mint)"><h3>Messages</h3><div class="two">${P.map(p=>`<div><span class="dot" style="background:${col(p)}"></span><b>${lbl(p)}</b><div class="num">${st.count[p]}</div></div>`).join('')}</div></div>`;
+  const bars=(obj,suffix='%')=>P.map(p=>`<div class="hbar"><span>${lbl(p)}</span><span class="tr"><i style="width:${Math.min(100,obj[p]||0)}%;background:${col(p)}"></i></span><span>${obj[p]||0}${suffix}</span></div>`).join('');
+  h+=`<div class="sc" style="background:var(--lilac)"><h3>Share of voice</h3>${bars(st.share)}</div>`;
+  if(st.sessions>1)h+=`<div class="sc" style="background:var(--pink)"><h3>Who starts the conversation</h3>${bars(st.starters)}<p class="hint" style="color:inherit;opacity:.75">Across ${st.sessions} separate conversations.${Object.entries(st.unanswered).filter(([p])=>P.includes(p)).map(([p,n])=>` ${lbl(p)} went unanswered ${n}×.`).join('')}</p></div>`;
+  if(st.record)h+=`<div class="sc" style="background:var(--peach)"><h3>Record day</h3><div class="num">${st.record[1]}<small>messages on ${esc(niceDate(st.record[0]))}</small></div></div>`;
+  if(st.activeDays>1)h+=`<div class="two"><div class="sc" style="background:var(--mint)"><h3>Streak</h3><div class="num">${st.streak}<small>day${st.streak===1?'':'s'}</small></div></div><div class="sc" style="background:var(--pink)"><h3>Longest silence</h3><div class="num">${st.silence}<small>day${st.silence===1?'':'s'}</small></div></div></div>`;
+  h+=`<div class="sc" style="background:var(--lemon)"><h3>Effort</h3>${P.map(p=>`<div class="hbar" style="grid-template-columns:minmax(0,1fr) auto"><span>${lbl(p)}</span><span style="text-align:right;font-weight:500">${st.avgWords[p]} words/msg · ${st.questions[p]} questions${st.medianReplyMin[p]!=null?` · replies in ~${st.medianReplyMin[p]<60?st.medianReplyMin[p]+'m':Math.round(st.medianReplyMin[p]/60)+'h'}`:''}</span></div>`).join('')}</div>`;
+  if(st.people.length>2&&st.answersYou){const tot=Object.values(st.answersYou).reduce((a,b)=>a+b,0),tot2=Object.values(st.youAnswer||{}).reduce((a,b)=>a+b,0);const O=P.filter(p=>p!=='me');
+    const rows=(obj,t)=>O.map(p=>{const v=t?Math.round((obj[p]||0)/t*100):0;return `<div class="hbar"><span>${lbl(p)}</span><span class="tr"><i style="width:${v}%;background:${col(p)}"></i></span><span>${v}%</span></div>`}).join('');
+    if(tot)h+=`<div class="sc" style="background:var(--mint)"><h3>Who answers you first</h3>${rows(st.answersYou,tot)}<p class="hint" style="color:inherit;opacity:.75">When you post, who replies right after you.</p></div>`;
+    if(tot2)h+=`<div class="sc" style="background:var(--lilac)"><h3>Who you answer first</h3>${rows(st.youAnswer,tot2)}</div>`}
+  h+=`<div class="sc" style="background:#efe9df"><h3>The longest message</h3>${P.filter(p=>st.longest[p]).map(p=>`<div style="margin-bottom:12px"><b>${lbl(p)}</b> · ${st.longest[p].words} words${st.longest[p].day?` · ${esc(niceDate(st.longest[p].day))}`:''}<div class="bub ${p==='me'?'me':'them'}" style="margin-top:6px;max-height:9.5em;overflow:hidden">${esc(st.longest[p].text)}</div></div>`).join('')}</div>`;
+  const first=msgs.slice(0,5),last=msgs.slice(-5);
+  const mini=arr=>arr.map(m=>`<div class="bub ${m.from==='me'?'me':'them'}">${m.media?`<span class="media">[${esc(m.media)}]</span> `:''}${esc(m.text)}</div>`).join('');
+  h+=`<div class="sc" style="background:#efe9df"><h3>Where it starts${st.firstDay?` · ${esc(niceDate(st.firstDay))}`:''}</h3>${mini(first)}</div>`;
+  h+=`<div class="sc" style="background:#efe9df"><h3>And where it is now${st.lastDay?` · ${esc(niceDate(st.lastDay))}`:''}</h3>${mini(last)}</div>`;
+  h+=`<div class="sc" style="background:var(--mint)"><h3>Most used words</h3><div class="words">${P.slice(0,P.length>2?4:2).map(p=>`<div><span class="dot" style="background:${col(p)}"></span>${lbl(p)}${(st.words[p]||[]).map(w=>`<div>${esc(w)}</div>`).join('')||'<div>—</div>'}</div>`).join('')}</div></div>`;
+  if(P.some(p=>st.emoji[p].length))h+=`<div class="sc" style="background:var(--lemon)"><h3>Most used emojis</h3><div class="words">${P.slice(0,P.length>2?4:2).map(p=>`<div><span class="dot" style="background:${col(p)}"></span>${lbl(p)}<div class="emo">${st.emoji[p].map(esc).join('<br>')||'—'}</div></div>`).join('')}</div></div>`;
+  return h+'</div>';
+}
+
+/* ---------------- report ---------------- */
+const PATHS={
+  romantic:{escalate:['Escalate','💚'],hold:['Hold steady','🟡'],walk_away:['Walk away','🚪']},
+  default:{escalate:['Lean in','💚'],hold:['Keep it as is','🟡'],walk_away:['Step back','🚪']}};
+const pathLabel=(type,k)=>(PATHS[type]||PATHS.default)[k]||PATHS.default[k]||[k,''];
+function transcriptText(msgs,contact,me){
+  let out=[],lastDay='';const nm=p=>p==='me'?(me||'ME').toUpperCase():(p==='them'?contact.toUpperCase():p.toUpperCase());
+  for(const m of msgs){if(m.gap)out.push('--- [gap: some messages between screenshots may be missing] ---');const d=m.ts?new Date(m.ts):null;const day=d?ymd(d):'';if(day&&day!==lastDay){out.push(`--- ${day} ---`);lastDay=day}
+    const t=d&&(d.getHours()||d.getMinutes())?`[${String(d.getHours()).padStart(2,'0')}:${String(d.getMinutes()).padStart(2,'0')}] `:'';
+    out.push(`${t}${nm(m.from)}: ${m.media?`[${m.media}] `:''}${m.text.replace(/\n/g,' / ')}`)}
+  let s=out.join('\n');if(s.length>120000)s='[…earlier messages trimmed…]\n'+s.slice(-120000);return s;
+}
+function reportSystem(c){
+  const tl=TYPES.find(t=>t.id===c.type)?.t||'Chat';
+  const L=k=>pathLabel(c.type,k)[0];
+  const grp=isGroup(c),names=othersOf(c.msgs);
+  return `You are ReadTheRoom: a sharp, perceptive, funny and honest friend who has read thousands of chats and can't be fooled. ${grp?`You've just read a group chat${c.contact&&c.contact!=='Group chat'?` called "${c.contact}"`:''} that the user is part of, with ${names.join(', ')}. The user wants to understand each person and where they themselves stand in this group.`:`You've just read the user's ${tl.toLowerCase()} chat with ${c.contact}.`} Write the full report the user would pay for, but free.
+
+How to read:
+- Ground every claim in the transcript and the computed stats. Quote real messages word-for-word as evidence. NEVER invent messages, events, dates, or numbers. If unsure, say so.
+- Be specific: use the names, places, plans, inside jokes and dates from this chat.
+- Look at patterns: who initiates, who proposes plans, who follows through, reply length and warmth, questions asked, deflections ("lol", topic changes), how things shifted over time, and the moments where something important was said or dodged.
+- Be fair to both people. Separate "not interested" from "busy", "slow-burn", "avoidant" or "friend-zone". Note real positive signals too. Screenshots are a slice: account for what it might not show (in-person time, calls).
+- Voice: talk directly to the user ("you"), by first name if known. Vivid, warm, funny where it's earned, honest where it stings, never cruel to either person, no therapy clichés. Short paragraphs. Use **bold** for the key lines.
+- Write everything in ${c.lang}.
+
+Next move:
+- Pick ONE verdict: "escalate" (${L('escalate')}: make intentions clearer or propose something concrete), "hold" (${L('hold')}: change a specific behaviour and see what happens), or "walk_away" (${L('walk_away')}: protect your time and dignity). Give a confidence (0-100) and why.
+- Write ready-to-send messages for ALL three paths (best path first, 2-3 messages each). Match the user's own texting style (length, punctuation, emoji, slang) so they sound like them. Messages must be honest, direct and kind: no mind games, jealousy plays, guilt-trips, negging or pressure. For walk_away, include a graceful option and note that simply not initiating is also fine.
+- Add specific do's and don'ts and how to read their response.
+
+Return ONLY this JSON (no markdown fences):
+{
+ "title": "a witty, specific report title from details in the chat (max ~10 words)",
+ "hook": ["2-4 opening paragraphs that nail the core dynamic, with **bold** key line"],
+ "interest": {"them": 0-100, "you": 0-100, "label": "one short line on the balance"},
+ "sections": [
+   {"emoji":"one emoji","title":"specific, punchy section title","blocks":[{"p":"paragraph"},{"quote":"exact message text","from":"me|them|<name>"},{"p":"..."}]}
+ ],
+ "hallOfFame": [{"label":"e.g. Smoothest line / Biggest dodge / Funniest moment","from":"me|them|<name>","text":"exact message","note":"one line"}],
+ "signals": {"green":["..."],"yellow":["..."],"red":["..."]},
+ "timeline": [{"when":"date or period","what":"what shifted"}],
+ "verdict": {"call":"escalate|hold|walk_away","headline":"one bold sentence","confidence":0-100,"why":"2-4 sentences"},
+ "paths": [{"call":"escalate|hold|walk_away","when":"when this path makes sense","messages":[{"text":"message to send","why":"why it works"}]}],
+ "doDont": {"do":["..."],"dont":["..."]},
+ "watchFor": ["how to read their reply: signs it's going well / badly"],
+ "bluntTruth": ["1-3 paragraphs: what nobody loves you enough to tell you"]
+}
+Make 4-6 sections, each 2-5 paragraphs with 1-3 quotes. Include a section on what changed recently if the energy shifted. Hall of fame: 3-5 moments.${grp?groupPrompt(names)+(c.type!=='family'?sparkPrompt():''):''}${!grp&&c.type!=='family'?intentPrompt(c):''}${c.playbook?playbookPrompt(c.playbook):''}${c.type==='romantic'?lessonsPrompt():''}`;
+}
+function intentPrompt(c){return `
+
+WHAT ARE THEY AFTER: Also judge what ${c.contact} most likely wants from the user.${c.type!=='romantic'?` The user filed this as a ${(TYPES.find(t=>t.id===c.type)?.t||'other').toLowerCase()} chat, but interest can show up anywhere, so check honestly. Don't read flirting into normal friendliness${c.type==='work'?' or professional politeness':''}: if there's no sign of romantic or physical interest, put "friendly" high and say so plainly.`:''} Add a top-level "intent" field:
+"intent":{"read":"romantic|casual|friendly|unclear","label":"short headline, e.g. 'Real interest, moving slowly' or 'Mostly physical'","scores":{"romantic":0-100,"casual":0-100,"friendly":0-100},"evidence":["3-5 specific signs from the chat, each with a short real quote or stat"],"findOut":"1-2 honest, low-pressure ways the user can find out for sure","caveat":"one line on what the chat can't show"}
+"romantic" = genuine interest in the user as a partner (curiosity about their life, remembers details, daytime and future plans, includes them in their world). "casual" = mainly physical or hook-up interest (late-night only, steers toward sex or "coming over", avoids daytime plans, friends or real conversation). "friendly" = likes them as a friend${c.type==='work'?' or colleague':''}. The three scores are relative likelihoods that add up to about 100. Base it ONLY on evidence; if there's no sign of physical interest, say so plainly and don't assume it.`}
+function sparkPrompt(){return `
+
+SPARKS: Romantic or physical interest can show up in group chats too. For any participant whose messages show real signs of romantic or flirty interest in the user (singling them out, flirting, private-joke energy, compliments, pushing to hang out one-on-one), add to their participant object:
+"spark":{"read":"romantic|casual","score":0-100,"evidence":"the specific signs, with a short real quote"}
+("romantic" = genuine interest in the user as a partner, "casual" = mainly physical). Most participants should have NO spark field: only add it when the evidence is real, never for ordinary friendliness. Also add a top-level "sparks":"one or two sentences summarising any romantic undercurrents involving the user, or empty string if there are none".`}
+function groupPrompt(names){return `
+
+GROUP CHAT: This is a group. Replace the "interest" field with these two fields:
+"participants":[{"name":"exactly as written in the transcript","emoji":"one emoji","role":"their role, e.g. The organiser / The joker / The glue / The quiet one / The hype person","vibe":"one line on how they act in the group","withYou":"how they engage with the user specifically, with evidence (replies, ignores, jokes, support, inside jokes)","closeness":0-100,"quote":"one short real message from them"}],
+"yourPlace":{"position":"core|regular|edge|outsider","summary":"2-3 sentences: where the user stands in this group and why","strengths":["what the user brings that people respond to"],"tips":["3-5 specific ways to be more included or to deepen things with particular people"]}
+Include EVERY participant (${names.length}: ${names.join(', ')}). Use the computed "answers_you_first" stats. Use sections for the group's dynamics: who drives plans, sub-groups and alliances, who gets ignored, running jokes, and how the user is treated. Quotes use "from":"me" for the user or the person's name. For "paths", the messages can be for the whole group or one person: add "to":"the group" or "to":"<name>" on each message. "escalate" = lean in (organise something, be more present, deepen one-to-one friendships), "hold" = keep as is with one specific change, "walk_away" = step back from the group or invest elsewhere. Be fair and kind to everyone; don't guess at private feelings beyond the evidence.`}
+async function generateReport(chat,extra){
+  const st=chat.stats;
+  const sum={messages:st.count,share_percent:st.share,conversation_starters_percent:st.starters,separate_conversations:st.sessions,unanswered_conversations:st.unanswered,
+    avg_words_per_message:st.avgWords,questions_asked:st.questions,median_reply_minutes:st.medianReplyMin,first_day:st.firstDay,last_day:st.lastDay,active_days:st.activeDays,record_day:st.record,longest_streak_days:st.streak,longest_silence_days:st.silence,today:ymd(new Date()),...(isGroup(chat)?{answers_you_first:st.answersYou,you_answer_first:st.youAnswer}:{})};
+  const me=chat.me||'';
+  const parts=[{type:'text',text:`Chat type: ${chat.type}. App: ${chat.app}. The user is ${me||'"you"'} (lines marked ${(me||'ME').toUpperCase()}); ${isGroup(chat)?`this is a group chat${chat.contact?` called "${chat.contact}"`:''} with ${othersOf(chat.msgs).join(', ')}`:`the other person is ${chat.contact}`}.
+${chat.goal?`What the user wants to know: ${chat.goal}\n`:''}${chat.extra?`Context the user added (not visible in the chat): ${chat.extra}\n`:''}${extra?`Extra instruction: ${extra}\n`:''}
+COMPUTED STATS (trust these numbers):
+${JSON.stringify(sum)}
+
+TRANSCRIPT (oldest first; "--- date ---" lines are day separators):
+${transcriptText(chat.msgs,chat.contact,me)}`}];
+  return await callJSON({system:reportSystem(chat),parts,maxTokens:16000});
+}
+function bubble(from,text,contact){const me=from==='me';const who=me?'':(from==='them'?'':`<span class="who">${esc(from)}</span>`);return `<div class="bub ${me?'me':'them'}">${who}${esc(text)}</div>`}
+function reportHTML(chat,R,idx){
+  const L=k=>pathLabel(chat.type,k);const arr=x=>Array.isArray(x)?x:(x?[x]:[]);
+  const v=R.verdict||{};const call=['escalate','hold','walk_away'].includes(v.call)?v.call:'hold';
+  let h=`<div class="rep"><h1>${esc(R.title||'Your report')}</h1>
+  <div class="byline"><span class="avatar"><svg viewBox="0 0 32 32"><rect x="7" y="4" width="18" height="24" rx="3" fill="#fff"/><path d="M11 28V9l10-2v21" fill="#ff5a46"/></svg></span><div style="font-size:14px"><b>ReadTheRoom</b> · Report ${idx+1}<br><span style="color:var(--soft)">${esc(chat.contact)} · ${chat.msgs.length} messages · ${new Date(chat.reports[idx].at).toLocaleDateString()}</span></div></div>
+  <div class="toolbar"><button class="chip" data-act="stats">📊 Stats</button><button class="chip" data-act="move">🎯 Next move</button><button class="chip" data-act="practice">🎭 Practice</button><button class="chip" data-act="pdf">⬇ PDF</button><button class="chip" data-act="copy">Copy report</button></div>`;
+  h+=`<div style="margin-top:8px">${arr(R.hook).map(p=>`<p>${fmt(p)}</p>`).join('')}</div>`;
+  if(R.interest)h+=`<div class="card" style="margin:8px 0 6px"><h3 style="font-size:18px;margin-bottom:10px">Interest level</h3>${[['them',chat.contact],['you','You']].map(([k,n])=>`<div class="hbar"><span>${esc(n)}</span><span class="tr"><i style="width:${Math.max(0,Math.min(100,+R.interest[k]||0))}%;background:${k==='you'?'#ff8fe0':'#ffc400'}"></i></span><span>${+R.interest[k]||0}</span></div>`).join('')}${R.interest.label?`<p class="hint" style="margin-top:8px">${fmt(R.interest.label)}</p>`:''}</div>`;
+  if(R.intent&&R.intent.scores){const I=R.intent,sc=I.scores,lab={romantic:'Real romantic interest',casual:'Mostly physical / a hookup',friendly:chat.type==='work'?'Just professional':'Friendship',unclear:'Hard to tell yet'};
+    h+=`<div class="card intent"><div class="row" style="justify-content:space-between"><h3 style="font-size:18px">What are they after?</h3><span class="ichip ${esc(I.read||'unclear')}">${esc(lab[I.read]||lab.unclear)}</span></div>${I.label?`<p style="margin:8px 0 10px;font-size:16px"><b>${fmt(I.label)}</b></p>`:''}${[['romantic','Real interest','#ff5a8a'],['casual','Just physical','#ff9a3c'],['friendly',chat.type==='work'?'Professional':'Friendship','#4fb8a0']].map(([k,n,c])=>`<div class="hbar" style="grid-template-columns:7.5em minmax(0,1fr) 3em"><span>${n}</span><span class="tr"><i style="width:${Math.max(0,Math.min(100,+sc[k]||0))}%;background:${c}"></i></span><span>${+sc[k]||0}%</span></div>`).join('')}
+    ${arr(I.evidence).length?`<ul class="sig" style="margin-top:8px">${arr(I.evidence).map(t=>`<li><span class="d" style="background:var(--vio)"></span><span>${fmt(t)}</span></li>`).join('')}</ul>`:''}${I.findOut?`<div class="trythis" style="margin:10px 0 6px"><b>How to find out for sure</b><p>${fmt(I.findOut)}</p></div>`:''}<p class="hint" style="margin:6px 0 0">${fmt(I.caveat||'A read of the chat, not a fact about their feelings.')}</p></div>`}
+  if(R.yourPlace){const Y=R.yourPlace,PL={core:['In the core','#0f9d6b'],regular:['A regular','#3a5bd9'],edge:['On the edge','#c98600'],outsider:['Outside looking in','#c22d3b']},pp=PL[Y.position]||PL.regular;
+    h+=`<div class="card yourplace" style="border-color:${pp[1]}"><div class="row" style="justify-content:space-between"><h3 style="font-size:18px">Your place in the group</h3><span class="ichip" style="background:${pp[1]};color:#fff">${pp[0]}</span></div><p style="margin:8px 0">${fmt(Y.summary||'')}</p>${arr(Y.strengths).length?`<div class="lbl2">What you bring</div><ul class="sig">${arr(Y.strengths).map(t=>`<li><span class="d" style="background:var(--ok)"></span><span>${fmt(t)}</span></li>`).join('')}</ul>`:''}${arr(Y.tips).length?`<div class="lbl2">How to move closer</div><ul class="sig">${arr(Y.tips).map(t=>`<li><span class="d" style="background:var(--vio)"></span><span>${fmt(t)}</span></li>`).join('')}</ul>`:''}</div>`}
+  {const sp=arr(R.participants).filter(x=>x.spark&&(+x.spark.score||0)>0);
+   if(sp.length||(R.sparks&&String(R.sparks).trim()))h+=`<div class="card intent"><h3 style="font-size:18px">💘 Sparks in the group</h3>${R.sparks?`<p style="margin:8px 0">${fmt(R.sparks)}</p>`:''}${sp.map(x=>`<div class="hbar" style="grid-template-columns:6em minmax(0,1fr) 3em"><span>${esc(x.name)}</span><span class="tr"><i style="width:${Math.max(0,Math.min(100,+x.spark.score||0))}%;background:${x.spark.read==='casual'?'#ff9a3c':'#ff5a8a'}"></i></span><span>${+x.spark.score||0}%</span></div><p class="hint" style="margin:0 0 8px">${x.spark.read==='casual'?'Looks mostly physical':'Looks like real interest'}: ${fmt(x.spark.evidence||'')}</p>`).join('')}<p class="hint" style="margin:6px 0 0">A read of the chat, not a fact about anyone's feelings.</p></div>`}
+  if(arr(R.participants).length){h+=`<div class="sec"><div class="sec-h"><div class="em">👥</div><h2>Who's who</h2><hr></div><div class="people">${arr(R.participants).map((x,i)=>{const cl=Math.max(0,Math.min(100,+x.closeness||0));return `<div class="card person"><div class="row" style="flex-wrap:nowrap;gap:10px"><span class="ini" style="background:${COLORS[(i+1)%COLORS.length]};border-color:rgba(0,0,0,.1)">${esc(x.emoji||String(x.name||'?').charAt(0))}</span><div style="flex:1"><b class="pn">${esc(x.name)}</b><div class="hint" style="margin:0">${esc(x.role||'')}</div></div>${x.spark&&(+x.spark.score||0)>0?`<span class="ichip ${x.spark.read==='casual'?'casual':'romantic'}">💘 ${+x.spark.score}%</span>`:''}</div><div class="hbar" style="grid-template-columns:auto minmax(0,1fr) 2.6em;margin-top:10px"><span style="font-size:13px">Close to you</span><span class="tr"><i style="width:${cl}%;background:${cl>=66?'var(--ok)':cl>=33?'var(--warn)':'var(--bad)'}"></i></span><span>${cl}</span></div><p style="margin:6px 0;font-size:15px">${fmt(x.vibe||'')}</p><div class="lbl2">With you</div><p style="margin:2px 0 6px;font-size:15px">${fmt(x.withYou||'')}</p>${x.quote?bubble(x.name,x.quote,chat.contact):''}</div>`}).join('')}</div></div>`}
+  for(const s of arr(R.sections)){
+    h+=`<div class="sec"><div class="sec-h"><div class="em">${esc(s.emoji||'•')}</div><h2>${esc(s.title||'')}</h2><hr></div>`;
+    for(const b of arr(s.blocks)){if(b.quote)h+=bubble(b.from||'them',b.quote,chat.contact);else if(b.p)h+=`<p>${fmt(b.p)}</p>`}
+    h+='</div>';
+  }
+  if(arr(R.timeline).length)h+=`<div class="sec"><div class="sec-h"><div class="em">📈</div><h2>How it's moved</h2><hr></div><div class="card"><ul class="sig">${arr(R.timeline).map(t=>`<li><span class="d" style="background:var(--vio)"></span><span><b>${esc(t.when)}</b><br>${fmt(t.what)}</span></li>`).join('')}</ul></div></div>`;
+  if(arr(R.hallOfFame).length)h+=`<div class="sec"><div class="sec-h"><div class="em">🏆</div><h2>The Hall of Fame</h2><hr></div><div class="hof">${arr(R.hallOfFame).map(x=>`<div class="card"><div class="lbl">${esc(x.label)}</div>${bubble(x.from||'them',x.text,chat.contact)}<div class="hint">${fmt(x.note||'')}</div></div>`).join('')}</div></div>`;
+  const sig=R.signals||{};
+  if(['green','yellow','red'].some(k=>arr(sig[k]).length))h+=`<div class="sec"><div class="sec-h"><div class="em">🚦</div><h2>The signals</h2><hr></div><div class="card"><ul class="sig">${[['green','var(--ok)'],['yellow','var(--warn)'],['red','var(--bad)']].map(([k,c])=>arr(sig[k]).map(t=>`<li><span class="d" style="background:${c}"></span><span>${fmt(t)}</span></li>`).join('')).join('')}</ul></div></div>`;
+  // next move
+  h+=`<div class="sec" id="nextMove"><div class="sec-h"><div class="em">🎯</div><h2>Your next move</h2><hr></div>
+  <div class="verdict ${call}"><div class="lab">THE VERDICT</div><h2>${esc(L(call)[1])} ${esc(L(call)[0])}</h2><p><b>${fmt(v.headline||'')}</b></p><div class="meter"><i style="width:${Math.max(0,Math.min(100,+v.confidence||0))}%"></i></div><p style="font-size:14px">Confidence ${+v.confidence||0}%</p><p>${fmt(v.why||'')}</p></div>`;
+  const paths=arr(R.paths);
+  if(paths.length){
+    const order=[call,...['escalate','hold','walk_away'].filter(x=>x!==call)].filter(k=>paths.some(p=>p.call===k));
+    h+=`<h3 style="font-size:21px;margin:24px 0 0">What to send</h3><div class="tabs" role="tablist">${order.map((k,i)=>`<button class="chip${i?'':' sel'}" data-path="${k}" role="tab">${esc(L(k)[1])} ${esc(L(k)[0])}${k===call?' · pick':''}</button>`).join('')}</div>`;
+    h+=order.map((k,i)=>{const p=paths.find(x=>x.call===k);return `<div class="pathpane" data-pane="${k}" ${i?'hidden':''}>${p.when?`<p class="hint" style="margin:0 0 10px">${fmt(p.when)}</p>`:''}${arr(p.messages).map(m=>`<div class="msgcard">${m.to?`<div class="hint" style="margin:0 0 4px;text-align:right">To ${esc(m.to)}</div>`:''}<div class="bub me">${esc(m.text)}</div><div class="row"><span class="why">${fmt(m.why||'')}</span><button class="chip" data-copy="${esc(m.text)}">Copy</button></div></div>`).join('')}</div>`}).join('');
+  }
+  const dd=R.doDont||{};
+  if(arr(dd.do).length||arr(dd.dont).length)h+=`<div class="two" style="margin-top:14px"><div class="card" style="background:#e9faf3;border-color:#b6ebd5"><h3 style="font-size:17px;margin-bottom:6px">Do</h3><ul class="sig">${arr(dd.do).map(t=>`<li>${fmt(t)}</li>`).join('')}</ul></div><div class="card" style="background:#fff0ee;border-color:#ffc9c1"><h3 style="font-size:17px;margin-bottom:6px">Don't</h3><ul class="sig">${arr(dd.dont).map(t=>`<li>${fmt(t)}</li>`).join('')}</ul></div></div>`;
+  if(arr(R.watchFor).length)h+=`<div class="card" style="margin-top:12px"><h3 style="font-size:17px;margin-bottom:6px">Reading their reply</h3><ul class="sig">${arr(R.watchFor).map(t=>`<li><span class="d" style="background:var(--vio)"></span><span>${fmt(t)}</span></li>`).join('')}</ul></div>`;
+  h+='</div>';
+  if(R.playbook&&arr(R.playbook.points).length){const SL={on:'Following it',mixed:'Partly',off:'Not yet'};
+    h+=`<div class="sec"><div class="sec-h"><div class="em">📘</div><h2>${esc(chat.playbook?.name||'Your playbook')}</h2><hr></div><div class="pbsec">${R.playbook.summary?`<p>${fmt(R.playbook.summary)}</p>`:''}${arr(R.playbook.points).map(x=>{const st=['on','mixed','off'].includes(x.status)?x.status:'mixed';return `<div class="pt"><b>${esc(x.principle)}<span class="st ${st}">${SL[st]}</span></b><div class="lbl">In your chat</div><div>${fmt(x.inChat||'')}</div><div class="lbl">Do this</div><div>${fmt(x.doThis||'')}</div></div>`}).join('')}</div></div>`}
+  if(arr(R.bluntTruth).length)h+=`<div class="sec"><div class="blunt"><div class="sec-h"><div class="em" style="background:#2c2838;border-color:#3a3549">🧭</div><h2>What nobody loves you enough to tell you</h2></div>${arr(R.bluntTruth).map(p=>`<p>${fmt(p)}</p>`).join('')}</div></div>`;
+  if(chat.type==='romantic'){const picks=lessonPicks(chat,R);
+    h+=`<div class="sec"><div class="sec-h"><div class="em">🎓</div><h2>Lessons for your situation</h2><hr></div><div class="list">${picks.map(id=>{const l=LESSON(id);return `<button class="item" data-lesson="${l.id}"><span class="ini" style="background:var(--vio2);border-color:#d4cbff">${courseDone.has(l.id)?'✓':l.e}</span><span style="flex:1"><b>${esc(l.t)}</b><small>${esc(l.blurb)} · ${l.min} min</small></span><span aria-hidden="true">›</span></button>`}).join('')}</div><p class="hint">From the free <a href="#" data-course>${esc(COURSE.name)}</a> course.</p></div>`}
+  h+=`<div class="sec noprint"><div class="card resource"><span class="ic">🎭</span><div><b style="font-family:'Familjen Grotesk';font-size:17px">Rehearse the conversation</b><p class="hint" style="margin:4px 0 8px">Chat with an AI that imitates how ${esc(chat.contact)} texts, based on this chat, and get suggestions for what to say. It's a best guess: the real ${esc(chat.contact)} may answer very differently.</p><button class="btn small vio" id="practiceBtn" type="button">Start practising →</button></div></div></div>`;
+  // ask
+  h+=`<div class="sec ask" id="askBox"><div class="sec-h"><div class="em">💬</div><h2>Ask about this chat</h2><hr></div><div id="askLog"></div>
+  <textarea class="t" id="askIn" placeholder="e.g. Should I bring up last weekend? Rewrite option 2 to sound more casual."></textarea><button class="btn" id="askGo">Ask</button></div>`;
+  h+=`<div class="sec" id="statsBox"><div class="sec-h"><div class="em">📊</div><h2>The stats</h2><hr></div>${statsHTML(chat.stats,chat.msgs)}</div>`;
+  h+=`<div class="sec"><button class="btn" id="pdfBtn">⬇ Download PDF report</button><button class="btn vio" id="regen">↻ Get a fresh report</button><button class="btn ghost" id="newRec">＋ Add more screenshots</button>${chat.reports.length>1?`<div class="row" style="margin-top:14px;justify-content:center">${chat.reports.map((r,i)=>`<button class="chip${i===idx?' sel':''}" data-rep="${i}">Report ${i+1}</button>`).join('')}</div>`:''}<button class="btn ghost" id="delChat" style="color:var(--bad)">Delete this chat</button>
+  <details class="raw"><summary>View transcript (${chat.msgs.length} messages)</summary><div class="tx" style="margin-top:8px">${chat.msgs.map(m=>bubble(m.from,(m.media?`[${m.media}] `:'')+m.text,chat.contact)).join('')}</div></details></div></div>`;
+  return h;
+}
+function reportPlain(chat,R){
+  const arr=x=>Array.isArray(x)?x:(x?[x]:[]);const strip=s=>String(s||'').replace(/\*\*/g,'');
+  const nm=f=>f==='me'?'You':(f==='them'?chat.contact:f);
+  let t=`${R.title}\n\n${arr(R.hook).map(strip).join('\n\n')}\n`;
+  for(const s of arr(R.sections)){t+=`\n${s.emoji||''} ${s.title}\n`;for(const b of arr(s.blocks))t+=b.quote?`  ${nm(b.from)}: "${b.quote}"\n`:`${strip(b.p)}\n`}
+  if(R.intent&&R.intent.scores)t+=`\nWhat are they after: ${strip(R.intent.label||R.intent.read)} (real interest ${R.intent.scores.romantic}%, just physical ${R.intent.scores.casual}%, friendship ${R.intent.scores.friendly}%)\n`+arr(R.intent.evidence).map(x=>`  • ${strip(x)}`).join('\n')+'\n';
+  if(R.yourPlace)t+=`\nYour place in the group (${R.yourPlace.position}): ${strip(R.yourPlace.summary)}\n`+arr(R.yourPlace.tips).map(x=>`  • ${strip(x)}`).join('\n')+'\n';
+  if(arr(R.participants).length)t+=`\nWho's who:\n`+arr(R.participants).map(x=>`  • ${x.name}: ${x.role} (closeness ${x.closeness}). ${strip(x.withYou)}${x.spark?` Spark: ${x.spark.read} ${x.spark.score}%, ${strip(x.spark.evidence)}`:''}`).join('\n')+'\n';
+  if(R.sparks)t+=`Sparks: ${strip(R.sparks)}\n`;
+  const v=R.verdict||{};t+=`\nVERDICT: ${pathLabel(chat.type,v.call)[0]} (${v.confidence}%)\n${strip(v.headline)}\n${strip(v.why)}\n`;
+  for(const p of arr(R.paths)){t+=`\n${pathLabel(chat.type,p.call)[0]}:\n`+arr(p.messages).map(m=>`  • ${m.text}`).join('\n')+'\n'}
+  if(chat.type==='romantic')t+=`\nLessons for your situation (${COURSE.name}):\n`+lessonPicks(chat,R).map(id=>`  • ${LESSON(id).t}`).join('\n')+'\n';
+  if(R.playbook&&arr(R.playbook.points).length){t+=`\n${chat.playbook?.name||'Your playbook'}:\n${strip(R.playbook.summary||'')}\n`+arr(R.playbook.points).map(x=>`  • ${x.principle} (${x.status}): ${strip(x.inChat)} → ${strip(x.doThis)}`).join('\n')+'\n'}
+  if(arr(R.bluntTruth).length)t+=`\nWhat nobody tells you:\n${arr(R.bluntTruth).map(strip).join('\n\n')}\n`;
+  return t;
+}
+
+/* ---------------- PDF export ---------------- */
+let pdfLibs=null;
+function loadScript(src){return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error('load '+src));document.head.appendChild(s)})}
+function loadPdfLibs(){if(!pdfLibs)pdfLibs=Promise.all([
+  window.jspdf?0:loadScript('https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js'),
+  window.html2canvas?0:loadScript('https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js')]).catch(e=>{pdfLibs=null;throw e});return pdfLibs}
+function pdfDoc(chat,idx){
+  const R=chat.reports[idx].data;const L=k=>pathLabel(chat.type,k);
+  const wrap=document.createElement('div');wrap.className='pdfdoc';
+  const st=chat.stats||{};const range=st.firstDay?`${niceDate(st.firstDay)} – ${niceDate(st.lastDay)}`:'';
+  wrap.innerHTML=`<div class="pdfhead"><svg width="24" height="24" viewBox="0 0 32 32"><rect x="5" y="3" width="22" height="27" rx="4" fill="#17141f"/><path d="M11 30V9.5L22 7v23" fill="#5b3df5"/><circle cx="19" cy="18.5" r="1.6" fill="#fff0b3"/></svg>ReadTheRoom<span>${esc(new Date(chat.reports[idx].at).toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'}))}</span></div>`+reportHTML(chat,R,idx);
+  const q=s=>wrap.querySelectorAll(s);
+  // strip interactive bits
+  q('.toolbar,#askBox,[data-copy],details.raw,.noprint').forEach(e=>e.remove());
+  const btnSec=wrap.querySelector('#regen')?.closest('.sec');if(btnSec)btnSec.remove();
+  q('[id]').forEach(e=>e.removeAttribute('id'));
+  const by=wrap.querySelector('.byline div');if(by)by.innerHTML=`<b>${esc(chat.me?`Prepared for ${chat.me}`:'Your report')}</b> · chat with ${esc(chat.contact)}<br><span style="color:var(--soft)">${chat.msgs.length} messages${range?` · ${esc(range)}`:''}</span>`;
+  // every outcome, fully expanded
+  const tabs=wrap.querySelector('.tabs');
+  if(tabs){
+    const call=['escalate','hold','walk_away'].includes(R.verdict?.call)?R.verdict.call:'hold';
+    tabs.insertAdjacentHTML('beforebegin','<p class="hint" style="margin:6px 0 0">All three paths, best one first. Pick the one that fits how things go.</p>');
+    q('.pathpane').forEach(p=>{const k=p.dataset.pane;p.hidden=false;p.className='pdfpath';
+      p.insertAdjacentHTML('afterbegin',`<h3>${esc(L(k)[1])} ${esc(L(k)[0])}${k===call?'<span class="rec">Recommended</span>':''}</h3>`)});
+    tabs.remove();
+  }
+  // follow-up Q&A, if any
+  const qa=(chat.qa||[]).filter(x=>x&&x.q&&x.a);
+  const statsSec=[...q('.sec')].find(s=>s.querySelector('.stats'));
+  if(qa.length&&statsSec)statsSec.insertAdjacentHTML('beforebegin',`<div class="sec"><div class="sec-h"><div class="em">💬</div><h2>Your questions</h2><hr></div>${qa.map(x=>`<div class="bub me">${esc(x.q)}</div><div class="bub them">${fmt(x.a).replace(/\n/g,'<br>')}</div>`).join('')}</div>`);
+  wrap.insertAdjacentHTML('beforeend','<p class="pdfnote">Made with ReadTheRoom. This is an AI reading of a slice of your chat, not a fact about anyone\'s feelings. Use it as a second opinion, and trust what people tell and show you in person.</p>');
+  return wrap;
+}
+const isBox=el=>el.matches('.rep,.sec,.stats,.hof,.blunt')||(el.tagName==='DIV'&&!el.className&&el.children.length>1&&!el.closest('.card,.sc,.bub'));
+function atoms(root){const out=[];const walk=el=>{for(const c of el.children){if(isBox(c))walk(c);else out.push(c)}};walk(root);return out}
+async function downloadPDF(chat,idx){
+  const busy=document.createElement('div');busy.className='busy';busy.innerHTML='<span class="spin"></span><span>Making your PDF…</span>';document.body.appendChild(busy);
+  let wrap;
+  try{
+    await loadPdfLibs();
+    wrap=pdfDoc(chat,idx);document.body.appendChild(wrap);
+    try{await document.fonts.ready}catch(e){}
+    await sleep(60);
+    const {jsPDF}=window.jspdf;
+    const pdf=new jsPDF({unit:'mm',format:'letter',compress:true});
+    const PW=pdf.internal.pageSize.getWidth(),PH=pdf.internal.pageSize.getHeight(),M=12,FOOT=8;
+    const W=wrap.offsetWidth,mmPx=(PW-2*M)/W,pageH=Math.floor((PH-2*M-FOOT)/mmPx);
+    const base=wrap.getBoundingClientRect().top;const total=wrap.scrollHeight;
+    // page breaks between blocks, never through a message
+    const cuts=[0];let start=0;
+    const A=atoms(wrap);const isHead=el=>el.matches('.sec-h,h1,h2,h3,.lab')||(el.matches('p.hint')&&el.nextElementSibling);
+    for(let ai=0;ai<A.length;ai++){const a=A[ai];const r=a.getBoundingClientRect();const top=r.top-base;
+      // keep headings on the same page as what follows them
+      let j=ai;while(j+1<A.length&&isHead(A[j])&&j-ai<2)j++;
+      const bot=Math.min(A[j].getBoundingClientRect().bottom-base,top+pageH);
+      if(bot-start>pageH){if(top>start+20){start=Math.floor(top)-6;cuts.push(start)}while(bot-start>pageH){start+=pageH;cuts.push(start)}}}
+    cuts.push(total);
+    const pages=cuts.length-1;const docTop=base+window.scrollY,docLeft=wrap.getBoundingClientRect().left+window.scrollX;
+    for(let i=0;i<pages;i++){
+      busy.lastChild.textContent=`Making your PDF… page ${i+1} of ${pages}`;
+      const h=Math.max(1,cuts[i+1]-cuts[i]);
+      const cv=await html2canvas(wrap,{x:docLeft,y:docTop+cuts[i],width:W,height:h,scale:2,backgroundColor:'#ffffff',logging:false,useCORS:true});
+      if(i)pdf.addPage();
+      pdf.addImage(cv.toDataURL('image/jpeg',0.9),'JPEG',M,M,PW-2*M,h*mmPx,undefined,'FAST');
+      pdf.setFontSize(8);pdf.setTextColor(140);pdf.text(`ReadTheRoom  ·  ${i+1} / ${pages}`,PW/2,PH-M/2-1,{align:'center'});
+    }
+    const safe=s=>String(s||'').replace(/[^\p{L}\p{N} _-]+/gu,'').trim().slice(0,40)||'chat';
+    pdf.save(`ReadTheRoom - ${safe(chat.contact)} - ${ymd(new Date(chat.reports[idx].at))}.pdf`);
+    toast('PDF downloaded');
+  }catch(e){
+    console.error(e);
+    toast("Couldn't build the PDF here. Opening print instead: choose Save as PDF.");
+    await sleep(900);try{window.print()}catch(_){}
+  }finally{busy.remove();if(wrap)wrap.remove()}
+}
+let openChatId=null;
+function openChat(c,idx){
+  openChatId=c.id;idx=idx??c.reports.length-1;
+  const R=c.reports[idx]?.data;
+  if(!R){$('#reportView').innerHTML=`<h2>${esc(c.contact)}</h2><p class="sub">No report yet.</p><button class="btn vio" id="regen">✨ Create report</button>`;$('#regen').onclick=()=>makeReportFor(c);show('report');return}
+  $('#reportView').innerHTML=reportHTML(c,R,idx);show('report');
+  const rv=$('#reportView');
+  rv.querySelectorAll('[data-path]').forEach(b=>b.onclick=()=>{rv.querySelectorAll('[data-path]').forEach(x=>x.classList.toggle('sel',x===b));rv.querySelectorAll('[data-pane]').forEach(p=>p.hidden=p.dataset.pane!==b.dataset.path)});
+  rv.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>copy(b.dataset.copy));
+  rv.querySelectorAll('[data-rep]').forEach(b=>b.onclick=()=>openChat(c,+b.dataset.rep));
+  rv.querySelector('[data-act=stats]').onclick=()=>$('#statsBox').scrollIntoView({behavior:'smooth'});
+  rv.querySelector('[data-act=move]').onclick=()=>$('#nextMove').scrollIntoView({behavior:'smooth'});
+  rv.querySelector('[data-act=copy]').onclick=()=>copy(reportPlain(c,R));
+  rv.querySelector('[data-act=practice]').onclick=$('#practiceBtn').onclick=()=>openPractice(c);
+  rv.querySelector('[data-act=pdf]').onclick=$('#pdfBtn').onclick=()=>downloadPDF(c,idx);
+  $('#regen').onclick=()=>makeReportFor(c);
+  $('#newRec').onclick=()=>{flow={id:c.id,existing:c,type:c.type,app:c.app,files:[],msgs:[],contact:c.contact,source:null};$('#fileInfo').innerHTML='';$('#uploadNext').disabled=true;$('#fileIn').value='';show('upload')};
+  $('#delChat').onclick=()=>{const b=$('#delChat');if(b.dataset.sure){chats=chats.filter(x=>x.id!==c.id);saveChats();renderHome();show('home',false)}else{b.dataset.sure=1;b.textContent='Tap again to delete for good'}};
+  // ask
+  const log=$('#askLog');const qa=c.qa||(c.qa=[]);
+  const drawQA=()=>{log.innerHTML=qa.map(x=>`<div class="bub me">${esc(x.q)}</div><div class="bub them">${fmt(x.a).replace(/\n/g,'<br>')}</div>`).join('')};drawQA();
+  $('#askGo').onclick=async()=>{const q=$('#askIn').value.trim();if(!q)return;const btn=$('#askGo');btn.disabled=true;btn.innerHTML='<span class="spin"></span> Thinking…';
+    try{const a=await callLLM({system:`You are ReadTheRoom, the same honest, warm, funny chat analyst who wrote the report below. Answer the user's follow-up about their ${c.type} chat with ${c.contact}. Be direct and specific, quote the chat when useful, keep it under 200 words unless they ask for more. If they want a message rewritten, give the rewritten message(s) ready to send, in their texting style, honest and without manipulation. Write in ${c.lang}. Plain text; **bold** allowed.`,
+      parts:[{type:'text',text:`REPORT SUMMARY:\n${reportPlain(c,R).slice(0,8000)}\n\nTRANSCRIPT:\n${transcriptText(c.msgs,c.contact,c.me)}\n\nEARLIER Q&A:\n${qa.slice(-4).map(x=>'Q: '+x.q+'\nA: '+x.a).join('\n')}\n\nQUESTION: ${q}`}],maxTokens:2000,json:false});
+      qa.push({q,a:a.trim()});saveChats();drawQA();$('#askIn').value='';
+    }catch(e){log.insertAdjacentHTML('beforeend',`<div class="err">${esc(e.message)}</div>`)}
+    btn.disabled=false;btn.textContent='Ask'};
+}
+async function makeReportFor(chat,extra){
+  show('proc');$('#procTitle').textContent='Writing your report';$('#procLines').innerHTML='';$('#procErr').innerHTML='';pbar(0.05);
+  const lines=['Reading between the lines','Counting who texts first','Checking the follow-through','Finding the moments that matter','Weighing the signals','Deciding your next move','Writing it up honestly'];
+  let i=0;pline(lines[i++]);const tick=setInterval(()=>{if(i<lines.length){pline(lines[i++]);pbar(Math.min(0.92,i/lines.length))}},6000);
+  try{
+    const R=await generateReport(chat,extra);clearInterval(tick);pbar(1);
+    if(!R||!R.title)throw new Error('The report came back empty. Try again or choose a stronger model.');
+    chat.reports.push({at:Date.now(),data:R,model:settings.model});chat.title=R.title;chat.updated=Date.now();
+    if(!chats.find(x=>x.id===chat.id))chats.push(chat);saveChats();
+    $('#procTitle').textContent='Reading your chat';hist=['home'];openChat(chat);
+  }catch(e){clearInterval(tick);console.error(e);$('#procErr').innerHTML=`<div class="err">${esc(e.message)}</div><button class="btn" id="retryRep">Try again</button>`;$('#retryRep').onclick=()=>makeReportFor(chat,extra)}
+}
+$('#makeReport').onclick=()=>{
+  const me=$('#myName').value.trim();store.set('rtr.myName',me);store.set('rtr.lang',$('#lang').value);
+  let chat;
+  if(flow.existing){chat=flow.existing;chat.msgs=flow.msgs;chat.contact=flow.contact}
+  else chat={id:flow.id,type:flow.type,app:flow.app,contact:flow.contact,msgs:flow.msgs,reports:[],qa:[],created:Date.now()};
+  Object.assign(chat,{me,goal:$('#goal').value.trim(),extra:$('#extra').value.trim(),lang:$('#lang').value,updated:Date.now()});
+  chat.playbook=(chat.type==='romantic'&&$('#pbUse').checked&&playbook.notes)?{name:playbook.name,notes:playbook.notes}:null;
+  chat.stats=computeStats(chat.msgs,chat.contact);
+  makeReportFor(chat,flow.existing?'The user added more screenshots to a chat you reported on before. Mention what has changed since the earlier report if the new messages show it.':'');
+};
+
+/* ---------------- settings ---------------- */
+$('#prov').innerHTML=Object.entries(PROVIDERS).map(([k,p])=>`<option value="${k}">${esc(p.name)}</option>`).join('');
+function fillModels(list){$('#modelList').innerHTML=list.map(m=>`<option value="${esc(m)}">`).join('')}
+function syncProv(){const P=$('#prov').value,p=PROVIDERS[P];$('#keyHelp').textContent=p.help;$('#baseWrap').hidden=P!=='custom';fillModels(p.models)}
+function openSettings(msg){
+  $('#prov').value=settings.provider;$('#model').value=settings.model;$('#apiKey').value=apiKey();$('#baseUrl').value=settings.baseUrl||'';$('#rememberKey').checked=settings.remember;
+  syncProv();$('#setMsg').innerHTML=msg?`<div class="okmsg" style="background:var(--vio2);border-color:#d4cbff;color:var(--vio)">${esc(msg)}</div>`:'';$('#settings').classList.add('on');
+}
+$('#prov').onchange=()=>{const P=$('#prov').value;$('#model').value=PROVIDERS[P].model;if(P!==settings.provider)$('#apiKey').value=store.get('rtr.key.'+P,'');syncProv()};
+$('#openSettings').onclick=()=>openSettings();
+$('#closeSettings').onclick=()=>$('#settings').classList.remove('on');
+$('#settings').onclick=e=>{if(e.target.id==='settings')$('#settings').classList.remove('on')};
+function readForm(){return{provider:$('#prov').value,model:$('#model').value.trim(),key:$('#apiKey').value.trim(),baseUrl:$('#baseUrl').value.trim(),remember:$('#rememberKey').checked}}
+function applySettings(f){settings={provider:f.provider,model:f.model,baseUrl:f.baseUrl,remember:f.remember,key:f.remember?f.key:''};sessionKey=f.key;
+  store.set('rtr.settings',settings);if(f.remember)store.set('rtr.key.'+f.provider,f.key);else{store.del('rtr.key.'+f.provider)}}
+$('#saveSettings').onclick=()=>{const f=readForm();if(!f.key&&f.provider!=='mock'){$('#setMsg').innerHTML='<div class="err">Paste your API key first.</div>';return}applySettings(f);$('#settings').classList.remove('on');toast('Saved')};
+$('#testKey').onclick=async()=>{const f=readForm();const old=[settings,sessionKey];applySettings(f);const b=$('#testKey');b.disabled=true;b.innerHTML='<span class="spin" style="border-color:#ccc;border-top-color:var(--ink)"></span>';
+  try{const t=await callLLM({system:'Reply with exactly: OK',parts:[{type:'text',text:'Say OK'}],maxTokens:300,json:false});$('#setMsg').innerHTML=`<div class="okmsg">Connected ✓ ${esc(f.model)} replied: “${esc(String(t).trim().slice(0,40))}”</div>`}
+  catch(e){$('#setMsg').innerHTML=`<div class="err">${esc(e.message)}</div>`}b.disabled=false;b.textContent='Test connection'};
+$('#loadModels').onclick=async()=>{const f=readForm();const P=f.provider;const b=$('#loadModels');b.textContent='…';
+  try{let list=[];
+    if(P==='anthropic'){const r=await fetch('https://api.anthropic.com/v1/models?limit=100',{headers:{'x-api-key':f.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'}});const j=await r.json();if(!r.ok)throw new Error(j.error?.message||r.status);list=j.data.map(m=>m.id)}
+    else if(P==='gemini'){const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200',{headers:{'x-goog-api-key':f.key}});const j=await r.json();if(!r.ok)throw new Error(j.error?.message||r.status);list=j.models.filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')).map(m=>m.name.replace(/^models\//,''))}
+    else if(P!=='mock'){const base=(P==='custom'?f.baseUrl:PROVIDERS[P].base).replace(/\/+$/,'');const r=await fetch(base+'/models',{headers:f.key?{authorization:'Bearer '+f.key}:{}});const j=await r.json();if(!r.ok)throw new Error(j.error?.message||r.status);list=(j.data||[]).filter(m=>P!=='openrouter'||(m.architecture?.input_modalities||['image']).includes('image')).map(m=>m.id)}
+    fillModels(list);$('#setMsg').innerHTML=`<div class="okmsg">${list.length} models found. Tap the Model box to pick one.</div>`;
+  }catch(e){$('#setMsg').innerHTML=`<div class="err">Couldn't load models: ${esc(e.message)}</div>`}b.textContent='Load'};
+
+/* ---------------- dating playbook ---------------- */
+const PB_STARTER=`Starter notes. Replace them with your own.
+
+1. Stay high value: keep your own life full. Don't chase, over-text or over-explain. Match their effort instead of carrying the conversation.
+2. Dating structure: texting is for logistics and a little banter. Move things toward specific in-person plans (day, time, place) instead of long text conversations.
+3. Flaking: when a plan falls through, don't punish and don't over-accommodate. Offer one specific alternative, then let them pick it up.
+4. Lead with confidence: make clear, specific invitations. Don't ask for reassurance or "are we good?" over text.
+5. Read investment: watch what they put in. Do they ask questions, start conversations, suggest times, follow through?
+6. Escalate honestly: when the signs are there, say what you want plainly. When they aren't, step back with dignity.
+
+Each of these has a short lesson in the free Read The Room 101 course.`;
+const pbDefaults={enabled:false,name:'My dating playbook',notes:PB_STARTER};
+let playbook=Object.assign({},pbDefaults,store.get('rtr.playbook',{}));
+function lessonsPrompt(){return `
+
+The app has a free course. Add a top-level "lessons" field: an array of the 2-3 lesson ids most useful for this user right now, most useful first. Lesson ids: ${COURSE.lessons.map(l=>`${l.id} (${l.t})`).join('; ')}.`}
+function playbookPrompt(pb){return `
+
+PLAYBOOK: The user follows a personal dating playbook called "${pb.name}". Their principles, in their own words, are between the <playbook> tags:
+<playbook>
+${pb.notes.slice(0,6000)}
+</playbook>
+Add a top-level "playbook" field to the JSON:
+"playbook": {"summary":"2-3 sentences: how well the user is following their playbook in this chat","points":[{"principle":"short name of one principle","status":"on|mixed|off","inChat":"what the chat shows, citing a short real quote or a stat","doThis":"one concrete next action, consistent with your verdict"}]}
+Cover the 3-6 principles most relevant to this chat. Apply the playbook only where it fits honest, respectful behaviour: if a principle would mean manipulating, pressuring or deceiving the other person, say so briefly and suggest the honest version instead. Keep your verdict and messages consistent with the playbook where they agree.`}
+function openPlaybook(){$('#settings').classList.remove('on');$('#pbName').value=playbook.name;$('#pbNotes').value=playbook.notes;$('#pbDefault').checked=!!playbook.enabled;$('#playbook').classList.add('on');$('#playbook .sheet').scrollTop=0}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-playbook]');if(t){e.preventDefault();openPlaybook()}});
+$('#playbook [data-close]').onclick=()=>$('#playbook').classList.remove('on');
+$('#playbook').onclick=e=>{if(e.target.id==='playbook')$('#playbook').classList.remove('on')};
+$('#pbReset').onclick=()=>{$('#pbNotes').value=PB_STARTER};
+$('#pbSave').onclick=()=>{const was=playbook.enabled;playbook={name:$('#pbName').value.trim()||'My dating playbook',notes:$('#pbNotes').value.trim(),enabled:$('#pbDefault').checked};store.set('rtr.playbook',playbook);$('#playbook').classList.remove('on');if(cur==='context'){if(playbook.notes&&(playbook.enabled||!was))$('#pbUse').checked=!!playbook.notes;syncPbCard(true)}toast('Playbook saved')};
+function syncPbCard(keepChoice){
+  const romantic=!!flow&&flow.type==='romantic';$('#pbWrap').hidden=!romantic;
+  if(!keepChoice)$('#pbUse').checked=romantic&&!!playbook.enabled&&!!playbook.notes;
+  const n=(playbook.notes.match(/^\s*(\d+[.)]|[-•*])\s+/gm)||[]).length;
+  $('#pbDesc').textContent=playbook.notes?`Adds a “${playbook.name}” section to the report${n?` that checks your chat against ${n} principles`:''}.`:'Your playbook is empty. Tap Edit playbook to add your principles.';
+}
+
+/* ---------------- Read The Room 101: the course ---------------- */
+// Lesson blocks: {h}, {p}, {list:[]}, {ex:{bad:[[from,text]...], good:[[from,text]...], note}}, {try}, {key}
+const COURSE={name:'Read The Room 101',tagline:'A free, no-games course on reading people, texting with confidence, and knowing when to lean in or walk away.',lessons:[
+{id:'investment',e:'📊',t:'Read the investment, not the words',min:4,blurb:'What actually tells you someone is interested.',body:[
+ {p:'Words are cheap over text. "Haha yes we should!" costs nothing to send. What someone **does** costs time and effort, and that’s the signal worth reading.'},
+ {h:'The four investments'},
+ {list:['**Initiating:** do they ever start the conversation, or is it always you?','**Curiosity:** do they ask you questions back, or just answer yours?','**Proposing:** do they ever suggest a day, a time, or a plan?','**Follow-through:** when a plan is made, does it happen? If it falls apart, do they help rebuild it?']},
+ {p:'One person who scores high on these is interested, even if their texts are short. One who scores low is not invested yet, however warm the words sound.'},
+ {h:'Patterns, not moments'},
+ {p:'Everyone has busy weeks, slow replies and dry days. Judge the last few weeks, not the last few hours. A pattern of three or four things in the same direction is real. A single late reply is noise.'},
+ {ex:{bad:[['me','Did I do something? You’ve been quiet'],['them','lol no just busy']],good:[['them','How did the interview go??'],['them','Also free Thursday if you still want tacos']],note:'The second person asked a question and proposed a plan without being prompted. That’s investment.'}},
+ {try:'Scroll back through your last two weeks of messages. Count who started each conversation and who suggested each plan. Write the two numbers down.'},
+ {key:'Interest shows up as effort. Count the effort, not the emojis.'}]},
+{id:'effort',e:'⚖️',t:'Match effort, don’t chase',min:4,blurb:'Why carrying the whole conversation backfires.',body:[
+ {p:'When one person sends three messages for every one they get back, it quietly changes how both people feel. The one chasing feels anxious. The one being chased feels pressure, or gets used to not having to try.'},
+ {h:'What matching looks like'},
+ {list:['Reply at roughly the length and energy they reply with.','If you asked the last question, let them carry the next beat.','If you planned the last two hangouts, leave room for them to suggest the next one.','Don’t send a follow-up to an unanswered text unless something actually changed.']},
+ {h:'This isn’t a game'},
+ {p:'Matching effort is not about playing it cool or pretending to care less. It’s about **leaving space for the other person to show you what they want**. You can’t see their interest if you fill every gap yourself.'},
+ {p:'The best way to stop chasing is to have a full life: plans, friends, projects. Then a slow reply is just a slow reply, not the centre of your day.'},
+ {ex:{bad:[['me','Hey!'],['me','How was your day?'],['me','Oh you’re probably busy haha']],good:[['me','Hope the big meeting went well. Tell me how it went when you’re free']],note:'One warm, complete message that doesn’t need an instant reply.'}},
+ {try:'For the next week, don’t send a second message until they’ve answered the first. Notice how much space that opens up.'},
+ {key:'Leave room for them to invest. Their effort is the answer you’re looking for.'}]},
+{id:'textToDate',e:'🚪',t:'Texting is the hallway, not the room',min:4,blurb:'Move from endless texting to real plans.',body:[
+ {p:'Long text threads feel like progress, but you can text someone for months and still be strangers. Texting is the hallway. The room is time together in person.'},
+ {h:'A simple rhythm'},
+ {list:['**Banter:** a bit of back and forth, enough to share a laugh or a real moment.','**Invite:** a specific plan with a day, a time and a place.','**Logistics:** confirm, then save the good conversation for when you see them.']},
+ {h:'Specific beats vague'},
+ {p:'“We should hang out sometime” is easy to agree to and easy to never do. A specific invite is easy to say yes or no to, and either answer tells you something.'},
+ {ex:{bad:[['me','We should get food sometime'],['them','Yeah def!']],good:[['me','Tacos at Rosa’s Thursday at 7? I’ll grab a table'],['them','Yes! See you there']],note:'Day, time, place. Nothing left to negotiate.'}},
+ {try:'Turn your next “we should…” into a plan with a day, a time and a place.'},
+ {key:'If it’s worth texting about for an hour, it’s worth meeting up for.'}]},
+{id:'flakes',e:'🌧️',t:'When plans fall through',min:3,blurb:'Handle cancellations without punishing or over-accommodating.',body:[
+ {p:'People cancel. Sometimes it’s life, sometimes it’s low interest. Your job isn’t to guess which. It’s to respond in a way that lets their next move answer the question.'},
+ {h:'The one-reschedule rule'},
+ {list:['Be gracious. No guilt, no sarcasm.','Offer **one** specific alternative, or invite them to pick a time.','If they reschedule with a real time, great. If they don’t, let the ball sit with them.','Don’t offer three new days in one message. That turns you into their scheduler.']},
+ {ex:{bad:[['them','So sorry, can’t do tonight'],['me','No worries!! Tomorrow? Or Sunday? Or Tuesday works too, I’m flexible']],good:[['them','So sorry, can’t do tonight'],['me','No problem. Want to do Sunday afternoon instead? If not, just let me know when works']],note:'One option, a warm tone, and the next step is theirs.'}},
+ {p:'A person who wants to see you will usually offer a new time themselves. Two or three cancellations without a counter-offer is a pattern worth noticing.'},
+ {try:'Next time a plan falls through, send one gracious message with one alternative, and then wait.'},
+ {key:'One gracious reschedule. After that, their follow-through tells you what you need to know.'}]},
+{id:'confidence',e:'🎯',t:'Ask clearly, skip the reassurance loop',min:4,blurb:'Confident invitations without pressure.',body:[
+ {p:'Confidence over text isn’t swagger. It’s being **clear and relaxed** about what you’re asking for, and okay with either answer.'},
+ {h:'Habits that drain confidence'},
+ {list:['Asking “are we good?” or “are you mad?” after a slow reply.','Apologising for asking someone out.','Over-explaining a simple message.','Hiding a real invite inside a joke so it’s easy to retreat.']},
+ {h:'Habits that build it'},
+ {list:['Say what you want in one sentence.','Accept a “no” warmly and move on with your day.','Let silence be silence. It’s rarely about you.','Bring up worries in person, calmly, rather than over text.']},
+ {ex:{bad:[['me','Sorry if this is weird but would you maybe want to get dinner sometime? No pressure lol totally fine if not']],good:[['me','I’d like to take you to dinner Friday. Are you in?']],note:'Short, warm, clear. Easy to answer either way.'}},
+ {try:'Rewrite your last invite in one sentence with no apology and no escape hatch.'},
+ {key:'Clear is kind, to them and to you.'}]},
+{id:'honest',e:'💬',t:'Say what you want (honestly)',min:5,blurb:'How to make your intentions clear without pressure.',body:[
+ {p:'A lot of situationships stall because nobody says what they want. Hinting feels safer, but it keeps both people guessing for months.'},
+ {h:'When to say it'},
+ {list:['You’ve spent real time together, in person, more than a couple of times.','You notice you want more than what you have now.','You’d rather know than keep guessing.']},
+ {h:'How to say it'},
+ {list:['In person or on a call if you can. Text is fine if that’s how you two talk, but keep it short.','Talk about your own feelings, not their behaviour.','Ask a real question, and be ready for any answer.','Don’t make it a test or an ultimatum.']},
+ {ex:{bad:[['me','So what are we even doing? You never text first']],good:[['me','I really like spending time with you, and I’d like it to be more than friends. How do you feel about that?']],note:'About you, not an accusation. A real question at the end.'}},
+ {p:'If the answer is yes, wonderful. If it’s no or “I don’t know”, you’ve got information you didn’t have yesterday, and that’s worth a lot.'},
+ {try:'Write the one sentence you’d want to say. Then say it out loud once, so it’s ready when the moment comes.'},
+ {key:'Saying what you want is a risk worth taking. Guessing costs more.'}]},
+{id:'walkAway',e:'🚶',t:'Walking away with dignity',min:4,blurb:'When to step back, and how to do it well.',body:[
+ {p:'Sometimes the kindest thing, for both of you, is to stop. Walking away isn’t losing. It’s choosing where to put your time.'},
+ {h:'Signs it might be time'},
+ {list:['You’ve made it clear what you want, and the answer was no or a long maybe.','You’ve stopped initiating for a while and nothing comes back.','You feel worse about yourself after most conversations.','Plans keep falling through and are never rebuilt.']},
+ {h:'Two ways to do it'},
+ {list:['**Quietly:** simply stop initiating. Stay friendly if they reach out. This fits when nothing much was ever said.','**Out loud:** send one kind, clear message. This fits when there was something real, or you said what you wanted.']},
+ {ex:{bad:[['me','Clearly you don’t care so I’m done. Have a nice life']],good:[['me','I’ve really enjoyed our time together. I want more than this is, so I’m going to step back. No hard feelings at all. I wish you the best']],note:'Warm, clear, no blame. You leave with your head high.'}},
+ {try:'If you’re unsure, give it two weeks of not initiating. Their next move, or lack of one, will make the decision easier.'},
+ {key:'Leave the way you’d want to be remembered.'}]},
+{id:'inPerson',e:'👀',t:'Reading people in person',min:4,blurb:'Signals of comfort and interest, and their limits.',body:[
+ {p:'In person you have far more to go on than text. But body language is a hint, not a verdict. Read clusters of signals, and when in doubt, ask.'},
+ {h:'Signs someone is comfortable and engaged'},
+ {list:['They face you and lean in when you talk.','Conversation flows both ways, with questions and follow-ups.','They stay longer than planned, or suggest a next stop.','They’re relaxed: easy laughter, open posture, steady eye contact.']},
+ {h:'Signs to slow down'},
+ {list:['Short answers and glancing at the phone or the door.','Turning their body away or creating distance.','Ending things early or keeping plans vague.']},
+ {h:'Respect first'},
+ {p:'Interest is never permission. Any physical contact should be clearly welcome, and it’s always okay to ask. If someone pulls back, give them space without making it awkward.'},
+ {try:'On your next hangout, notice one moment they leaned in, and one moment they pulled back. What was happening each time?'},
+ {key:'Read clusters, not single signals. When unsure, ask.'}]},
+{id:'moveOn',e:'🌱',t:'After it ends: moving on',min:4,blurb:'Getting over a breakup or a fizzle.',body:[
+ {p:'Whether it was a long relationship or a few weeks of hope, losing it hurts. That’s normal, and it passes faster with a few deliberate habits.'},
+ {h:'What helps'},
+ {list:['Take a break from their socials and your old chat. Archive it so you’re not rereading it.','Lean on friends. Make plans that have nothing to do with dating.','Move your body, sleep, and eat properly. Your mood follows.','Write down what you learned and what you want next time.']},
+ {h:'What to avoid'},
+ {list:['Texting to “just check in” when you really want them back.','Analysing old messages for hidden meaning.','Jumping into something new only to fill the gap.']},
+ {p:'If you’re still struggling after a few weeks, or it’s affecting your sleep, work or mood, talking to a counsellor or someone you trust can make a real difference.'},
+ {try:'Archive the chat today, and make one plan with a friend this week.'},
+ {key:'You don’t need closure from them to move forward.'}]}
+]};
+const LESSON=id=>COURSE.lessons.find(l=>l.id===id);
+const VERDICT_LESSONS={escalate:['honest','confidence','textToDate'],hold:['effort','investment','flakes'],walk_away:['walkAway','investment','moveOn']};
+let courseDone=new Set(store.get('rtr.course',[]));
+function lessonPicks(chat,R){
+  const valid=arr2(R.lessons).filter(id=>LESSON(id));
+  const v=['escalate','hold','walk_away'].includes(R.verdict?.call)?R.verdict.call:'hold';
+  return [...new Set(valid.concat(VERDICT_LESSONS[v]))].slice(0,3);
+}
+function arr2(x){return Array.isArray(x)?x:(x?[x]:[])}
+function lessonBlocksHTML(L){return L.body.map(b=>{
+  if(b.h)return `<h3>${esc(b.h)}</h3>`;
+  if(b.p)return `<p>${fmt(b.p)}</p>`;
+  if(b.list)return `<ul>${b.list.map(x=>`<li>${fmt(x)}</li>`).join('')}</ul>`;
+  if(b.ex){const side=(arr,cls,lab)=>`<div class="exside ${cls}"><div class="exlab">${lab}</div>${arr.map(([f,t])=>`<div class="bub ${f==='me'?'me':'them'}">${esc(t)}</div>`).join('')}</div>`;
+    return `<div class="ex">${side(b.ex.bad,'bad','Instead of')}${side(b.ex.good,'good','Try')}${b.ex.note?`<p class="hint" style="margin:8px 0 0">${fmt(b.ex.note)}</p>`:''}</div>`}
+  if(b.try)return `<div class="trythis"><b>Try this</b><p>${fmt(b.try)}</p></div>`;
+  if(b.key)return `<div class="keyline">🔑 ${fmt(b.key)}</div>`;
+  return '';}).join('')}
+function renderCourse(){
+  const n=COURSE.lessons.length,d=COURSE.lessons.filter(l=>courseDone.has(l.id)).length;
+  $('#courseView').innerHTML=`<div class="coursehero"><div class="tagc">Free course</div><h1>${esc(COURSE.name)}</h1><p>${esc(COURSE.tagline)}</p><div class="meter"><i style="width:${Math.round(d/n*100)}%"></i></div><small>${d} of ${n} lessons done · about ${COURSE.lessons.reduce((s,l)=>s+l.min,0)} minutes total</small></div>
+  ${(()=>{const q=store.get('rtr.quiz',null);return `<div class="list" style="margin-top:14px"><button class="item testcard" data-quiz><span class="ini" style="background:var(--lemon)">📝</span><span style="flex:1"><b>Test yourself</b><small>${QUIZ.length} quick questions from the lessons${q?` · best score ${q.best}%`:''} · see what to work on to reach 100%</small></span><span aria-hidden="true">›</span></button></div>`})()}
+  <div class="list" style="margin-top:12px">${COURSE.lessons.map((l,i)=>`<button class="item" data-lesson="${l.id}"><span class="ini" style="background:${courseDone.has(l.id)?'var(--mint)':'var(--vio2)'};border-color:${courseDone.has(l.id)?'#8be0bd':'#d4cbff'}">${courseDone.has(l.id)?'✓':l.e}</span><span style="flex:1"><b>${i+1}. ${esc(l.t)}</b><small>${esc(l.blurb)} · ${l.min} min</small></span><span aria-hidden="true">›</span></button>`).join('')}</div>
+  <p class="hint" style="margin-top:14px">Turn the lessons into your own rules in your <a href="#" data-playbook>dating playbook</a>, and every romantic report will check your chats against them.</p>`;
+}
+function closeModals(){$$('.modal').forEach(m=>m.classList.remove('on'))}
+function openCourse(){closeModals();renderCourse();show('course')}
+function openLesson(id){
+  const L=LESSON(id);if(!L)return;const i=COURSE.lessons.indexOf(L),prev=COURSE.lessons[i-1],next=COURSE.lessons[i+1];
+  $('#lessonView').innerHTML=`<button class="chip" data-course type="button">← All lessons</button>
+  <div class="lessonhead"><span class="em">${L.e}</span><div><small>Lesson ${i+1} of ${COURSE.lessons.length} · ${L.min} min</small><h1>${esc(L.t)}</h1></div></div>
+  <div class="lessonbody">${lessonBlocksHTML(L)}</div>
+  <button class="btn ${courseDone.has(L.id)?'ghost':'vio'}" id="lessonDone" type="button">${courseDone.has(L.id)?'✓ Done · mark as not done':'Mark as done'}</button>
+  <div class="row" style="justify-content:space-between;margin-top:14px">${prev?`<button class="chip" data-lesson="${prev.id}">← ${esc(prev.t)}</button>`:'<span></span>'}${next?`<button class="chip" data-lesson="${next.id}">${esc(next.t)} →</button>`:''}</div>`;
+  $('#lessonDone').onclick=()=>{if(courseDone.has(L.id))courseDone.delete(L.id);else{courseDone.add(L.id);toast('Lesson done ✓')}store.set('rtr.course',[...courseDone]);if(courseDone.has(L.id)&&next)openLesson(next.id);else openLesson(L.id)};
+  closeModals();show('lesson');
+}
+document.addEventListener('click',e=>{const qz=e.target.closest('[data-quiz]');if(qz){e.preventDefault();openQuiz();return}const l=e.target.closest('[data-lesson]');if(l){e.preventDefault();openLesson(l.dataset.lesson);return}const c=e.target.closest('[data-course]');if(c){e.preventDefault();openCourse()}});
+
+/* ---------------- course test ---------------- */
+const QUIZ=[
+ {l:'investment',q:'Which is the strongest sign someone is interested?',o:['Long replies with lots of emojis','They suggested a time to meet without being asked','They always reply within a minute','They say “we should hang out sometime”'],a:1,why:'Proposing a plan costs effort. Emojis, fast replies and vague “sometime”s cost nothing.'},
+ {l:'investment',q:'After weeks of starting conversations, she replied slowly once this week. What does it most likely mean?',o:['She’s losing interest','Probably nothing. Judge the pattern, not one moment','You should text to ask if everything’s okay','You should wait a week before replying'],a:1,why:'One slow reply is noise. A pattern of three or four things in the same direction is a signal.'},
+ {l:'effort',q:'You’ve sent the last three messages with no reply. Best move?',o:['Send a fourth to check in','Wait for their reply and get on with your day','Send “guess you’re busy”','Unfollow them'],a:1,why:'Don’t send another message until something changes. Leave space for them to answer.'},
+ {l:'effort',q:'“Matching effort” means…',o:['Pretending to care less than you do','Replying slower than them on purpose','Leaving room for them to invest, so you can see what they want','Never texting first'],a:2,why:'It isn’t a game or a timer. It’s making space so their interest can show.'},
+ {l:'textToDate',q:'Which invite is strongest?',o:['“We should get food sometime”','“Free this week?”','“Tacos at Rosa’s Thursday at 7?”','“Let me know if you ever want to hang”'],a:2,why:'A day, a time and a place make it easy to say yes or no, and either answer tells you something.'},
+ {l:'textToDate',q:'You’ve texted every day for three weeks but haven’t met. Best next step?',o:['Keep texting until it feels right','Suggest a specific plan to meet','Ask what they think this is','Text less to create mystery'],a:1,why:'Texting is the hallway. Move it into the room with a specific plan.'},
+ {l:'flakes',q:'They cancel tonight’s plan. Best reply?',o:['“No worries! Tomorrow? Sunday? Tuesday?”','“Typical.”','“No problem. Sunday afternoon instead? If not, let me know what works”','Don’t reply'],a:2,why:'Gracious, one alternative, and the next step is theirs. Three options makes you their scheduler.'},
+ {l:'flakes',q:'They’ve cancelled twice and never offered a new time. What does that suggest?',o:['They’re very busy. Keep offering new times','It’s a pattern worth noticing. Let them make the next move','Plan something bigger to impress them','Ask a mutual friend what’s going on'],a:1,why:'People who want to see you usually suggest a new time. Let their follow-through answer the question.'},
+ {l:'confidence',q:'They took six hours to reply. Best response?',o:['“Are you mad at me?”','Reply normally, like nothing happened','Wait six hours to reply back','“Glad you remembered I exist lol”'],a:1,why:'Silence is rarely about you. Asking for reassurance or keeping score drains confidence.'},
+ {l:'confidence',q:'Which is the most confident invite?',o:['“Sorry if this is weird but maybe dinner? No pressure lol”','“I’d like to take you to dinner Friday. Are you in?”','“Would you hate me if I asked you out?”','“My friend thinks we should go out haha”'],a:1,why:'One clear sentence, no apology, no escape hatch. Easy to answer either way.'},
+ {l:'honest',q:'Best way to tell someone you want more than friendship?',o:['“So what are we even doing? You never text first”','Keep hinting until they figure it out','“I really like spending time with you and I’d like it to be more than friends. How do you feel?”','Post a vague story about it'],a:2,why:'Talk about your feelings, not their behaviour, and end with a real question.'},
+ {l:'honest',q:'When is a good time to say what you want?',o:['After your first long text conversation','Once you’ve spent real time together and you’d rather know than keep guessing','Never. Let it happen naturally','Only when they bring it up first'],a:1,why:'After real time in person, a clear question beats months of guessing.'},
+ {l:'walkAway',q:'You said what you want and they said “not like that”. Best next step?',o:['“Clearly you don’t care. Have a nice life”','Keep hanging out hoping they change their mind','Send a kind, clear message and step back','Block them without a word'],a:2,why:'Leave warmly and clearly. You keep your dignity and they keep their respect for you.'},
+ {l:'walkAway',q:'You’re not sure whether to walk away. What’s a good way to find out?',o:['Try to make them jealous','Stop initiating for a couple of weeks and see what they do','Ask everyone you know','Send a long message listing everything wrong'],a:1,why:'Their move, or lack of one, when you stop carrying it, makes the decision clearer.'},
+ {l:'inPerson',q:'Which cluster best suggests someone is engaged on a date?',o:['They check their phone often','They lean in, ask follow-up questions and suggest a next stop','They give short answers','They keep plans vague'],a:1,why:'Read clusters of signals. Leaning in, curiosity and wanting more time together go together.'},
+ {l:'inPerson',q:'You’re not sure a hug or touch would be welcome. Best move?',o:['Go for it. Confidence is attractive','Ask, or let them lead','Wait for them to say no','Ask a friend about it later'],a:1,why:'Interest is never permission. Asking is always okay, and it’s respectful.'},
+ {l:'moveOn',q:'A week after it ended, what helps most?',o:['Rereading old messages for clues','Texting to “just check in”','Archiving the chat and making plans with friends','Starting something new right away'],a:2,why:'Create distance from the chat and lean on your people. You don’t need closure from them.'},
+ {l:'moveOn',q:'When is it worth talking to a counsellor?',o:['Never. It’s just dating','Only if they ask you to','If weeks later it’s still affecting your sleep, work or mood','Only after a long relationship'],a:2,why:'If it’s still hurting your daily life after a few weeks, support can make a real difference.'}
+];
+let quizState=null;
+function openQuiz(){closeModals();quizState={i:0,ans:[],picked:null};renderQuiz();show('quiz')}
+function renderQuiz(){
+  const st=quizState,el=$('#quizView');
+  if(st.i>=QUIZ.length)return renderQuizResult();
+  const Q=QUIZ[st.i],L=LESSON(Q.l),picked=st.picked;
+  el.innerHTML=`<div class="row" style="justify-content:space-between"><button class="chip" data-course type="button">← Course</button><span class="hint" style="margin:0">Question ${st.i+1} of ${QUIZ.length}</span></div>
+  <div class="qbar"><i style="width:${Math.round(st.i/QUIZ.length*100)}%"></i></div>
+  <small class="qles">${L.e} ${esc(L.t)}</small>
+  <h2 style="margin:6px 0 16px">${esc(Q.q)}</h2>
+  ${Q.o.map((o,k)=>{let cls='opt qopt';if(picked!=null){if(k===Q.a)cls+=' right';else if(k===picked)cls+=' wrong'}return `<button class="${cls}" data-k="${k}" ${picked!=null?'disabled':''}><span class="qk">${'ABCD'[k]}</span><span>${esc(o)}</span></button>`}).join('')}
+  ${picked!=null?`<div class="${picked===Q.a?'okmsg':'err'}" style="white-space:normal"><b>${picked===Q.a?'Right.':'Not quite.'}</b> ${esc(Q.why)}</div><button class="btn" id="qNext">${st.i+1<QUIZ.length?'Next question →':'See my score →'}</button>`:''}`;
+  el.querySelectorAll('.qopt').forEach(b=>b.onclick=()=>{st.picked=+b.dataset.k;st.ans[st.i]=st.picked;renderQuiz()});
+  const n=$('#qNext');if(n)n.onclick=()=>{st.i++;st.picked=null;renderQuiz();window.scrollTo(0,0)};
+}
+function quizScore(ans){return Math.round(QUIZ.filter((Q,i)=>ans[i]===Q.a).length/QUIZ.length*100)}
+function renderQuizResult(){
+  const ans=quizState.ans,score=quizScore(ans);
+  const hist=store.get('rtr.quiz',{best:0,attempts:0});const best=Math.max(hist.best||0,score);
+  if(!quizState.saved){store.set('rtr.quiz',{best,last:score,attempts:(hist.attempts||0)+1,at:Date.now()});quizState.saved=true}
+  const label=score===100?['Room reader','You nailed every one. Now go use it.']:score>=85?['Sharp','Just a couple of blind spots left.']:score>=70?['Getting there','Solid basics. A few lessons will close the gap.']:['Keep learning','Work through the lessons below, then try again.'];
+  const by={};QUIZ.forEach((Q,i)=>{(by[Q.l]=by[Q.l]||{n:0,ok:0,miss:[]}).n++;if(ans[i]===Q.a)by[Q.l].ok++;else by[Q.l].miss.push(i)});
+  const misses=COURSE.lessons.filter(l=>by[l.id]&&by[l.id].miss.length);
+  $('#quizView').innerHTML=`<div class="coursehero" style="text-align:center"><div class="tagc">Your score</div><div class="big" style="margin:8px 0 4px">${score}%</div><h2 style="color:#fff">${label[0]}</h2><p style="margin:4px 0 0">${label[1]}</p>${best>score?`<small>Best so far: ${best}%</small>`:''}</div>
+  <h3 style="font-size:21px;margin:24px 0 8px">By lesson</h3>
+  <div class="card">${COURSE.lessons.filter(l=>by[l.id]).map(l=>{const b=by[l.id],pct=Math.round(b.ok/b.n*100);return `<div class="hbar" style="grid-template-columns:minmax(0,1fr) 34% 3em"><span style="font-weight:500">${l.e} ${esc(l.t)}</span><span class="tr"><i style="width:${pct}%;background:${pct===100?'var(--ok)':pct?'var(--warn)':'var(--bad)'}"></i></span><span>${b.ok}/${b.n}</span></div>`}).join('')}</div>
+  ${misses.length?`<h3 style="font-size:21px;margin:24px 0 4px">How to get to 100%</h3><p class="hint" style="margin:0 0 10px">Here's what to change, lesson by lesson.</p>
+  ${misses.map(l=>`<div class="msgcard"><b style="font-family:'Familjen Grotesk';font-size:17px">${l.e} ${esc(l.t)}</b>${by[l.id].miss.map(i=>{const Q=QUIZ[i];return `<div class="qmiss"><div class="hint" style="margin:6px 0 2px">${esc(Q.q)}</div><div>You picked: <s>${esc(Q.o[ans[i]]??'')}</s></div><div><b>Better:</b> ${esc(Q.o[Q.a])}</div><div class="hint" style="margin-top:2px">${esc(Q.why)}</div></div>`}).join('')}
+    <div class="keyline" style="margin:10px 0 6px">🔑 ${fmt(l.body.find(b=>b.key)?.key||'')}</div><button class="chip" data-lesson="${l.id}">Review the lesson →</button></div>`).join('')}`:'<div class="okmsg">Perfect score. Every lesson is locked in.</div>'}
+  <button class="btn vio" id="qRetake">↻ Retake the test</button><button class="btn ghost" data-course>Back to the course</button>`;
+  $('#qRetake').onclick=()=>openQuiz();
+}
+
+/* ---------------- practice chat (AI plays the other person) ---------------- */
+let practiceChat=null;
+const pn=c=>(isGroup(c)&&c.practice?.who)||c.contact;
+function practiceContext(c){
+  const R=c.reports[c.reports.length-1]?.data||{};
+  const sum=[R.verdict?`Verdict: ${R.verdict.call} (${R.verdict.confidence}%): ${R.verdict.headline||''}`:'',R.interest?`Estimated interest: ${pn(c)} ${R.interest.them}/100, user ${R.interest.you}/100`:'',(Array.isArray(R.hook)?R.hook.join(' '):'').slice(0,1200)].filter(Boolean).join('\n');
+  const msgs=c.msgs.slice(-160);
+  return `REAL CHAT ${isGroup(c)?`(a group chat; you are only playing ${pn(c)}; the others are not part of this rehearsal, which is a private one-to-one chat between the user and ${pn(c)})`:`between the user and ${pn(c)}`} (most recent ${msgs.length} messages, oldest first):\n${transcriptText(msgs,c.contact,c.me)}\n\nANALYSIS SUMMARY:\n${sum}${c.extra?`\n\nCONTEXT FROM THE USER: ${c.extra}`:''}`;
+}
+function personaSystem(c){
+  const me=c.me||'the user';
+  return `You are playing ${pn(c)} in a private rehearsal tool. ${me} wants to practise a conversation with ${pn(c)} before having it for real. Reply exactly as ${pn(c)} most plausibly would, by text.
+- Base ${pn(c)}'s personality, texting style (message length, punctuation, capitals, emoji, slang, how many messages in a row) and current level of interest ONLY on the real chat and analysis provided.
+- Be realistic, not flattering. If the chat shows low investment, reply the way they plausibly would: short, deflecting, slow to commit. Don't become warmer or more available than the evidence supports just because ${me} says something nice. If the evidence shows real warmth, show it.
+- Don't invent major facts about ${pn(c)}'s life. If asked something the chat doesn't show, answer vaguely, the way they might.
+- Keep it clean: no sexual content. If ${me} seems genuinely distressed or unsafe, step out of character in "read" and respond supportively.
+Return ONLY JSON: {"messages":["1-3 texts exactly as ${pn(c)} would send them"],"read":"one or two sentences, out of character: how ${pn(c)} likely took that message and why, based on the real chat"}`;
+}
+function practiceLog(p,c){return p.log.filter(x=>x.from).map(x=>`${x.from==='me'?(c.me||'USER').toUpperCase():pn(c).toUpperCase()}: ${x.text}`).join('\n')}
+function openPractice(c){
+  practiceChat=c;c.practice=c.practice||{log:[]};if(isGroup(c)&&!othersOf(c.msgs).includes(c.practice.who)){c.practice.who=othersOf(c.msgs)[0];c.practice.log=[]}renderPractice();show('practice');
+}
+function renderPractice(){
+  const c=practiceChat,p=c.practice,R=c.reports[c.reports.length-1]?.data||{};
+  const starters=[...(Array.isArray(R.paths)?R.paths:[]).map(x=>x.messages?.[0]?.text).filter(Boolean),'Hey! How’s your week going?'].slice(0,4);
+  $('#practiceView').innerHTML=`<div class="row" style="justify-content:space-between"><button class="chip" id="pBack" type="button">← Report</button><button class="chip" id="pReset" type="button">↺ Start over</button></div>
+  <h2 style="margin:14px 0 4px">Practice with ${esc(pn(c))}</h2>
+  ${isGroup(c)?`<label class="f" for="pWho" style="margin-top:4px">Who do you want to practise with?</label><select class="t" id="pWho">${othersOf(c.msgs).map(n=>`<option ${n===pn(c)?'selected':''}>${esc(n)}</option>`).join('')}</select>`:''}
+  <div class="disc">🎭 <b>This is a best guess, not ${esc(pn(c))}.</b> The AI imitates how ${esc(pn(c))} might reply, based on ${c.msgs.length} real messages. Real people surprise us, and what ${esc(pn(c))} actually says may be very different. Use it to practise what you want to say, not to predict their answer.</div>
+  <div class="tx pchat" id="pLog">${p.log.length?p.log.map(x=>x.coach?`<div class="coach">🧭 ${fmt(x.coach)}</div>`:`<div class="bub ${x.from==='me'?'me':'them'}">${esc(x.text)}</div>`).join(''):`<p class="hint" style="text-align:center;margin:30px 10px">Send a message the way you'd text ${esc(pn(c))}. Try one of these to start:</p>`}</div>
+  ${!p.log.length?`<div class="chips" style="margin-top:10px">${starters.map(t=>`<button class="chip pstart" type="button">${esc(t)}</button>`).join('')}</div>`:''}
+  <div id="pSug"></div>
+  <textarea class="t" id="pIn" placeholder="Your message to ${esc(pn(c))}…" style="margin-top:12px;min-height:70px"></textarea>
+  <div class="row" style="margin-top:10px;flex-wrap:nowrap"><button class="btn ghost" id="pSuggest" type="button" style="margin:0;flex:1">💡 Suggest replies</button><button class="btn vio" id="pSend" type="button" style="margin:0;flex:1">Send</button></div>
+  <div id="pErr"></div>`;
+  const log=$('#pLog');log.scrollTop=log.scrollHeight;
+  $('#pBack').onclick=()=>openChat(c);
+  $('#pReset').onclick=()=>{c.practice={log:[],who:c.practice.who};saveChats();renderPractice()};
+  $$('.pstart').forEach(b=>b.onclick=()=>{$('#pIn').value=b.textContent;$('#pIn').focus()});
+  const w=$('#pWho');if(w)w.onchange=()=>{c.practice={log:[],who:w.value};saveChats();renderPractice()};
+  $('#pSend').onclick=practiceSend;$('#pSuggest').onclick=practiceSuggest;
+  $('#pIn').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&window.matchMedia('(hover:hover)').matches){e.preventDefault();practiceSend()}};
+}
+async function practiceSend(){
+  const c=practiceChat,p=c.practice,text=$('#pIn').value.trim();if(!text)return;
+  const btn=$('#pSend');btn.disabled=true;btn.innerHTML='<span class="spin"></span>';
+  p.log.push({from:'me',text});const keep=text;$('#pIn').value='';
+  const log=$('#pLog');if(p.log.length===1)log.innerHTML='';log.insertAdjacentHTML('beforeend',`<div class="bub me">${esc(text)}</div><div class="hint typing">${esc(pn(c))} is typing…</div>`);log.scrollTop=log.scrollHeight;
+  try{
+    const j=await callJSON({system:personaSystem(c),parts:[{type:'text',text:`${practiceContext(c)}\n\nREHEARSAL SO FAR:\n${practiceLog(p,c)}\n\nReply as ${pn(c)} to the user's last message.`}],maxTokens:4000});
+    (Array.isArray(j.messages)?j.messages:[j.messages]).filter(Boolean).slice(0,4).forEach(m=>p.log.push({from:'them',text:String(m)}));
+    if(j.read)p.log.push({coach:String(j.read)});
+    saveChats();renderPractice();
+  }catch(e){p.log.pop();$('#pIn').value=keep;renderPractice();$('#pErr').innerHTML=`<div class="err">${esc(e.message)}</div>`}
+}
+async function practiceSuggest(){
+  const c=practiceChat,p=c.practice,btn=$('#pSuggest');btn.disabled=true;btn.innerHTML='<span class="spin" style="border-color:#ccc;border-top-color:var(--ink)"></span>';
+  try{
+    const j=await callJSON({system:`You are ReadTheRoom's coach. The user is practising a text conversation with ${pn(c)}, played by an AI imitating ${pn(c)} from their real chat. Suggest 3 different messages the user could send next, in the user's own texting style, honest, direct and kind: no mind games, guilt-trips, jealousy plays or pressure. Make them meaningfully different (e.g. warm and light / clear and direct / give space). Return ONLY JSON: {"options":[{"label":"2-3 words","text":"the message","why":"one short sentence"}]}`,
+      parts:[{type:'text',text:`${practiceContext(c)}\n\nREHEARSAL SO FAR:\n${practiceLog(p,c)||'(nothing yet: suggest an opening message)'}`}],maxTokens:3000});
+    const opts=(Array.isArray(j.options)?j.options:[]).slice(0,3);
+    $('#pSug').innerHTML=`<div class="card" style="margin-top:12px"><b>Ways you could respond</b>${opts.map((o,i)=>`<div class="msgcard" style="margin-top:10px"><div class="hint" style="margin:0 0 6px;font-weight:700">${esc(o.label||'')}</div><div class="bub me">${esc(o.text||'')}</div><div class="row"><span class="why">${fmt(o.why||'')}</span><button class="chip puse" data-i="${i}" type="button">Use</button></div></div>`).join('')}<p class="hint" style="margin:8px 0 0">These are suggestions based on a best guess. ${esc(pn(c))} may react differently in real life.</p></div>`;
+    $$('.puse').forEach(b=>b.onclick=()=>{$('#pIn').value=opts[+b.dataset.i].text||'';$('#pIn').focus()});
+  }catch(e){$('#pErr').innerHTML=`<div class="err">${esc(e.message)}</div>`}
+  btn.disabled=false;btn.textContent='💡 Suggest replies';
+}
+
+/* ---------------- how-to ---------------- */
+function openHowto(){$('#settings').classList.remove('on');$('#howto').classList.add('on');$('#howto .sheet').scrollTop=0}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-howto]');if(t){e.preventDefault();openHowto()}});
+$('#howto [data-close]').onclick=()=>$('#howto').classList.remove('on');
+$('#howto').onclick=e=>{if(e.target.id==='howto')$('#howto').classList.remove('on')};
+$('#howtoSettings').onclick=()=>{$('#howto').classList.remove('on');openSettings()};
+
+renderHome();
+if(!apiKey()&&settings.provider!=='mock'&&!chats.length){/* first visit: gentle */}
+window.RTR={stitch,sameItem,overlap,chainsToItems,buildMessages,computeStats,get flow(){return flow},get chats(){return chats}};
+}
+</script>
+</body>
+</html>
