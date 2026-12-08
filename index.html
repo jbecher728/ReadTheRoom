@@ -417,6 +417,11 @@ details.raw summary{cursor:pointer;color:var(--soft);font-size:14px;margin-top:1
     <p class="hint">Must be able to read images. Tap Load to see the models your key can use.</p>
     <p class="hint" style="margin-top:14px">Dating playbook: <a href="#" data-playbook>edit the coaching lens used in romantic reports</a></p>
     <label class="row" style="gap:10px;margin-top:14px"><input type="checkbox" id="rememberKey" checked style="width:22px;height:22px"> Remember my key in this browser</label>
+    <h3 style="font-size:18px;margin:22px 0 4px">Your data</h3>
+    <p class="hint" style="margin:0 0 8px">Your reads and settings live only in this browser. Clearing Chrome's site data wipes them, so save a backup file now and then.</p>
+    <label class="row" style="gap:10px;flex-wrap:nowrap;font-size:15px"><input type="checkbox" id="bkKey" style="width:20px;height:20px;flex:none"> Include my API key in the backup</label>
+    <div class="row" style="margin-top:8px"><button class="chip" type="button" data-backup>⬇ Save backup</button><button class="chip" type="button" data-restore>⬆ Restore backup</button></div>
+    <input type="file" id="restoreIn" accept="application/json,.json" hidden>
     <div id="setMsg"></div>
     <div class="row" style="margin-top:6px"><button class="btn ghost" id="testKey" type="button" style="flex:1">Test connection</button><button class="btn" id="saveSettings" type="button" style="flex:1">Save</button></div>
   </div>
@@ -551,8 +556,8 @@ $('#goHome').onclick=()=>{hist=[];renderHome();show('home',false)};
 /* ---------------- home ---------------- */
 function renderHome(){
   const el=$('#homeList');
-  if(!chats.length){el.innerHTML='';return}
-  el.innerHTML='<h2 style="font-size:22px;margin-bottom:12px">Your reads</h2><div class="list">'+chats.slice().sort((a,b)=>b.updated-a.updated).map(c=>`<button class="item" data-id="${esc(c.id)}"><span class="ini">${esc((c.contact||'?').trim().charAt(0).toUpperCase()||'?')}</span><span style="flex:1"><b>${esc(c.title||(`You & ${c.contact||'them'}`))}</b><small>${esc(c.contact||'Chat')} · ${c.msgs.length} messages · ${c.reports.length} report${c.reports.length===1?'':'s'}</small></span><span aria-hidden="true">›</span></button>`).join('')+'</div>';
+  if(!chats.length){el.innerHTML='<p class="hint" style="text-align:center">Have a backup file? <a href="#" data-restore>Restore your reads</a></p>';return}
+  el.innerHTML='<div class="row" style="justify-content:space-between;margin-bottom:12px"><h2 style="font-size:22px">Your reads</h2><div class="row"><button class="chip" type="button" data-backup>⬇ Backup</button><button class="chip" type="button" data-restore>⬆ Restore</button></div></div><div class="list">'+chats.slice().sort((a,b)=>b.updated-a.updated).map(c=>`<button class="item" data-id="${esc(c.id)}"><span class="ini">${esc((c.contact||'?').trim().charAt(0).toUpperCase()||'?')}</span><span style="flex:1"><b>${esc(c.title||(`You & ${c.contact||'them'}`))}</b><small>${esc(c.contact||'Chat')} · ${c.msgs.length} messages · ${c.reports.length} report${c.reports.length===1?'':'s'}</small></span><span aria-hidden="true">›</span></button>`).join('')+'</div>';
   el.querySelectorAll('.item').forEach(b=>b.onclick=()=>{const c=chats.find(x=>x.id===b.dataset.id);if(c)openChat(c)});
 }
 $('#startNew').onclick=()=>{
@@ -1548,6 +1553,42 @@ async function practiceSuggest(){
   }catch(e){$('#pErr').innerHTML=`<div class="err">${esc(e.message)}</div>`}
   btn.disabled=false;btn.textContent='💡 Suggest replies';
 }
+
+/* ---------------- backup / restore ---------------- */
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persisted().then(p=>{if(!p)navigator.storage.persist().catch(()=>{})}).catch(()=>{})}catch(e){}
+function backupData(withKey){
+  const st=Object.assign({},settings);if(!withKey)st.key='';
+  const keys={};if(withKey)Object.keys(PROVIDERS).forEach(k=>{const v=store.get('rtr.key.'+k,'');if(v)keys[k]=v});
+  return {app:'ReadTheRoom',version:1,savedAt:new Date().toISOString(),chats,playbook,course:[...courseDone],quiz:store.get('rtr.quiz',null),myName:store.get('rtr.myName',''),lang:store.get('rtr.lang','English'),settings:st,keys};
+}
+function downloadBackup(){
+  const withKey=!!($('#bkKey')&&$('#bkKey').checked);
+  const blob=new Blob([JSON.stringify(backupData(withKey))],{type:'application/json'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`ReadTheRoom backup ${ymd(new Date())}.json`;document.body.appendChild(a);a.click();
+  setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1000);
+  toast(withKey?'Backup saved (includes your API key: keep it private)':'Backup saved to your downloads');
+}
+async function restoreBackup(file){
+  try{
+    const d=JSON.parse(await file.text());
+    if(!d||d.app!=='ReadTheRoom'||!Array.isArray(d.chats))throw new Error("That file isn't a ReadTheRoom backup.");
+    let added=0,updated=0;
+    for(const c of d.chats){if(!c||!c.id||!Array.isArray(c.msgs))continue;const i=chats.findIndex(x=>x.id===c.id);
+      if(i<0){chats.push(c);added++}else if((c.updated||0)>(chats[i].updated||0)){chats[i]=c;updated++}}
+    saveChats();
+    if(d.playbook&&d.playbook.notes){playbook=Object.assign({},pbDefaults,d.playbook);store.set('rtr.playbook',playbook)}
+    if(Array.isArray(d.course)){d.course.forEach(x=>courseDone.add(x));store.set('rtr.course',[...courseDone])}
+    if(d.quiz&&(!store.get('rtr.quiz',null)||(d.quiz.best||0)>(store.get('rtr.quiz',{}).best||0)))store.set('rtr.quiz',d.quiz);
+    if(d.myName&&!store.get('rtr.myName',''))store.set('rtr.myName',d.myName);
+    if(d.lang)store.set('rtr.lang',d.lang);
+    if(d.keys)Object.entries(d.keys).forEach(([k,v])=>{if(PROVIDERS[k]&&v)store.set('rtr.key.'+k,v)});
+    if(d.settings&&PROVIDERS[d.settings.provider]&&!apiKey()){settings=Object.assign({},defaults,d.settings);if(!settings.key&&d.keys&&d.keys[settings.provider])settings.key=d.keys[settings.provider];store.set('rtr.settings',settings)}
+    $('#settings').classList.remove('on');renderHome();if(cur!=='home'){hist=[];show('home',false)}
+    toast(`Restored: ${added} new read${added===1?'':'s'}${updated?`, ${updated} updated`:''}`);
+  }catch(e){toast(e.message.length<80?e.message:'Couldn\'t read that backup file.')}
+}
+document.addEventListener('click',e=>{if(e.target.closest('[data-backup]')){e.preventDefault();downloadBackup()}else if(e.target.closest('[data-restore]')){e.preventDefault();$('#restoreIn').value='';$('#restoreIn').click()}});
+$('#restoreIn').onchange=e=>{const f=e.target.files[0];if(f)restoreBackup(f)};
 
 /* ---------------- how-to ---------------- */
 function openHowto(){$('#settings').classList.remove('on');$('#howto').classList.add('on');$('#howto .sheet').scrollTop=0}
