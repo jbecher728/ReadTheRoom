@@ -31,16 +31,22 @@ ReadTheRoom turns screenshots of any chat into an honest, no-paywall report: who
 - **History**: chats and reports are saved in your browser; re-run for a fresh report or add a newer recording later.
 
 ## Supported AI providers (bring your own key)
-| Provider | Default model | Get a key |
-|---|---|---|
-| Claude (Anthropic) | `claude-sonnet-5-5` | console.anthropic.com |
-| ChatGPT (OpenAI) | `gpt-6.1-sol` | platform.openai.com |
-| Grok (xAI) | `grok-4.7` | console.x.ai |
-| Gemini (Google) | `gemini-flash-latest` | aistudio.google.com |
-| OpenRouter | any vision model | openrouter.ai/keys |
-| Any OpenAI-compatible API | your choice | e.g. Groq, Together, local Ollama |
+| Provider | Cost | Reads screenshots | Default model | Get a key |
+|---|---|---|---|---|
+| OpenRouter | free models + paid | yes | `openrouter/free` | openrouter.ai/keys |
+| Mistral | free mode | yes | `mistral-small-latest` | console.mistral.ai/api-keys |
+| Gemini (Google) | free tier | yes | `gemini-flash-latest` | aistudio.google.com/apikey |
+| Cloudflare Workers AI | free daily allowance | yes | `@cf/meta/llama-4-scout-17b-16e-instruct` | dash.cloudflare.com (token + Account ID) |
+| Groq | free tier | no (export files only) | `openai/gpt-oss-120b` | console.groq.com/keys |
+| Ollama | free, on your own computer | yes (vision models) | `qwen2.5vl` | ollama.com/download |
+| Claude (Anthropic) | paid | yes | `claude-sonnet-5-5` | console.anthropic.com |
+| ChatGPT (OpenAI) | paid | yes | `gpt-6.1-sol` | platform.openai.com |
+| Grok (xAI) | paid | yes | `grok-4.7` | console.x.ai |
+| Other OpenAI-compatible | varies | depends | your choice | e.g. Together, SambaNova |
 
-Tap **Load** in settings to list the models your key can use. Recordings and screenshots need a model that can read images.
+**Backup AI:** set a second provider in settings. ReadTheRoom switches to it automatically when the main one is busy, out of free requests, or can't read images.
+
+Tap **Load** in settings to list the models your key can use. Free tiers may use what you send for training, so check each provider's policy.
 
 ## Run it
 It's one file, `index.html`, with no build step and no server.

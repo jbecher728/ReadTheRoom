@@ -223,6 +223,10 @@ input.t:focus,select.t:focus,textarea.t:focus,button:focus-visible{outline:3px s
 .lbl2{font-weight:700;font-size:13px;color:var(--soft);margin-top:8px}
 .people{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
 .person .pn{font-family:"Familjen Grotesk";font-size:18px}
+.provinfo{margin-top:10px}.pi{display:flex;flex-wrap:wrap;gap:6px}
+.pchip{font-size:12.5px;font-weight:700;border-radius:99px;padding:3px 10px;background:var(--vio2);color:var(--vio)}
+.pchip.free{background:#e9faf3;color:#0d6a48}.pchip.ok{background:#eef2ff;color:#3a5bd9}.pchip.warn{background:#fff3d6;color:#8a5a00}
+table.cmp{border-collapse:collapse;font-size:14px;min-width:560px}table.cmp th,table.cmp td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
 .pbcard{margin-top:16px;background:var(--vio2);border-color:#d4cbff}
 .pbsec{border:2px solid var(--vio);border-radius:var(--r);padding:18px;background:var(--card)}
 .pbsec .pt{border-top:1px solid var(--line);padding:12px 0}
@@ -354,7 +358,7 @@ details.raw summary{cursor:pointer;color:var(--soft);font-size:14px;margin-top:1
     <div><b>Your next move</b>Escalate, hold, or walk away, plus what to send.</div>
     <div class="wide coursefeat"><b>Free course: Read The Room 101</b>9 short lessons on reading interest, texting your way to real plans, handling flakes, saying what you want, and walking away with dignity. <a href="#" class="howlink" data-course>Start the course →</a> <a href="#" class="howlink" data-quiz style="margin-left:14px">Take the test →</a></div>
     <div class="wide"><b>Any order</b>Upload overlapping screenshots in any order. They get stitched into one thread.</div>
-    <div class="wide"><b>Your own AI</b>You will need to provide your own API key from any of the following models: Claude, ChatGPT, Grok, Gemini, or OpenRouter. <a href="#" class="howlink" data-howto>How to get an API key →</a></div>
+    <div class="wide"><b>Your own AI</b>You will need to provide your own API key from any of the following: Claude, ChatGPT, Grok, Gemini, OpenRouter, Mistral, Groq or Cloudflare, or run Ollama on your own computer. Several are free. <a href="#" class="howlink" data-howto>How to get an API key →</a></div>
     
   </div>
   <div id="homeList" style="margin-top:28px"></div>
@@ -471,7 +475,7 @@ details.raw summary{cursor:pointer;color:var(--soft);font-size:14px;margin-top:1
       <li>Backup files you download are yours, stored wherever you save them.</li>
     </ul>
     <h3>What goes to your AI provider</h3>
-    <p>To read screenshots and write reports, the app sends the images (or frames), the transcript and any context you typed directly from your browser to the AI provider you chose in settings, using your own API key. That provider handles it under its own terms and privacy policy, for example Anthropic (Claude), OpenAI (ChatGPT), xAI (Grok), Google (Gemini) or OpenRouter. Check their policies, including whether they use API data for training. Export files are read without AI, so their contents only go to the provider when you ask for a report.</p>
+    <p>To read screenshots and write reports, the app sends the images (or frames), the transcript and any context you typed directly from your browser to the AI provider you chose in settings, using your own API key. That provider handles it under its own terms and privacy policy, for example Anthropic (Claude), OpenAI (ChatGPT), xAI (Grok), Google (Gemini), OpenRouter, Mistral, Groq or Cloudflare. Free tiers in particular may use what you send to train their models, so check their policies. If you set a backup AI, your chat may go to that provider instead when the main one is busy. If you use Ollama, everything stays on your own computer. Export files are read without AI, so their contents only go to the provider when you ask for a report.</p>
     <h3>What we don't do</h3>
     <ul>
       <li>No cookies, analytics, ad pixels, trackers or session recordings.</li>
@@ -533,14 +537,26 @@ details.raw summary{cursor:pointer;color:var(--soft);font-size:14px;margin-top:1
     <p class="sub" style="margin-bottom:6px">ReadTheRoom runs on your own API key. You pay the provider directly, usually a few cents per report.</p>
     <label class="f" for="prov">Provider</label>
     <select class="t" id="prov"></select>
+    <div class="provinfo" id="provInfo"></div>
+    <div id="acctWrap" hidden><label class="f" for="acctId">Cloudflare Account ID</label><input class="t" id="acctId" autocomplete="off" spellcheck="false" placeholder="32 letters and numbers"><p class="hint">Find it on the Workers AI page of your Cloudflare dashboard, or in the dashboard address bar.</p></div>
     <div id="baseWrap" hidden><label class="f" for="baseUrl">Base URL</label><input class="t" id="baseUrl" placeholder="https://your-endpoint/v1"></div>
-    <label class="f" for="apiKey">API key</label>
+    <label class="f" for="apiKey" id="keyLabel">API key</label>
     <input class="t" id="apiKey" type="password" autocomplete="off" spellcheck="false" placeholder="Paste your key">
-    <p class="hint"><span id="keyHelp"></span> <a href="#" data-howto>Step-by-step guide</a></p>
+    <span id="keyHelp" hidden></span>
     <label class="f" for="model">Model</label>
     <div class="row" style="flex-wrap:nowrap"><input class="t" id="model" list="modelList" autocomplete="off" spellcheck="false"><button class="btn ghost small" id="loadModels" type="button">Load</button></div>
     <datalist id="modelList"></datalist>
-    <p class="hint">Must be able to read images. Tap Load to see the models your key can use.</p>
+    <p class="hint">For screenshots and recordings, the model must be able to read images. Tap Load to see the models your key can use.</p>
+    <details class="card" id="bkBox" style="margin-top:14px"><summary style="font-weight:700;cursor:pointer">Backup AI <span class="hint" style="font-weight:500" id="bkState">(off)</span></summary>
+      <p class="hint" style="margin:8px 0 0">If your main AI is busy, out of free requests, or can't read images, ReadTheRoom switches to this one automatically.</p>
+      <label class="f" for="bkProv">Backup provider</label><select class="t" id="bkProv"></select>
+      <div id="bkFields" hidden>
+        <div id="bkAcctWrap" hidden><label class="f" for="bkAcct">Cloudflare Account ID</label><input class="t" id="bkAcct" autocomplete="off" spellcheck="false"></div>
+        <div id="bkBaseWrap" hidden><label class="f" for="bkBase">Base URL</label><input class="t" id="bkBase"></div>
+        <label class="f" for="bkKey2" id="bkKeyLabel">Backup API key</label><input class="t" id="bkKey2" type="password" autocomplete="off" spellcheck="false" placeholder="Paste the key for this provider">
+        <label class="f" for="bkModel">Backup model</label><input class="t" id="bkModel" list="bkModelList" autocomplete="off" spellcheck="false"><datalist id="bkModelList"></datalist>
+      </div>
+    </details>
     <p class="hint" style="margin-top:14px">Dating playbook: <a href="#" data-playbook>edit the coaching lens used in romantic reports</a></p>
     <label class="row" style="gap:10px;margin-top:14px"><input type="checkbox" id="rememberKey" checked style="width:22px;height:22px"> Remember my key in this browser</label>
     <h3 style="font-size:18px;margin:22px 0 4px">Your data</h3>
@@ -573,33 +589,72 @@ details.raw summary{cursor:pointer;color:var(--soft);font-size:14px;margin-top:1
   <div class="sheet howto">
     <div class="row" style="justify-content:space-between"><h2 id="howTitle">How to get an API key</h2><button class="iconbtn" data-close aria-label="Close">✕</button></div>
     <p class="sub" style="margin-bottom:0">An API key is like a password that lets ReadTheRoom use an AI on your account. You get one from the AI company, paste it into ReadTheRoom once, and you're set.</p>
+    <h3>Compare your options</h3>
+    <div class="scroll"><table class="cmp">
+      <thead><tr><th>Provider</th><th>Cost</th><th>Reads screenshots</th><th>Good to know</th></tr></thead>
+      <tbody>
+        <tr><td><b>OpenRouter</b></td><td>Free models + paid</td><td>✓</td><td>50 free requests a day (1,000 after a one-time $10). Easiest free start.</td></tr>
+        <tr><td><b>Mistral</b></td><td>Free mode</td><td>✓</td><td>No card, phone number needed. Generous limits.</td></tr>
+        <tr><td><b>Gemini</b></td><td>Free tier</td><td>✓</td><td>Often busy. Free-tier data may train Google's models.</td></tr>
+        <tr><td><b>Cloudflare</b></td><td>Free daily allowance</td><td>✓</td><td>Needs an Account ID too. Setup takes a few more steps.</td></tr>
+        <tr><td><b>Groq</b></td><td>Free tier</td><td>✗ text only</td><td>Very fast. Great for export files and as a report writer.</td></tr>
+        <tr><td><b>Ollama</b></td><td>Free</td><td>✓ (vision models)</td><td>Runs on your own PC. Fully private, no key.</td></tr>
+        <tr><td><b>Claude</b></td><td>Paid</td><td>✓</td><td>Best quality. No training on API data by default.</td></tr>
+        <tr><td><b>ChatGPT</b></td><td>Paid</td><td>✓</td><td>Strong all-rounder.</td></tr>
+        <tr><td><b>Grok</b></td><td>Paid</td><td>✓</td><td>Sign-up credits.</td></tr>
+      </tbody></table></div>
+    <p class="hint">A read of 12 screenshots is about 13 requests: one per screenshot, plus the report. Export files only need the report request.</p>
     <h3>What it costs</h3>
     <ul>
-      <li>You pay the AI company directly, only for what you use. A report usually costs a few cents.</li>
-      <li>Gemini has a free tier, so it's the easiest way to try ReadTheRoom without paying.</li>
+      <li>Paid providers bill you directly, only for what you use. A report usually costs a few cents.</li>
+      <li>Free tiers have daily or per-minute limits, and some use your data to train their models. Check each provider's policy before sending real chats.</li>
       <li>A ChatGPT Plus or Claude Pro subscription does <b>not</b> include an API key. API use is billed separately.</li>
+      <li>Tip: set a <b>Backup AI</b> in settings. When your main one is busy or out of free requests, ReadTheRoom switches automatically.</li>
     </ul>
     <h3>Pick one and follow the steps</h3>
-    <details open><summary>Gemini (Google)<span class="tag">Free to start</span></summary><ol>
+    <details open><summary>OpenRouter<span class="tag">Free models</span></summary><ol>
+      <li>Go to <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">openrouter.ai/keys</a>, sign in, and tap <b>Create Key</b>. Copy it.</li>
+      <li>In ReadTheRoom settings, choose <b>OpenRouter</b> and paste the key. The model <b>openrouter/free</b> picks a free model that can read images for you.</li>
+      <li>Or browse the <a href="https://openrouter.ai/models?max_price=0&amp;input_modalities=image" target="_blank" rel="noopener">free models that read images</a> and tap <b>Load</b> to pick one (they end in <code>:free</code>).</li>
+      <li>Free limits: 20 requests a minute and 50 a day. A one-time $10 credit purchase raises it to 1,000 a day.</li></ol></details>
+    <details><summary>Mistral<span class="tag">Free mode</span></summary><ol>
+      <li>Go to <a href="https://console.mistral.ai/api-keys" target="_blank" rel="noopener">console.mistral.ai/api-keys</a> and create an account. You'll verify a phone number. No card needed.</li>
+      <li>Tap <b>Create new key</b> and copy it.</li>
+      <li>Choose <b>Mistral</b> in settings. <b>mistral-small-latest</b> reads screenshots; see the <a href="https://docs.mistral.ai/getting-started/models/" target="_blank" rel="noopener">model list</a> for others.</li></ol></details>
+    <details><summary>Gemini (Google)<span class="tag">Free tier</span></summary><ol>
       <li>Go to <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">aistudio.google.com/apikey</a> and sign in with your Google account.</li>
-      <li>Tap <b>Create API key</b>.</li>
-      <li>Copy the key.</li></ol></details>
-    <details><summary>Claude (Anthropic)</summary><ol>
-      <li>Go to <a href="https://console.anthropic.com" target="_blank" rel="noopener">console.anthropic.com</a> and create an account.</li>
+      <li>Tap <b>Create API key</b> and copy it.</li>
+      <li>It's often busy. If you see “overloaded” errors, set a backup AI. <a href="https://ai.google.dev/gemini-api/docs/models" target="_blank" rel="noopener">Model list</a>.</li></ol></details>
+    <details><summary>Cloudflare Workers AI<span class="tag">Free daily</span></summary><ol>
+      <li>Create a free account at <a href="https://dash.cloudflare.com/sign-up" target="_blank" rel="noopener">dash.cloudflare.com</a>.</li>
+      <li>Open <b>AI → Workers AI</b> in the dashboard and copy your <b>Account ID</b>.</li>
+      <li>Go to <a href="https://dash.cloudflare.com/profile/api-tokens" target="_blank" rel="noopener">API Tokens</a> → <b>Create Token</b> → use the <b>Workers AI</b> template → create, then copy the token.</li>
+      <li>Choose <b>Cloudflare Workers AI</b> in settings, paste the Account ID and token. Pick a vision model from the <a href="https://developers.cloudflare.com/workers-ai/models/" target="_blank" rel="noopener">model list</a> (names start with <code>@cf/</code>).</li>
+      <li>Free: 10,000 Neurons a day. If it won't connect from your browser, use it as a backup or pick another provider.</li></ol></details>
+    <details><summary>Groq<span class="tag">Free, text only</span></summary><ol>
+      <li>Go to <a href="https://console.groq.com/keys" target="_blank" rel="noopener">console.groq.com/keys</a>, sign in, and tap <b>Create API Key</b>. Copy it.</li>
+      <li>Choose <b>Groq</b> in settings. Its free models can't read images, so use it with <b>export files</b>, or set a backup AI that reads screenshots.</li>
+      <li>See the <a href="https://console.groq.com/docs/models" target="_blank" rel="noopener">model list</a> for what's free right now.</li></ol></details>
+    <details><summary>Ollama (on your own computer)<span class="tag">Free &amp; private</span></summary><ol>
+      <li>Install Ollama from <a href="https://ollama.com/download" target="_blank" rel="noopener">ollama.com/download</a> on a PC with a decent graphics card.</li>
+      <li>Download a model that reads images, e.g. in a terminal: <code>ollama pull qwen2.5vl</code>. See <a href="https://ollama.com/search?c=vision" target="_blank" rel="noopener">vision models</a>.</li>
+      <li>Let this site talk to it: set the environment variable <code>OLLAMA_ORIGINS=https://jbecher728.github.io</code>, then restart Ollama.</li>
+      <li>Open ReadTheRoom <b>on that same computer</b>, choose <b>Ollama</b>, leave the key empty. If Chrome asks to allow access to local devices, tap Allow.</li></ol></details>
+    <details><summary>Claude (Anthropic)<span class="tag" style="background:var(--vio2);color:var(--vio)">Paid</span></summary><ol>
+      <li>Go to <a href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener">console.anthropic.com</a> and create an account.</li>
       <li>Add credit under <b>Billing</b>. $5 covers a lot of reports.</li>
-      <li>Open <b>API Keys</b>, tap <b>Create Key</b>, and copy it.</li></ol></details>
-    <details><summary>ChatGPT (OpenAI)</summary><ol>
+      <li>Open <b>API Keys</b>, tap <b>Create Key</b>, and copy it. <a href="https://docs.claude.com/en/docs/about-claude/models/overview" target="_blank" rel="noopener">Model list</a>.</li></ol></details>
+    <details><summary>ChatGPT (OpenAI)<span class="tag" style="background:var(--vio2);color:var(--vio)">Paid</span></summary><ol>
       <li>Go to <a href="https://platform.openai.com/api-keys" target="_blank" rel="noopener">platform.openai.com/api-keys</a> and sign in.</li>
       <li>Add credit under <b>Billing</b>.</li>
-      <li>Tap <b>Create new secret key</b> and copy it. You can only see it once.</li></ol></details>
-    <details><summary>Grok (xAI)</summary><ol>
+      <li>Tap <b>Create new secret key</b> and copy it. You can only see it once. <a href="https://platform.openai.com/docs/models" target="_blank" rel="noopener">Model list</a>.</li></ol></details>
+    <details><summary>Grok (xAI)<span class="tag" style="background:var(--vio2);color:var(--vio)">Paid</span></summary><ol>
       <li>Go to <a href="https://console.x.ai" target="_blank" rel="noopener">console.x.ai</a> and sign in.</li>
-      <li>Add credit, then create an API key and copy it.</li>
-      <li>If Grok gives a connection error in ReadTheRoom, use it through OpenRouter instead.</li></ol></details>
-    <details><summary>OpenRouter (hundreds of models, one key)</summary><ol>
-      <li>Go to <a href="https://openrouter.ai/keys" target="_blank" rel="noopener">openrouter.ai/keys</a> and sign in.</li>
-      <li>Add credit, then tap <b>Create Key</b> and copy it.</li>
-      <li>In ReadTheRoom, tap <b>Load</b> next to Model to pick any model that can read images.</li></ol></details>
+      <li>Add credit, then create an API key and copy it. <a href="https://docs.x.ai/docs/models" target="_blank" rel="noopener">Model list</a>.</li>
+      <li>If Grok gives a connection error, use it through OpenRouter instead.</li></ol></details>
+    <details><summary>Other (OpenAI-compatible)</summary><ol>
+      <li>Any service with an OpenAI-compatible API works, such as Together, SambaNova or NVIDIA's API catalog.</li>
+      <li>Choose <b>Other</b> in settings, paste its base URL (ending in <code>/v1</code>), key and model name.</li></ol></details>
     <h3>Add it to ReadTheRoom</h3>
     <ol>
       <li>Tap ⚙ at the top of the page.</li>
@@ -609,7 +664,7 @@ details.raw summary{cursor:pointer;color:var(--soft);font-size:14px;margin-top:1
     </ol>
     <h3>Keep it safe</h3>
     <ul>
-      <li>Your key is stored only in this browser and sent only to the AI company you chose.</li>
+      <li>Your keys are stored only in this browser and sent only to the AI companies you chose.</li>
       <li>Don't share it or post it anywhere. If it leaks, delete it on the provider's site and make a new one.</li>
       <li>On a shared device, untick <b>Remember my key</b> in settings.</li>
     </ul>
@@ -646,14 +701,18 @@ const TYPES=[
 const APPS=['Text messages','iMessage','WhatsApp','Instagram','Messenger','Snapchat','Telegram','Discord','Hinge','Tinder','Bumble','Other'];
 const LANGS=['English','Spanish','French','Portuguese','German','Italian','Dutch','Polish','Turkish','Arabic','Hindi','Japanese','Korean','Chinese'];
 const PROVIDERS={
- anthropic:{name:'Claude (Anthropic)',model:'claude-sonnet-5-5',models:['claude-sonnet-5-5','claude-opus-5-5','claude-haiku-5-5'],help:'Get a key at console.anthropic.com → API Keys.'},
- openai:{name:'ChatGPT (OpenAI)',model:'gpt-6.1-sol',base:'https://api.openai.com/v1',models:['gpt-6.1-sol','gpt-6.2-sol','gpt-6.1-terra','gpt-6-luna'],help:'Get a key at platform.openai.com → API keys.'},
- xai:{name:'Grok (xAI)',model:'grok-4.7',base:'https://api.x.ai/v1',models:['grok-4.7','grok-latest'],help:'Get a key at console.x.ai.'},
- gemini:{name:'Gemini (Google)',model:'gemini-flash-latest',models:['gemini-flash-latest','gemini-3.7-flash','gemini-3.6-flash'],help:'Get a free key at aistudio.google.com → Get API key.'},
- openrouter:{name:'OpenRouter (any model)',model:'openai/gpt-4o',base:'https://openrouter.ai/api/v1',models:['openai/gpt-4o','~x-ai/grok-latest'],help:'One key for hundreds of models: openrouter.ai/keys. Tap Load to browse.'},
- custom:{name:'Other (OpenAI-compatible)',model:'',base:'',models:[],help:'Any OpenAI-compatible endpoint, e.g. Groq, Together, Mistral, or a local Ollama at http://localhost:11434/v1.'}
+ anthropic:{name:'Claude (Anthropic)',model:'claude-sonnet-5-5',models:['claude-sonnet-5-5','claude-opus-5-5','claude-haiku-5-5'],help:'Paid, a few cents a report. Doesn\'t train on your API data by default.',vision:true,free:'Paid only',keyUrl:'https://console.anthropic.com/settings/keys',modelsUrl:'https://docs.claude.com/en/docs/about-claude/models/overview'},
+ openai:{name:'ChatGPT (OpenAI)',model:'gpt-6.1-sol',base:'https://api.openai.com/v1',models:['gpt-6.1-sol','gpt-6.2-sol','gpt-6.1-terra','gpt-6-luna'],help:'Paid, a few cents a report.',vision:true,free:'Paid only',keyUrl:'https://platform.openai.com/api-keys',modelsUrl:'https://platform.openai.com/docs/models'},
+ xai:{name:'Grok (xAI)',model:'grok-4.7',base:'https://api.x.ai/v1',models:['grok-4.7','grok-latest'],help:'Paid. If it won\'t connect, use Grok through OpenRouter.',vision:true,free:'Paid, sign-up credits',keyUrl:'https://console.x.ai',modelsUrl:'https://docs.x.ai/docs/models'},
+ gemini:{name:'Gemini (Google)',model:'gemini-flash-latest',models:['gemini-flash-latest','gemini-3.7-flash','gemini-3.6-flash'],help:'Free tier, but often busy. Free-tier data may be used for training.',vision:true,free:'Free tier',keyUrl:'https://aistudio.google.com/apikey',modelsUrl:'https://ai.google.dev/gemini-api/docs/models'},
+ openrouter:{name:'OpenRouter (free & paid models)',model:'openrouter/free',base:'https://openrouter.ai/api/v1',models:['openrouter/free','openai/gpt-4o','~anthropic/claude-sonnet-latest'],help:'Free models: 20 a minute, 50 requests a day (1,000 after a one-time $10). One read of 12 screenshots is about 13 requests.',vision:true,free:'Free models',keyUrl:'https://openrouter.ai/keys',modelsUrl:'https://openrouter.ai/models?max_price=0&input_modalities=image'},
+ mistral:{name:'Mistral',model:'mistral-small-latest',base:'https://api.mistral.ai/v1',models:['mistral-small-latest','mistral-medium-latest','pixtral-large-latest'],help:'Free mode: no card, but a phone number is needed. Generous monthly limits.',vision:true,free:'Free mode',keyUrl:'https://console.mistral.ai/api-keys',modelsUrl:'https://docs.mistral.ai/getting-started/models/'},
+ groq:{name:'Groq',model:'openai/gpt-oss-120b',base:'https://api.groq.com/openai/v1',models:['openai/gpt-oss-120b','openai/gpt-oss-20b'],help:'Free and very fast (about 1,000 requests a day), but its free models can\'t read images. Use it for export files, or add a backup AI for screenshots.',vision:false,free:'Free tier',keyUrl:'https://console.groq.com/keys',modelsUrl:'https://console.groq.com/docs/models'},
+ cloudflare:{name:'Cloudflare Workers AI',model:'@cf/meta/llama-4-scout-17b-16e-instruct',models:['@cf/meta/llama-4-scout-17b-16e-instruct','@cf/meta/llama-3.2-11b-vision-instruct'],help:'Free: 10,000 Neurons a day. Needs your Account ID and an API token with Workers AI access.',vision:true,free:'Free daily allowance',needsAccount:true,maxOut:8192,keyUrl:'https://dash.cloudflare.com/profile/api-tokens',modelsUrl:'https://developers.cloudflare.com/workers-ai/models/'},
+ ollama:{name:'Ollama (on your own computer)',model:'qwen2.5vl',base:'http://localhost:11434/v1',models:['qwen2.5vl','llama3.2-vision','gemma3'],help:'Free and fully private. Runs on your PC, so use ReadTheRoom on that same computer. No key needed.',vision:true,free:'Free, runs locally',noKey:true,maxOut:8192,keyUrl:'https://ollama.com/download',modelsUrl:'https://ollama.com/search?c=vision'},
+ custom:{name:'Other (OpenAI-compatible)',model:'',base:'',models:[],help:'Any OpenAI-compatible endpoint, e.g. Together, SambaNova or NVIDIA.',vision:true,free:'Varies',keyUrl:'',modelsUrl:''}
 };
-if(/[?&]mock=1/.test(location.search))PROVIDERS.mock={name:'Mock (testing)',model:'mock',models:['mock'],help:'Test mode.'};
+if(/[?&]mock=1/.test(location.search)){PROVIDERS.mock={name:'Mock (testing)',model:'mock',models:['mock'],help:'Test mode.',vision:true,noKey:true};PROVIDERS.mocktext={name:'Mock text-only (testing)',model:'mock',models:['mock'],help:'Test mode.',vision:false,noKey:true}}
 
 /* ---------------- state ---------------- */
 const defaults={provider:'anthropic',model:PROVIDERS.anthropic.model,key:'',baseUrl:'',remember:true};
@@ -687,7 +746,7 @@ function renderHome(){
   el.querySelectorAll('.item').forEach(b=>b.onclick=()=>{const c=chats.find(x=>x.id===b.dataset.id);if(c)openChat(c)});
 }
 $('#startNew').onclick=()=>{
-  if(!apiKey()&&settings.provider!=='mock'){openSettings('Add your AI key first. It takes a minute.');return}
+  if(!apiKey()&&!PROVIDERS[settings.provider]?.noKey){openSettings('Add your AI key first. It takes a minute. Free options are listed in the guide.');return}
   flow={id:uid(),cat:'dating',type:null,app:null,files:[],msgs:[],contact:'',source:null,os:/android/i.test(navigator.userAgent)?'android':'iphone'};
   $('#fileInfo').innerHTML='';$('#uploadNext').disabled=true;$('#fileIn').value='';
   ['goal','extra'].forEach(i=>$('#'+i).value='');
@@ -844,19 +903,37 @@ async function imageToB64(file){
 
 /* ---------------- LLM ---------------- */
 let lastTruncated=false;
-async function callLLM({system,parts,maxTokens=8000,json=true,signal}){
+function baseFor(c){const P=c.provider;if(P==='cloudflare')return `https://api.cloudflare.com/client/v4/accounts/${encodeURIComponent((c.account||'').trim())}/ai/v1`;if(P==='custom')return (c.baseUrl||'').replace(/\/+$/,'');if(P==='ollama')return (c.baseUrl||PROVIDERS.ollama.base).replace(/\/+$/,'');return (PROVIDERS[P].base||'').replace(/\/+$/,'')}
+function mainConf(){return {provider:settings.provider,model:settings.model||PROVIDERS[settings.provider].model,key:apiKey(),baseUrl:settings.baseUrl,account:settings.account}}
+function backupConf(){const b=settings.backup;if(!b||!b.provider||!PROVIDERS[b.provider])return null;return {provider:b.provider,model:b.model||PROVIDERS[b.provider].model,key:b.key||sessionBk||store.get('rtr.key.'+b.provider,''),baseUrl:b.baseUrl,account:b.account}}
+let lastUsed=null;
+async function callLLM(req){
+  const main=mainConf(),bk=backupConf(),hasImg=req.parts.some(p=>p.type==='image');
+  const canSee=c=>PROVIDERS[c.provider].vision!==false;
+  if(hasImg&&!canSee(main)){
+    if(bk&&canSee(bk)){lastUsed=bk.provider;return await callWith(bk,req)}
+    throw new Error(`${PROVIDERS[main.provider].name}'s models can't read images. Use an export file instead, or add a backup AI that can read images (like OpenRouter's free models) in settings ⚙.`)}
+  try{lastUsed=main.provider;return await callWith(main,req)}
+  catch(e){
+    const retry=e.name!=='AbortError'&&(e.status===0||e.status===429||e.status===408||e.status>=500);
+    if(retry&&bk&&(!hasImg||canSee(bk))&&bk.provider+bk.model!==main.provider+main.model){lastUsed=bk.provider;try{return await callWith(bk,req)}catch(e2){throw new Error(e.message+`\n\nThe backup (${PROVIDERS[bk.provider].name}) also failed: `+e2.message)}}
+    throw e}
+}
+async function callWith(conf,{system,parts,maxTokens=8000,json=true,signal}){
   lastTruncated=false;
-  const P=settings.provider,model=settings.model||PROVIDERS[P].model,key=apiKey();
-  if(P!=='anthropic'&&P!=='mock')maxTokens=Math.max(maxTokens,32000);
-  if(P==='mock'){if(!window.mockLLM)throw new Error('No mock');return await window.mockLLM({system,parts})}
-  if(!key)throw new Error('No API key set. Open settings (⚙) and add one.');
+  const P=conf.provider,model=conf.model,key=conf.key,PR=PROVIDERS[P];
+  if(P!=='anthropic'&&P!=='mock'&&P!=='mocktext')maxTokens=Math.max(maxTokens,32000);
+  if(PR.maxOut)maxTokens=Math.min(maxTokens,PR.maxOut);
+  if(P==='mock'||P==='mocktext'){if(!window.mockLLM)throw new Error('No mock');if(window.mockFail&&window.mockFail(P)){const e=new Error('Mock busy');e.status=429;throw e}return await window.mockLLM({system,parts,provider:P})}
+  if(!key&&!PR.noKey)throw new Error(`No API key set for ${PR.name}. Open settings (⚙) and add one.`);
   if(!model)throw new Error('No model set. Open settings (⚙) and choose one.');
+  if(PR.needsAccount&&!(conf.account||'').trim())throw new Error('Cloudflare needs your Account ID. Add it in settings (⚙).');
   let res,data;
-  const go=async(url,opt)=>{try{res=await fetch(url,Object.assign({signal},opt))}catch(e){throw new Error(`Couldn't reach ${PROVIDERS[P].name}. Check your connection${P==='custom'?' and the base URL':''}. (${e.message})`)}
+  const go=async(url,opt)=>{try{res=await fetch(url,Object.assign({signal},opt))}catch(e){if(e.name==='AbortError')throw e;const er=new Error(`Couldn't reach ${PR.name}. ${P==='ollama'?'Make sure Ollama is running on this computer and allows this site (see the guide).':P==='cloudflare'||P==='mistral'?'It may not accept requests straight from a browser. Try another provider or set a backup.':'Check your connection'+(P==='custom'?' and the base URL':'')+'.'} (${e.message})`);er.status=0;throw er}
     const txt=await res.text();try{data=JSON.parse(txt)}catch(e){data={raw:txt}}
-    if(!res.ok){const m=data?.error?.message||data?.error?.type||data?.message||data?.raw||res.statusText;
-      let hint='';if(res.status===401||res.status===403)hint=' Check that your API key is correct.';else if(res.status===404)hint=' Check the model name in settings.';else if(res.status===429)hint=' You hit a rate or credit limit. Wait a minute or check your billing.';
-      throw new Error(`${PROVIDERS[P].name} error ${res.status}: ${String(m).slice(0,300)}.${hint}`)}};
+    if(!res.ok){const m=data?.error?.message||data?.errors?.[0]?.message||data?.error?.type||data?.message||data?.detail||data?.raw||res.statusText;
+      let hint='';if(res.status===401||res.status===403)hint=' Check that your API key is correct.';else if(res.status===404)hint=' Check the model name in settings.';else if(res.status===429)hint=' You hit a rate or free-tier limit. Wait a bit, or set a backup AI in settings.';else if(res.status>=500)hint=' The provider is busy. Try again soon, or set a backup AI in settings.';
+      const er=new Error(`${PR.name} error ${res.status}: ${String(typeof m==='string'?m:JSON.stringify(m)).slice(0,300)}.${hint}`);er.status=res.status;throw er}};
   if(P==='anthropic'){
     const content=parts.map(p=>p.type==='image'?{type:'image',source:{type:'base64',media_type:p.mime||'image/jpeg',data:p.data}}:{type:'text',text:p.text});
     await go('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model,max_tokens:maxTokens,system,messages:[{role:'user',content}]})});
@@ -872,11 +949,11 @@ async function callLLM({system,parts,maxTokens=8000,json=true,signal}){
     return (c.content?.parts||[]).filter(p=>!p.thought).map(p=>p.text||'').join('');
   }
   // OpenAI-compatible
-  const base=(P==='custom'?settings.baseUrl:PROVIDERS[P].base).replace(/\/+$/,'');
-  const content=parts.map(p=>p.type==='image'?{type:'image_url',image_url:{url:`data:${p.mime||'image/jpeg'};base64,${p.data}`}}:{type:'text',text:p.text});
+  const base=baseFor(conf);
+  const content=parts.map(p=>p.type==='image'?{type:'image_url',image_url:P==='mistral'?`data:${p.mime||'image/jpeg'};base64,${p.data}`:{url:`data:${p.mime||'image/jpeg'};base64,${p.data}`}}:{type:'text',text:p.text});
   const body={model,messages:[{role:'system',content:system},{role:'user',content}]};
   if(P==='openai')body.max_completion_tokens=maxTokens;else body.max_tokens=maxTokens;
-  const headers={'content-type':'application/json','authorization':'Bearer '+key};
+  const headers={'content-type':'application/json'};if(key)headers.authorization='Bearer '+key;
   if(P==='openrouter'){headers['HTTP-Referer']=location.origin.startsWith('http')?location.origin:'https://readtheroom.app';headers['X-Title']='ReadTheRoom'}
   await go(base+'/chat/completions',{method:'POST',headers,body:JSON.stringify(body)});
   if(data.choices?.[0]?.finish_reason==='length')lastTruncated=true;
@@ -1734,29 +1811,44 @@ $('#makeReport').onclick=()=>{
 };
 
 /* ---------------- settings ---------------- */
-$('#prov').innerHTML=Object.entries(PROVIDERS).map(([k,p])=>`<option value="${k}">${esc(p.name)}</option>`).join('');
-function fillModels(list){$('#modelList').innerHTML=list.map(m=>`<option value="${esc(m)}">`).join('')}
-function syncProv(){const P=$('#prov').value,p=PROVIDERS[P];$('#keyHelp').textContent=p.help;$('#baseWrap').hidden=P!=='custom';fillModels(p.models)}
+const provOpts=Object.entries(PROVIDERS).map(([k,p])=>`<option value="${k}">${esc(p.name)}</option>`).join('');
+$('#prov').innerHTML=provOpts;$('#bkProv').innerHTML='<option value="">None</option>'+provOpts;
+function fillModels(list,id='#modelList'){$(id).innerHTML=list.map(m=>`<option value="${esc(m)}">`).join('')}
+function provCard(P){const p=PROVIDERS[P];return `<div class="pi"><span class="pchip ${/free/i.test(p.free)?'free':''}">${esc(p.free||'')}</span><span class="pchip ${p.vision===false?'warn':'ok'}">${p.vision===false?'Text only: export files':'Reads screenshots'}</span></div><p class="hint" style="margin:6px 0 0">${esc(p.help)}</p><p class="hint" style="margin:4px 0 0">${p.keyUrl?`<a href="${esc(p.keyUrl)}" target="_blank" rel="noopener">${p.noKey?'Download':'Get a key'} ↗</a>`:''}${p.modelsUrl?` · <a href="${esc(p.modelsUrl)}" target="_blank" rel="noopener">Model list ↗</a>`:''} · <a href="#" data-howto>Step-by-step guide</a></p>`}
+function syncProv(){const P=$('#prov').value,p=PROVIDERS[P];$('#provInfo').innerHTML=provCard(P);$('#keyHelp').textContent='';$('#baseWrap').hidden=!(P==='custom'||P==='ollama');$('#acctWrap').hidden=!p.needsAccount;
+  $('#keyLabel').textContent=p.noKey?'API key (not needed)':'API key';if(P==='ollama'&&!$('#baseUrl').value)$('#baseUrl').value=p.base;fillModels(p.models)}
+function syncBk(){const B=$('#bkProv').value,p=PROVIDERS[B];$('#bkFields').hidden=!B;$('#bkState').textContent=B?`(${p.name})`:'(off)';if(!B)return;
+  $('#bkAcctWrap').hidden=!p.needsAccount;$('#bkBaseWrap').hidden=!(B==='custom'||B==='ollama');$('#bkKeyLabel').textContent=p.noKey?'Backup API key (not needed)':'Backup API key';
+  if(!$('#bkModel').value||!$('#bkModel').dataset.p||$('#bkModel').dataset.p!==B){$('#bkModel').value=p.model;$('#bkModel').dataset.p=B}if(B==='ollama'&&!$('#bkBase').value)$('#bkBase').value=p.base;
+  if(!$('#bkKey2').value)$('#bkKey2').value=store.get('rtr.key.'+B,'');fillModels(p.models,'#bkModelList')}
 function openSettings(msg){
-  $('#prov').value=settings.provider;$('#model').value=settings.model;$('#apiKey').value=apiKey();$('#baseUrl').value=settings.baseUrl||'';$('#rememberKey').checked=settings.remember;
-  syncProv();$('#setMsg').innerHTML=msg?`<div class="okmsg" style="background:var(--vio2);border-color:#d4cbff;color:var(--vio)">${esc(msg)}</div>`:'';$('#settings').classList.add('on');
+  $('#prov').value=settings.provider;$('#model').value=settings.model;$('#apiKey').value=apiKey();$('#baseUrl').value=settings.baseUrl||'';$('#acctId').value=settings.account||'';$('#rememberKey').checked=settings.remember;
+  const b=settings.backup||{};$('#bkProv').value=b.provider||'';$('#bkModel').value=b.model||'';$('#bkModel').dataset.p=b.provider||'';$('#bkKey2').value=b.key||'';$('#bkBase').value=b.baseUrl||'';$('#bkAcct').value=b.account||'';
+  syncProv();syncBk();$('#setMsg').innerHTML=msg?`<div class="okmsg" style="background:var(--vio2);border-color:#d4cbff;color:var(--vio)">${esc(msg)}</div>`:'';$('#settings').classList.add('on');
 }
-$('#prov').onchange=()=>{const P=$('#prov').value;$('#model').value=PROVIDERS[P].model;if(P!==settings.provider)$('#apiKey').value=store.get('rtr.key.'+P,'');syncProv()};
+$('#prov').onchange=()=>{const P=$('#prov').value;$('#model').value=PROVIDERS[P].model;if(P!==settings.provider)$('#apiKey').value=store.get('rtr.key.'+P,'');$('#baseUrl').value=P==='ollama'?PROVIDERS.ollama.base:(P===settings.provider?settings.baseUrl||'':'');syncProv()};
+$('#bkProv').onchange=()=>{$('#bkKey2').value='';$('#bkBase').value='';syncBk()};
 $('#openSettings').onclick=()=>openSettings();
 $('#closeSettings').onclick=()=>$('#settings').classList.remove('on');
 $('#settings').onclick=e=>{if(e.target.id==='settings')$('#settings').classList.remove('on')};
-function readForm(){return{provider:$('#prov').value,model:$('#model').value.trim(),key:$('#apiKey').value.trim(),baseUrl:$('#baseUrl').value.trim(),remember:$('#rememberKey').checked}}
-function applySettings(f){settings={provider:f.provider,model:f.model,baseUrl:f.baseUrl,remember:f.remember,key:f.remember?f.key:''};sessionKey=f.key;
-  store.set('rtr.settings',settings);if(f.remember)store.set('rtr.key.'+f.provider,f.key);else{store.del('rtr.key.'+f.provider)}}
-$('#saveSettings').onclick=()=>{const f=readForm();if(!f.key&&f.provider!=='mock'){$('#setMsg').innerHTML='<div class="err">Paste your API key first.</div>';return}applySettings(f);$('#settings').classList.remove('on');toast('Saved')};
-$('#testKey').onclick=async()=>{const f=readForm();const old=[settings,sessionKey];applySettings(f);const b=$('#testKey');b.disabled=true;b.innerHTML='<span class="spin" style="border-color:#ccc;border-top-color:var(--ink)"></span>';
-  try{const t=await callLLM({system:'Reply with exactly: OK',parts:[{type:'text',text:'Say OK'}],maxTokens:300,json:false});$('#setMsg').innerHTML=`<div class="okmsg">Connected ✓ ${esc(f.model)} replied: “${esc(String(t).trim().slice(0,40))}”</div>`}
-  catch(e){$('#setMsg').innerHTML=`<div class="err">${esc(e.message)}</div>`}b.disabled=false;b.textContent='Test connection'};
+function readForm(){const B=$('#bkProv').value;return{provider:$('#prov').value,model:$('#model').value.trim(),key:$('#apiKey').value.trim(),baseUrl:$('#baseUrl').value.trim(),account:$('#acctId').value.trim(),remember:$('#rememberKey').checked,
+  backup:B?{provider:B,model:$('#bkModel').value.trim()||PROVIDERS[B].model,key:$('#bkKey2').value.trim(),baseUrl:$('#bkBase').value.trim(),account:$('#bkAcct').value.trim()}:null}}
+function applySettings(f){const bk=f.backup?Object.assign({},f.backup,{key:f.remember?f.backup.key:''}):null;
+  settings={provider:f.provider,model:f.model,baseUrl:f.baseUrl,account:f.account,remember:f.remember,key:f.remember?f.key:'',backup:bk};sessionKey=f.key;if(f.backup&&!f.remember)sessionBk=f.backup.key;
+  store.set('rtr.settings',settings);if(f.remember){if(f.key)store.set('rtr.key.'+f.provider,f.key);if(f.backup&&f.backup.key)store.set('rtr.key.'+f.backup.provider,f.backup.key)}else{store.del('rtr.key.'+f.provider)}}
+let sessionBk='';
+$('#saveSettings').onclick=()=>{const f=readForm();const p=PROVIDERS[f.provider];if(!f.key&&!p.noKey){$('#setMsg').innerHTML='<div class="err">Paste your API key first.</div>';return}if(p.needsAccount&&!f.account){$('#setMsg').innerHTML='<div class="err">Add your Cloudflare Account ID.</div>';return}applySettings(f);$('#settings').classList.remove('on');toast('Saved')};
+$('#testKey').onclick=async()=>{const f=readForm();applySettings(f);const b=$('#testKey');b.disabled=true;b.innerHTML='<span class="spin" style="border-color:#ccc;border-top-color:var(--ink)"></span>';let out='';
+  try{const t=await callWith(mainConf(),{system:'Reply with exactly: OK',parts:[{type:'text',text:'Say OK'}],maxTokens:300,json:false});out+=`<div class="okmsg">Connected ✓ ${esc(f.model)} replied: “${esc(String(t).trim().slice(0,40))}”</div>`}
+  catch(e){out+=`<div class="err">${esc(e.message)}</div>`}
+  const bk=backupConf();if(bk){try{await callWith(bk,{system:'Reply with exactly: OK',parts:[{type:'text',text:'Say OK'}],maxTokens:300,json:false});out+=`<div class="okmsg">Backup connected ✓ (${esc(PROVIDERS[bk.provider].name)})</div>`}catch(e){out+=`<div class="err">Backup: ${esc(e.message)}</div>`}}
+  $('#setMsg').innerHTML=out;b.disabled=false;b.textContent='Test connection'};
 $('#loadModels').onclick=async()=>{const f=readForm();const P=f.provider;const b=$('#loadModels');b.textContent='…';
   try{let list=[];
     if(P==='anthropic'){const r=await fetch('https://api.anthropic.com/v1/models?limit=100',{headers:{'x-api-key':f.key,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'}});const j=await r.json();if(!r.ok)throw new Error(j.error?.message||r.status);list=j.data.map(m=>m.id)}
     else if(P==='gemini'){const r=await fetch('https://generativelanguage.googleapis.com/v1beta/models?pageSize=200',{headers:{'x-goog-api-key':f.key}});const j=await r.json();if(!r.ok)throw new Error(j.error?.message||r.status);list=j.models.filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')).map(m=>m.name.replace(/^models\//,''))}
-    else if(P!=='mock'){const base=(P==='custom'?f.baseUrl:PROVIDERS[P].base).replace(/\/+$/,'');const r=await fetch(base+'/models',{headers:f.key?{authorization:'Bearer '+f.key}:{}});const j=await r.json();if(!r.ok)throw new Error(j.error?.message||r.status);list=(j.data||[]).filter(m=>P!=='openrouter'||(m.architecture?.input_modalities||['image']).includes('image')).map(m=>m.id)}
+    else if(P==='cloudflare'){throw new Error('Cloudflare doesn\'t list models here. Open the Model list link and copy a model name that starts with @cf/')}
+    else if(!P.startsWith('mock')){const base=baseFor(f);const r=await fetch(base+'/models',{headers:f.key?{authorization:'Bearer '+f.key}:{}});const j=await r.json();if(!r.ok)throw new Error(j.error?.message||r.status);list=(j.data||[]).filter(m=>P!=='openrouter'||(m.architecture?.input_modalities||['image']).includes('image')).map(m=>m.id)}
     fillModels(list);$('#setMsg').innerHTML=`<div class="okmsg">${list.length} models found. Tap the Model box to pick one.</div>`;
   }catch(e){$('#setMsg').innerHTML=`<div class="err">Couldn't load models: ${esc(e.message)}</div>`}b.textContent='Load'};
 
@@ -2096,6 +2188,7 @@ $('#howtoSettings').onclick=()=>{$('#howto').classList.remove('on');openSettings
 
 renderHome();
 if(!apiKey()&&settings.provider!=='mock'&&!chats.length){/* first visit: gentle */}
+if(PROVIDERS.mock)window.RTR_callLLM=callLLM;
 window.RTR={stitch,sameItem,overlap,chainsToItems,buildMessages,computeStats,get flow(){return flow},get chats(){return chats}};
 }
 </script>
