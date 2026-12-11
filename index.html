@@ -259,6 +259,64 @@ input.t:focus,select.t:focus,textarea.t:focus,button:focus-visible{outline:3px s
 .busy{position:fixed;inset:0;background:var(--bg);z-index:100;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;font-weight:700;font-family:"Familjen Grotesk";font-size:20px}
 .busy .spin{width:34px;height:34px;border-color:var(--line);border-top-color:var(--vio)}
 @media print{.noprint,.top,.toolbar,#askBox,.tabs,[data-copy],#pdfBtn,#regen,#newRec,#delChat,details.raw,.toast{display:none!important}.pathpane{display:block!important}.screen{display:none!important}.screen[data-s=report]{display:block!important}body{background:#fff}.sec{break-inside:auto}.bub,.card,.msgcard,.sc,.verdict{break-inside:avoid}}
+.cattabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px;margin-bottom:6px;scrollbar-width:none}
+.cattabs button{flex:none;border:1.5px solid var(--line);background:var(--card);border-radius:99px;padding:10px 16px;font-weight:700;min-height:44px}
+.cattabs button.on{background:var(--ink);color:#fff;border-color:var(--ink)}
+.rh{font-size:18px;margin:20px 0 10px}.rh small{font-family:Figtree;font-weight:500;color:var(--soft);font-size:14px;margin-left:6px}
+.opt.radio .rdot{width:22px;height:22px;border-radius:50%;border:2px solid #c9c4d6;flex:none}
+.opt.radio.sel .rdot{border:7px solid var(--vio)}
+.messgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.mess{border:1.5px solid var(--line);background:var(--card);border-radius:18px;padding:14px 10px;font-weight:600;display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;min-height:92px;justify-content:center}
+.mess span{font-size:28px}.mess.sel{border-color:var(--vio);background:var(--vio2);box-shadow:0 3px 0 var(--vio)}
+.iab{background:#fff4d6;border:1.5px solid #f0d48a;color:#5c4300;border-radius:16px;padding:12px 14px;font-size:14.5px;margin-bottom:14px}
+.apprail{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 8px;scroll-snap-type:x proximity;scrollbar-width:none}
+.apprail .chip{flex:none;scroll-snap-align:start}
+.seg{display:flex;background:#ece9f3;border-radius:16px;padding:4px;gap:4px;margin:8px 0 14px}
+.seg button{flex:1;border:0;background:transparent;border-radius:12px;padding:10px 6px;font-weight:600;color:var(--soft);min-height:44px}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 2px 6px rgba(0,0,0,.08)}
+.seg.small{margin:0 0 12px}.seg.small button{min-height:38px;padding:6px}
+.drop .dropic{display:grid;place-items:center;width:58px;height:58px;border-radius:50%;background:var(--mint);font-size:26px;margin:0 auto}
+.howto2{margin-top:14px}
+.howgrid{display:grid;grid-template-columns:120px minmax(0,1fr);gap:14px;align-items:start}
+.phone{border:4px solid var(--ink);border-radius:20px;height:210px;padding:8px 7px;display:flex;flex-direction:column;gap:7px;background:#fff;position:relative}
+.ph-top{display:flex;align-items:center;gap:5px;font-size:10px;border-bottom:1px solid var(--line);padding-bottom:5px}.ph-top i{width:14px;height:14px;border-radius:50%;background:#d9d5e6}
+.ph-rows{display:flex;flex-direction:column;gap:5px}.ph-rows i{height:10px;width:70%;border-radius:6px;background:#ebe9f2}.ph-rows i.r{margin-left:auto;width:55%;background:#cfdcff}
+.ph-btn{margin-top:auto;border:2px solid var(--bad);color:var(--bad);border-radius:9px;font-size:10.5px;font-weight:700;text-align:center;padding:5px 4px;animation:pulse 1.2s ease-in-out infinite}
+.ph-ico{margin:auto;font-size:30px;animation:pulse 1.2s ease-in-out infinite}
+.ph-dots{display:flex;gap:3px;justify-content:center}.ph-dots i{width:14px;height:3px;border-radius:2px;background:#d9d5e6}.ph-dots i.on{background:var(--ok)}
+@keyframes pulse{50%{transform:scale(1.06)}}
+@media (prefers-reduced-motion:reduce){.ph-btn,.ph-ico{animation:none}}
+.hsteps{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:4px}
+.hsteps li{display:flex;gap:9px;padding:8px 10px;border-radius:12px;font-size:15px;color:var(--soft);cursor:pointer}
+.hsteps li .n{width:22px;height:22px;border-radius:50%;border:1.5px solid #c9c4d6;display:grid;place-items:center;font-size:12px;font-weight:700;flex:none}
+.hsteps li.on{background:#e9faf3;color:var(--ink);font-weight:600}.hsteps li.on .n{background:var(--ok);border-color:var(--ok);color:#fff}
+@media(max-width:380px){.howgrid{grid-template-columns:1fr}.phone{height:150px;width:120px}}
+.people2{display:grid;gap:10px}
+.pcard{display:flex;gap:10px;align-items:center;background:var(--card);border:1.5px solid var(--line);border-radius:18px;padding:10px 12px;flex-wrap:wrap}
+.pcard.me{border-color:#9fb7ff;background:#f4f7ff}.pcard .ini{width:42px;height:42px;font-size:17px}
+.pcard input.t{min-height:44px;padding:9px 12px}
+.leftit{background:var(--card);border:1.5px solid var(--line);border-radius:var(--r);padding:14px 16px;margin:14px 0}
+.leftit .lab,.hero2 .lab{font-size:12px;font-weight:700;letter-spacing:.04em;color:#c2185b;margin-bottom:6px}
+.hero2{background:#0f6b4f;color:#fff;border-radius:var(--r);padding:18px;margin:16px 0}
+.hero2 .lab{color:#b8f0d8}.big2{font-family:"Familjen Grotesk";font-size:clamp(20px,5.4vw,26px);font-weight:700;line-height:1.25;margin:2px 0 10px}
+.glance{background:var(--ink);color:#fff;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;text-align:center}
+.glance small{opacity:.75}.glance .num{color:#fff0b3}
+.starts{display:grid;grid-template-columns:repeat(auto-fit,minmax(90px,1fr));gap:10px;text-align:center}
+.flags{background:#f3efe6}
+.notes{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.note2{border-radius:6px 16px 16px 16px;padding:12px;font-size:14.5px;box-shadow:0 2px 0 rgba(0,0,0,.06);transform:rotate(-.6deg)}
+.note2:nth-child(even){transform:rotate(.7deg)}
+.note2 .nt{font-family:"Familjen Grotesk";font-weight:700;font-size:16px;margin-bottom:4px}
+.note2.yellow{background:#ffefa6}.note2.pink{background:#ffd5de}.note2.blue{background:#d7e6ff}.note2.mint{background:#c8f2e1}.note2.lilac{background:#e2dbff}
+table.habits{border-collapse:collapse;width:100%;font-size:14.5px}
+table.habits th,table.habits td{padding:8px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap}
+table.habits th:first-child,table.habits td:first-child{text-align:left;white-space:normal;color:var(--soft)}
+.goalchips{margin-top:8px}.goalchips .chip{font-size:14px;min-height:38px;padding:7px 13px}
+.foot{border-top:1px solid var(--line);margin-top:30px}.foot .fin{max-width:640px;margin:0 auto;padding:20px 18px 40px}
+.foot nav{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:10px}.foot nav a{color:var(--ink);font-weight:600;text-decoration:none;min-height:32px;display:inline-flex;align-items:center}
+.legal h1{font-size:clamp(32px,8vw,42px)}.legal .upd{color:var(--soft);font-size:13px;font-weight:700;letter-spacing:.04em;margin:6px 0 10px;text-transform:uppercase}
+.legal h2{font-size:26px;margin:30px 0 4px;padding-top:12px;border-top:2px solid var(--ink)}
+.legal h3{font-size:19px;margin:20px 0 4px}.legal p,.legal li{font-size:16px;line-height:1.65}.legal ul{padding-left:20px}
 details.raw summary{cursor:pointer;color:var(--soft);font-size:14px;margin-top:10px}
 @media(max-width:420px){.hbar{grid-template-columns:4.6em minmax(0,1fr) 2.8em}.words{font-size:17px}}
 </style>
@@ -306,39 +364,32 @@ details.raw summary{cursor:pointer;color:var(--soft);font-size:14px;margin-top:1
 <section class="screen" data-s="type">
   <h2>What kind of chat is this?</h2>
   <p class="sub">It changes how the conversation gets read.</p>
-  <div id="typeOpts"></div>
+  <div class="cattabs" id="catTabs" role="tablist"></div>
+  <div id="catPane"></div>
+  <button class="btn" id="typeNext" disabled>Continue →</button>
 </section>
 
-<!-- STEP 2: app -->
-<section class="screen" data-s="app">
-  <h2>Where's the chat from?</h2>
-  <p class="sub">Helps the reader know which side is you and how dates look.</p>
-  <div class="chips" id="appOpts"></div>
-  <button class="btn" id="appNext" disabled>Continue →</button>
-</section>
-
-<!-- STEP 3: upload -->
+<!-- STEP 2: upload -->
 <section class="screen" data-s="upload">
-  <h2>Upload your screenshots</h2>
-  <p class="sub">Screenshot the chat as you scroll, letting each one overlap the last a little. Any order works: ReadTheRoom lines them up, removes the repeats and builds one continuous thread.</p>
-  <label class="drop" id="drop">
-    <input type="file" id="fileIn" accept="image/*" multiple hidden>
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="2" width="14" height="20" rx="2.5"/><path d="M9 7h6M9 11h4M11 15h4"/></svg>
-    <b>Choose screenshots</b>
-    <small>Select them all at once · up to 80</small>
+  <h2 id="upTitle">Hand over the chat</h2>
+  <p class="sub" id="upSub">Pick the app it's from, then how you want to share it.</p>
+  <div class="iab" id="iabTip" hidden>Opening this from Instagram, Facebook or another app? Tap <b>⋯</b> → <b>Open in browser</b> (Chrome or Safari). In-app browsers can't always pick files, and they forget your saved reads.</div>
+  <div class="apprail" id="appOpts" role="tablist"></div>
+  <div class="seg" id="modeOpts" hidden></div>
+  <label class="drop" id="drop" hidden>
+    <input type="file" id="fileIn" multiple hidden>
+    <span class="dropic">💬</span>
+    <b id="dropTitle">Choose screenshots</b>
+    <small id="dropSub">Select them all at once</small>
   </label>
   <div id="fileInfo"></div>
-  <details class="card" style="margin-top:14px">
-    <summary style="font-weight:600;cursor:pointer">How to take good screenshots</summary>
-    <ol style="margin:10px 0 0;padding-left:20px;color:var(--soft)">
-      <li>Open the chat and scroll to where you want the read to start.</li>
-      <li>Take a screenshot, scroll about half a screen, take another. Keep a few messages overlapping each time.</li>
-      <li>Make sure the date separators (like “Tuesday, Oct 20”) show up as you go, so the timeline works.</li>
-      <li>Select all the screenshots here in one go. Order doesn't matter.</li>
-    </ol>
-  </details>
-  <div class="note"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span>Your screenshots go only to the AI provider you chose, straight from this browser.</span></div>
-  <button class="btn" id="uploadNext" disabled>Read them →</button>
+  <div class="card howto2" id="howBox" hidden>
+    <div class="seg small" id="osOpts"><button type="button" data-os="iphone" class="on">iPhone</button><button type="button" data-os="android">Android</button></div>
+    <div class="howgrid"><div class="phone" id="howPhone"></div><ol class="hsteps" id="howSteps"></ol></div>
+    <p class="hint" id="howNote" style="margin:10px 0 0"></p>
+  </div>
+  <div class="note"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg><span id="privNote">Files are opened in this browser. Only what's needed goes to the AI provider you chose.</span></div>
+  <button class="btn" id="uploadNext" disabled>Read it →</button>
 </section>
 
 <!-- PROCESSING -->
@@ -349,36 +400,43 @@ details.raw summary{cursor:pointer;color:var(--soft);font-size:14px;margin-top:1
   <div id="procErr"></div>
 </section>
 
-<!-- STEP 4: review -->
+<!-- STEP 3: review -->
 <section class="screen" data-s="review">
   <div class="proc" style="min-height:0;text-align:center;padding:28px 18px">
     <div class="big" id="revCount">0</div>
-    <div style="color:#fff;font-weight:700;font-size:20px;margin:2px 0 12px">messages</div>
+    <div style="color:#fff;font-weight:700;font-size:20px;margin:2px 0 6px">messages</div>
+    <div id="revMeta" style="color:#fff;opacity:.92;font-size:14px;margin-bottom:12px"></div>
     <span class="badge" id="revBadge">Strong signal</span>
   </div>
-  <label class="f" for="contactName">Who are you talking to?</label>
-  <input class="t" id="contactName" placeholder="Their first name" autocomplete="off">
-  <div id="grpInfo"></div>
+  <div id="leftIt"></div>
+  <h3 class="rh">Who's who</h3>
+  <p class="hint" style="margin:0 0 8px">Swap nicknames and emoji for real first names, and tap the one that's you.</p>
+  <div id="peopleBox"></div>
+  <div id="grpWrap" hidden>
+    <label class="f" for="contactName">What should we call this group?</label>
+    <input class="t" id="contactName" placeholder="e.g. Uni crew, Family chat" autocomplete="off">
+  </div>
   <div id="stitchInfo" style="margin-top:16px"></div>
   <div class="row" style="justify-content:space-between;margin:20px 0 8px">
     <b>Check the transcript</b>
-    <div class="row"><button class="chip" id="swapSides" type="button">⇄ Swap sides</button><button class="chip" id="editTx" type="button">Edit</button></div>
+    <div class="row"><button class="chip" id="editTx" type="button">Edit</button></div>
   </div>
   <div class="tx" id="txView"></div>
-  <p class="hint">Blue is you. If sides look flipped, tap Swap. Tap Edit to delete misread lines.</p>
+  <p class="hint">Blue is you. Tap Edit to delete misread lines.</p>
   <button class="btn" id="reviewNext">Looks right →</button>
 </section>
 
-<!-- STEP 5: context -->
+<!-- STEP 4: context -->
 <section class="screen" data-s="context">
   <h2>Last bit of context</h2>
   <p class="sub">All optional, but it makes the read sharper.</p>
   <label class="f" for="myName">Your first name</label>
   <input class="t" id="myName" placeholder="So the report can talk to you" autocomplete="given-name">
   <label class="f" for="goal">What do you want to know?</label>
-  <textarea class="t" id="goal" placeholder="e.g. Is she actually into me? Did I do something in November? Should I ask her out properly?"></textarea>
+  <textarea class="t" id="goal" placeholder="Ask anything, or tap a suggestion below."></textarea>
+  <div class="chips goalchips" id="goalChips"></div>
   <label class="f" for="extra">Anything the chat doesn't show?</label>
-  <textarea class="t" id="extra" placeholder="e.g. We've been on 6 dates. We met at work. She just got out of a relationship."></textarea>
+  <textarea class="t" id="extra" placeholder="e.g. We've been on 6 dates. We met at work. They just got out of a relationship."></textarea>
   <label class="f" for="lang">Report language</label>
   <select class="t" id="lang"></select>
   <div class="card pbcard" id="pbWrap">
@@ -395,10 +453,78 @@ details.raw summary{cursor:pointer;color:var(--soft);font-size:14px;margin-top:1
 <section class="screen" data-s="quiz"><div id="quizView"></div></section>
 <section class="screen" data-s="practice"><div id="practiceView"></div></section>
 
+<!-- PRIVACY & TERMS -->
+<section class="screen" data-s="legal">
+  <article class="legal">
+    <h1>Privacy &amp; Terms</h1>
+    <p class="upd">Last updated 11 December 2026</p>
+    <nav class="row" style="gap:8px;margin:6px 0 4px"><a class="chip" href="#privacy" data-jump="lp">Privacy</a><a class="chip" href="#terms" data-jump="lt">Terms</a></nav>
+    <h2 id="lp">Privacy</h2>
+    <h3>The short version</h3>
+    <p>ReadTheRoom has no servers, no accounts and no database. We don't collect, store, see, share or sell anything you put into it. Your chats, reports and settings live in your own browser, and the only place your chat goes is the AI provider you pick, straight from your device.</p>
+    <h3>Who runs it</h3>
+    <p>ReadTheRoom is an independent project published as a static web page. There's no company behind it holding your data, which is also why there's no contact address here: there is nothing we could look up, correct or delete for you. You're in full control of your data in the app itself (see “Your choices” below).</p>
+    <h3>What stays on your device</h3>
+    <ul>
+      <li>The screenshots, screen recordings and export files you choose are opened in your browser. Screen recordings are turned into still frames on your device, and export files are read entirely on your device.</li>
+      <li>Your reads, reports, follow-up questions, playbook, course progress, test score, settings and API key are saved in your browser's local storage on this device only. They never reach us.</li>
+      <li>Backup files you download are yours, stored wherever you save them.</li>
+    </ul>
+    <h3>What goes to your AI provider</h3>
+    <p>To read screenshots and write reports, the app sends the images (or frames), the transcript and any context you typed directly from your browser to the AI provider you chose in settings, using your own API key. That provider handles it under its own terms and privacy policy, for example Anthropic (Claude), OpenAI (ChatGPT), xAI (Grok), Google (Gemini) or OpenRouter. Check their policies, including whether they use API data for training. Export files are read without AI, so their contents only go to the provider when you ask for a report.</p>
+    <h3>What we don't do</h3>
+    <ul>
+      <li>No cookies, analytics, ad pixels, trackers or session recordings.</li>
+      <li>No emails, sign-in codes or accounts.</li>
+      <li>No selling, renting or sharing of anything, with anyone.</li>
+      <li>We never rate or score anyone's looks.</li>
+    </ul>
+    <h3>Services the page loads</h3>
+    <p>The page itself is hosted on GitHub Pages, and its fonts come from Google Fonts. When you download a PDF, two open-source PDF tools are loaded from cdnjs (Cloudflare). Like any website, these services receive basic technical information such as your IP address when your browser loads files from them, under their own privacy policies. None of them receive your chats.</p>
+    <h3>Other people in your chats</h3>
+    <p>Chats include other people's words. Only upload conversations you're part of, keep reports to yourself, and think about how the other person would feel. Don't use ReadTheRoom on chats you got without permission.</p>
+    <h3>How long it's kept</h3>
+    <p>Everything stays in your browser until you delete it. Clearing your browser's site data removes it all for good, which is why the app offers backup files.</p>
+    <h3>Your choices</h3>
+    <ul>
+      <li>Delete any read from the bottom of its report.</li>
+      <li>Untick “Remember my key” in settings to keep your API key only for the current session.</li>
+      <li>Clear this site's data in your browser settings to remove everything at once.</li>
+    </ul>
+    <h3>Age</h3>
+    <p>ReadTheRoom is for people aged 18 and over.</p>
+    <h2 id="lt">Terms</h2>
+    <h3>Using ReadTheRoom</h3>
+    <p>By using ReadTheRoom you agree to these terms. It's free, provided as is, with no warranty of any kind, and it may change or stop at any time.</p>
+    <h3>It's a second opinion, not the truth</h3>
+    <p>Reports, verdicts, scores, practice chats and suggested messages are AI guesses based on a slice of a conversation. They can be wrong, and they are not facts about anyone's feelings or intentions. They're not professional, medical, psychological or legal advice. You decide what you send and do, and you're responsible for it.</p>
+    <h3>Use it kindly</h3>
+    <ul>
+      <li>Don't use it to harass, manipulate, deceive, pressure, stalk or monitor anyone.</li>
+      <li>Only upload chats you're part of or have the right to share, and respect other people's privacy.</li>
+      <li>Don't upload anything illegal, or anything involving minors in a sexual or exploitative way.</li>
+    </ul>
+    <h3>Your AI provider</h3>
+    <p>You use your own API key and account with your chosen AI provider. You're responsible for keeping the key safe, for any charges, and for following that provider's terms.</p>
+    <h3>Liability</h3>
+    <p>To the fullest extent the law allows, ReadTheRoom and the people who make it aren't liable for any loss or harm that comes from using it, including decisions made based on a report, lost data, or charges from your AI provider.</p>
+    <h3>Changes</h3>
+    <p>These terms and this privacy notice may be updated. The version on this page applies from the date shown at the top.</p>
+  </article>
+</section>
+
 <!-- REPORT -->
 <section class="screen" data-s="report"><div id="reportView"></div></section>
 
 </main>
+<footer class="foot">
+  <div class="fin">
+    <span class="logo" style="font-size:17px"><span>Read<b>The</b>Room</span></span>
+    <nav><a href="#" data-home>Home</a><a href="#" data-course>Course</a><a href="#" data-howto>Get an API key</a><a href="#" data-legal>Privacy &amp; Terms</a></nav>
+    <p class="hint" style="margin:8px 0 0">No servers, no tracking. Your chats stay in your browser.</p>
+  </div>
+</footer>
+
 
 <!-- SETTINGS -->
 <div class="modal" id="settings" role="dialog" aria-modal="true" aria-labelledby="setTitle">
@@ -540,7 +666,7 @@ const saveChats=()=>{if(!store.set('rtr.chats',chats)){/* trim old reports if qu
 const apiKey=()=>settings.remember?settings.key:sessionKey;
 
 /* ---------------- navigation ---------------- */
-const STEPS=['type','app','upload','review','context'];
+const STEPS=['type','upload','review','context'];
 let cur='home',hist=[];
 function show(s,push=true){
   if(push&&cur!==s)hist.push(cur);
@@ -557,45 +683,157 @@ $('#goHome').onclick=()=>{hist=[];renderHome();show('home',false)};
 function renderHome(){
   const el=$('#homeList');
   if(!chats.length){el.innerHTML='<p class="hint" style="text-align:center">Have a backup file? <a href="#" data-restore>Restore your reads</a></p>';return}
-  el.innerHTML='<div class="row" style="justify-content:space-between;margin-bottom:12px"><h2 style="font-size:22px">Your reads</h2><div class="row"><button class="chip" type="button" data-backup>⬇ Backup</button><button class="chip" type="button" data-restore>⬆ Restore</button></div></div><div class="list">'+chats.slice().sort((a,b)=>b.updated-a.updated).map(c=>`<button class="item" data-id="${esc(c.id)}"><span class="ini">${esc((c.contact||'?').trim().charAt(0).toUpperCase()||'?')}</span><span style="flex:1"><b>${esc(c.title||(`You & ${c.contact||'them'}`))}</b><small>${esc(c.contact||'Chat')} · ${c.msgs.length} messages · ${c.reports.length} report${c.reports.length===1?'':'s'}</small></span><span aria-hidden="true">›</span></button>`).join('')+'</div>';
+  el.innerHTML='<div class="row" style="justify-content:space-between;margin-bottom:12px"><h2 style="font-size:22px">Your reads</h2><div class="row"><button class="chip" type="button" data-backup>⬇ Backup</button><button class="chip" type="button" data-restore>⬆ Restore</button></div></div><div class="list">'+chats.slice().sort((a,b)=>b.updated-a.updated).map(c=>`<button class="item" data-id="${esc(c.id)}"><span class="ini">${esc((c.contact||'?').trim().charAt(0).toUpperCase()||'?')}</span><span style="flex:1"><b>${esc(c.title||(`You & ${c.contact||'them'}`))}</b><small>${c.kind==='profile'?`Openers for ${esc(c.contact||'them')} · from their profile`:`${esc(c.contact||'Chat')} · ${c.msgs.length} messages · ${c.reports.length} report${c.reports.length===1?'':'s'}`}</small></span><span aria-hidden="true">›</span></button>`).join('')+'</div>';
   el.querySelectorAll('.item').forEach(b=>b.onclick=()=>{const c=chats.find(x=>x.id===b.dataset.id);if(c)openChat(c)});
 }
 $('#startNew').onclick=()=>{
   if(!apiKey()&&settings.provider!=='mock'){openSettings('Add your AI key first. It takes a minute.');return}
-  flow={id:uid(),type:null,app:null,files:[],msgs:[],contact:'',source:null};
-  $$('#typeOpts .opt').forEach(o=>o.classList.remove('sel'));$$('#appOpts .chip').forEach(o=>o.classList.remove('sel'));
-  $('#appNext').disabled=true;$('#fileInfo').innerHTML='';$('#uploadNext').disabled=true;$('#fileIn').value='';
+  flow={id:uid(),cat:'dating',type:null,app:null,files:[],msgs:[],contact:'',source:null,os:/android/i.test(navigator.userAgent)?'android':'iphone'};
+  $('#fileInfo').innerHTML='';$('#uploadNext').disabled=true;$('#fileIn').value='';
   ['goal','extra'].forEach(i=>$('#'+i).value='');
-  show('type');
+  renderCat();show('type');
 };
 
-/* ---------------- step 1/2 ---------------- */
-$('#typeOpts').innerHTML=TYPES.map(t=>`<button class="opt" data-id="${t.id}"><span class="ic" style="background:${t.bg}">${t.e}</span><span><b>${t.t}</b><small>${t.s}</small></span></button>`).join('');
-$$('#typeOpts .opt').forEach(b=>b.onclick=()=>{flow.type=b.dataset.id;$$('#typeOpts .opt').forEach(o=>o.classList.toggle('sel',o===b));setTimeout(()=>show('app'),140)});
-$('#appOpts').innerHTML=APPS.map(a=>`<button class="chip" data-a="${esc(a)}">${esc(a)}</button>`).join('');
-$$('#appOpts .chip').forEach(b=>b.onclick=()=>{flow.app=b.dataset.a;$$('#appOpts .chip').forEach(o=>o.classList.toggle('sel',o===b));$('#appNext').disabled=false});
-$('#appNext').onclick=()=>show('upload');
-
-/* ---------------- step 3: screenshots ---------------- */
+/* ---------------- step 1: what kind of chat ---------------- */
+const CATS=[
+ {id:'dating',t:'Dating',e:'💌'},{id:'friends',t:'Friends',e:'🫶'},{id:'family',t:'Family',e:'🏠'},{id:'work',t:'Work',e:'📋'},{id:'other',t:'Other',e:'🤷'}];
+const DATING_STAGES=[
+ {id:'talking',e:'💬',t:'We\'re already talking',s:'Going well, gone dry, or gone quiet'},
+ {id:'new',e:'😍',t:'I haven\'t texted them yet',s:'Matched, followed, or just got their number'}];
+const MESSES={
+ talking:[['🥱','The dry chat'],['👀','Left on read'],['🤭','The "haha" loop'],['❤️','Asking them out'],['👻','The ghost'],['⏳','The 2am text'],['🤔','Are they into me?'],['🔍','Just read it']],
+ new:[['😍','Their profile, my opener'],['👋','The first message']]};
+const SUBTYPES={
+ friends:{q:'One friend or a group?',opts:[['friend','🫶','One friend','Best friend, old friend, work bestie'],['friends','😂','A friends group','Group chat, trip chat, team']],sit:['Drifting apart','Left out of plans','After a fight','Getting closer','Just read it']},
+ family:{q:'Who\'s in it?',opts:[['family','👤','One family member','Parent, sibling, cousin'],['family','🏠','A family group','The family group chat']],sit:['Clearing the air','Setting a boundary','Reconnecting','Just read it']},
+ work:{q:'Who is it with?',opts:[['work','🧑‍💼','My boss','Manager, lead, owner'],['work','🤝','A colleague','Teammate, coworker'],['work','💼','A client','Customer, contractor']],sit:['Getting a yes','Tension or conflict','Setting expectations','Just read it']},
+ other:{q:'Who is it with?',opts:[['other','🏡','Roommate or neighbour',''],['other','🛒','A buyer or seller',''],['other','🤷','Someone else','']],sit:['What\'s going on here?','How should I reply?','Just read it']}};
+function renderCat(){
+  const cat=flow.cat||'dating';
+  $('#catTabs').innerHTML=CATS.map(c=>`<button type="button" role="tab" class="${c.id===cat?'on':''}" data-cat="${c.id}">${c.e} ${c.t}</button>`).join('');
+  $$('#catTabs [data-cat]').forEach(b=>b.onclick=()=>{flow.cat=b.dataset.cat;flow.type=null;flow.stage=null;flow.mess=null;flow.sub=null;flow.mode=null;renderCat()});
+  let h='';
+  if(cat==='dating'){
+    h+=`<h3 class="rh">Where are you with them?</h3>`+DATING_STAGES.map(s=>`<button class="opt radio${flow.stage===s.id?' sel':''}" data-stage="${s.id}"><span class="ic" style="background:${s.id==='new'?'#ffd5de':'#c8f2e1'}">${s.e}</span><span style="flex:1"><b>${s.t}</b><small>${s.s}</small></span><span class="rdot"></span></button>`).join('');
+    if(flow.stage)h+=`<h3 class="rh">${flow.stage==='new'?'What do you need?':'Which mess are we fixing?'} <small>optional</small></h3><div class="messgrid">${MESSES[flow.stage].map(([e,t])=>`<button type="button" class="mess${flow.mess===t?' sel':''}" data-mess="${esc(t)}"><span>${e}</span>${esc(t)}</button>`).join('')}</div>`;
+    if(flow.stage==='new')h+=`<p class="hint">You'll upload screenshots of their dating profile, and get openers written from what's actually on it.</p>`;
+  }else{
+    const S=SUBTYPES[cat];
+    h+=`<h3 class="rh">${S.q}</h3>`+S.opts.map((o,i)=>`<button class="opt radio${flow.sub===i?' sel':''}" data-sub="${i}"><span class="ic" style="background:var(--vio2)">${o[1]}</span><span style="flex:1"><b>${o[2]}</b>${o[3]?`<small>${o[3]}</small>`:''}</span><span class="rdot"></span></button>`).join('');
+    if(flow.sub!=null)h+=`<h3 class="rh">What's going on? <small>optional</small></h3><div class="chips">${S.sit.map(t=>`<button type="button" class="chip${flow.mess===t?' sel':''}" data-mess="${esc(t)}">${esc(t)}</button>`).join('')}</div>`;
+  }
+  $('#catPane').innerHTML=h;
+  $$('#catPane [data-stage]').forEach(b=>b.onclick=()=>{flow.stage=b.dataset.stage;flow.mess=null;flow.type='romantic';flow.mode=flow.stage==='new'?'profile':'chat';renderCat()});
+  $$('#catPane [data-sub]').forEach(b=>b.onclick=()=>{flow.sub=+b.dataset.sub;const o=SUBTYPES[cat].opts[flow.sub];flow.type=o[0];flow.who=o[2];flow.mode='chat';flow.mess=null;renderCat()});
+  $$('#catPane [data-mess]').forEach(b=>b.onclick=()=>{flow.mess=flow.mess===b.dataset.mess?null:b.dataset.mess;renderCat()});
+  $('#typeNext').disabled=!flow.type;
+}
+$('#typeNext').onclick=()=>{flow.app=null;flow.method=null;flow.files=[];renderUpload();show('upload')};
+/* ---------------- step 2: upload ---------------- */
+const APPS2=[
+ {id:'whatsapp',t:'WhatsApp',exp:'whatsapp'},{id:'imessage',t:'iMessage'},{id:'sms',t:'Text messages'},{id:'instagram',t:'Instagram',exp:'meta'},{id:'messenger',t:'Messenger',exp:'meta'},
+ {id:'hinge',t:'Hinge'},{id:'tinder',t:'Tinder'},{id:'bumble',t:'Bumble'},{id:'snapchat',t:'Snapchat'},{id:'telegram',t:'Telegram',exp:'telegram'},{id:'discord',t:'Discord'},{id:'other',t:'Other'}];
+const PROFILE_APPS=['hinge','tinder','bumble','instagram','other'];
+const METHODS={shots:'Screenshots',video:'Screen recording',export:'Export file'};
+const MAX_SHOTS=60,MAX_FRAMES=48;
+const appOf=id=>APPS2.find(a=>a.id===id);
+function shotSteps(app,os){
+  const a=appOf(app)?.t||'the app';
+  return os==='iphone'?[
+    ['Open the chat in '+a+'.','chat'],['Scroll to where you want the read to start.','scroll'],['Press Side + Volume Up to take a screenshot.','shot'],['Scroll about half a screen and take another. Keep a few messages overlapping.','scroll'],['Repeat to the end, then pick them all here at once.','pick']]:[
+    ['Open the chat in '+a+'.','chat'],['Scroll to where you want the read to start.','scroll'],['Press Power + Volume Down to take a screenshot.','shot'],['Scroll about half a screen and take another. Keep a few messages overlapping.','scroll'],['Repeat to the end, then pick them all here at once.','pick']];
+}
+function videoSteps(app,os){
+  const a=appOf(app)?.t||'the app';
+  return os==='iphone'?[
+    ['Swipe down from the top right to open Control Center.','cc'],['Tap Screen Recording (the ⏺ button). Add it in Settings → Control Center if it\'s missing.','rec'],['Open the chat in '+a+' and scroll slowly from the part you care about to the end.','scroll'],['Tap the red pill at the top to stop recording.','stop'],['Pick the recording from Photos here.','pick']]:[
+    ['Swipe down twice from the top to open Quick Settings.','cc'],['Tap Screen record, then Start.','rec'],['Open the chat in '+a+' and scroll slowly from the part you care about to the end.','scroll'],['Tap the stop notification to end the recording.','stop'],['Pick the recording from your gallery here.','pick']];
+}
+function exportSteps(kind,os){
+  if(kind==='whatsapp')return os==='iphone'?[
+    ['Open the chat.','chat'],['Tap the name at the top.','name'],['Scroll down and tap Export Chat.','Export Chat'],['Choose Without Media.','Without Media'],['Tap Save to Files, then pick that .zip file here.','Save to Files']]:[
+    ['Open the chat.','chat'],['Tap the three dots ⋮ at the top right.','⋮'],['Tap More, then Export chat.','Export chat'],['Choose Without media.','Without media'],['Save it to Files or Drive, then pick that .txt or .zip file here.','Save']];
+  if(kind==='meta')return[
+    ['Open Accounts Center (in Instagram or Facebook settings).','Accounts Center'],['Tap Your information and permissions → Download your information.','Download your information'],['Choose Some of your information → Messages, then Download to device.','Messages'],['Set Format to JSON, pick a date range, and create the files.','JSON'],['When it\'s ready (can take a while), download the .zip and pick it here. You\'ll choose the chat next.','pick']];
+  if(kind==='telegram')return[
+    ['Open Telegram Desktop on a computer (the phone app can\'t export).','Telegram Desktop'],['Open the chat and click ⋮ → Export chat history.','Export chat history'],['Untick photos and videos, set Format to Machine-readable JSON.','JSON'],['Click Export, then send result.json to your phone or open this site on the computer.','result.json'],['Pick result.json here.','pick']];
+  return [];
+}
+function howFor(){
+  const app=flow.app,m=flow.method,os=flow.os||'iphone',A=appOf(app);
+  if(flow.mode==='profile')return {steps:[['Open their profile in '+(A?.t||'the app')+'.','profile'],['Screenshot each part: photos with captions, prompts and answers, bio, basics like job or hometown.','shot'],['Pick all the screenshots here at once.','pick']],note:'Only what\'s written on the profile is used. ReadTheRoom never rates anyone\'s looks.'};
+  if(m==='video')return {steps:videoSteps(app,os),note:'Scroll at a steady pace and pause briefly on each screen. 20–90 seconds is ideal. Long recordings are cut at '+MAX_FRAMES+' frames.'};
+  if(m==='export'){const k=A.exp;return {steps:exportSteps(k,os),note:k==='whatsapp'?'Group chats export the same way, from the group\'s info screen.':k==='meta'?'If a Messenger chat is end-to-end encrypted, it may not be in the download. Use screenshots or a recording for that one. Menu names change often.':'Group chats export the same way.',noOs:k!=='whatsapp'}}
+  return {steps:shotSteps(app,os),note:'Make sure date lines like “Tuesday, Oct 20” show up as you scroll, so the timeline works. Order doesn\'t matter.'};
+}
+let howTimer=null;
+function renderHow(){
+  const H=howFor(),box=$('#howBox');box.hidden=!flow.app||(!flow.method&&flow.mode!=='profile');if(box.hidden)return;
+  $('#osOpts').hidden=!!H.noOs;$$('#osOpts [data-os]').forEach(b=>b.classList.toggle('on',b.dataset.os===(flow.os||'iphone')));
+  $('#howSteps').innerHTML=H.steps.map((s,i)=>`<li data-i="${i}"><span class="n">${i+1}</span><span>${esc(s[0])}</span></li>`).join('');
+  $('#howNote').textContent=H.note||'';
+  let i=0;const tick=()=>{const li=$$('#howSteps li');if(!li.length)return;li.forEach((x,k)=>x.classList.toggle('on',k===i));const ui=H.steps[i][1];
+    $('#howPhone').innerHTML=`<div class="ph-top"><i></i><b>${esc(flow.mode==='profile'?'Profile':appOf(flow.app)?.t||'')}</b></div><div class="ph-rows"><i></i><i class="r"></i><i></i><i class="r"></i></div>${ui&&!/^(chat|scroll|shot|pick|stop|rec|cc|profile|name)$/.test(ui)?`<div class="ph-btn">${esc(ui)}</div>`:`<div class="ph-ico">${{chat:'💬',scroll:'↕️',shot:'📸',pick:'✅',stop:'⏹',rec:'⏺',cc:'🎛️',profile:'👤',name:'👆'}[ui]||'💬'}</div>`}<div class="ph-dots">${H.steps.map((_,k)=>`<i class="${k===i?'on':''}"></i>`).join('')}</div>`;
+    i=(i+1)%H.steps.length};
+  clearInterval(howTimer);tick();howTimer=setInterval(()=>{if(cur!=='upload'){clearInterval(howTimer);return}tick()},2400);
+  $$('#howSteps li').forEach(li=>li.onclick=()=>{i=+li.dataset.i;tick();clearInterval(howTimer);howTimer=setInterval(tick,2400)});
+}
+$$('#osOpts [data-os]').forEach(b=>b.onclick=()=>{flow.os=b.dataset.os;renderHow()});
+function renderUpload(){
+  const prof=flow.mode==='profile';
+  $('#upTitle').textContent=prof?'Show me their profile':'Hand over the chat';
+  $('#upSub').textContent=prof?'Pick the app, then screenshot their profile.':'Pick the app it\'s from, then how you want to share it.';
+  const apps=prof?APPS2.filter(a=>PROFILE_APPS.includes(a.id)):APPS2;
+  $('#appOpts').innerHTML=apps.map(a=>`<button type="button" class="chip${flow.app===a.id?' sel':''}" data-app="${a.id}">${esc(a.t)}</button>`).join('');
+  $$('#appOpts [data-app]').forEach(b=>b.onclick=()=>{flow.app=b.dataset.app;flow.method=prof?'shots':(flow.method&&(flow.method!=='export'||appOf(flow.app).exp)?flow.method:'shots');flow.files=[];flow.exported=null;$('#fileInfo').innerHTML='';renderUpload()});
+  const A=appOf(flow.app);
+  $('#modeOpts').hidden=!A||prof;
+  if(A&&!prof){const ms=['shots','video'].concat(A.exp?['export']:[]);
+    $('#modeOpts').innerHTML=ms.map(m=>`<button type="button" class="${flow.method===m?'on':''}" data-m="${m}">${METHODS[m]}</button>`).join('');
+    $$('#modeOpts [data-m]').forEach(b=>b.onclick=()=>{flow.method=b.dataset.m;flow.files=[];flow.exported=null;$('#fileInfo').innerHTML='';renderUpload()})}
+  const m=flow.method;$('#drop').hidden=!A;
+  const fi=$('#fileIn');
+  if(m==='video'){fi.accept='video/*';fi.multiple=false;$('#dropTitle').textContent='Choose a screen recording';$('#dropSub').textContent=`From ${A?.t||'the chat'} · we pull up to ${MAX_FRAMES} frames`}
+  else if(m==='export'){fi.accept=A?.exp==='whatsapp'?'.txt,.zip,text/plain,application/zip':'.json,.zip,application/json,application/zip';fi.multiple=true;$('#dropTitle').textContent='Choose the export file';$('#dropSub').textContent=A?.exp==='whatsapp'?'ZIP or TXT from WhatsApp':A?.exp==='meta'?'The .zip from Meta, or a message_1.json':'result.json from Telegram Desktop'}
+  else{fi.accept='image/*';fi.multiple=true;$('#dropTitle').textContent=prof?'Choose profile screenshots':'Choose screenshots';$('#dropSub').textContent=`Up to ${MAX_SHOTS}, all at once`}
+  $('#privNote').textContent=m==='export'?'Export files are read entirely in this browser. No AI is needed to read them, so this is free and the most accurate option.':m==='video'?'Your video stays in this browser. Only still frames go to the AI provider you chose.':'Your screenshots go only to the AI provider you chose, straight from this browser.';
+  $('#uploadNext').disabled=!readyToRead();renderHow();
+}
+function readyToRead(){return !!(flow.app&&(flow.method==='export'?flow.exported&&flow.exported.msgs?.length:flow.files.length))}
 const drop=$('#drop');
 ['dragenter','dragover'].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.add('hot')}));
 ['dragleave','drop'].forEach(e=>drop.addEventListener(e,ev=>{ev.preventDefault();drop.classList.remove('hot')}));
 drop.addEventListener('drop',ev=>setFiles([...ev.dataTransfer.files]));
 $('#fileIn').onchange=e=>setFiles([...e.target.files]);
-const MAX_SHOTS=80;
-function setFiles(fs){
-  let imgs=fs.filter(f=>f.type.startsWith('image/')||/\.(png|jpe?g|webp|heic|heif)$/i.test(f.name));
-  // upload order: by time taken, then by name
-  imgs.sort((a,b)=>(a.lastModified-b.lastModified)||a.name.localeCompare(b.name,undefined,{numeric:true}));
-  let msg,ok=imgs.length>0;
-  if(!ok)msg='Those don\'t look like screenshots. Choose image files (PNG or JPG).';
-  else{if(imgs.length>MAX_SHOTS){imgs=imgs.slice(0,MAX_SHOTS)}msg=`🖼️ ${imgs.length} screenshot${imgs.length>1?'s':''} ready${fs.length>imgs.length?` (skipped ${fs.length-imgs.length} other file${fs.length-imgs.length>1?'s':''})`:''}`}
-  flow.files=ok?imgs:[];
-  $('#fileInfo').innerHTML=`<div class="${ok?'okmsg':'err'}">${esc(msg)}</div>`+(ok?`<div class="thumbs">${imgs.slice(0,24).map(()=>'<i></i>').join('')}</div>`:'');
-  if(ok)$$('#fileInfo .thumbs i').forEach((el,i)=>{const u=URL.createObjectURL(imgs[i]);el.style.backgroundImage=`url("${u}")`});
-  $('#uploadNext').disabled=!ok;
+async function setFiles(fs){
+  const info=$('#fileInfo'),m=flow.method;let ok=false,msg='';
+  if(m==='video'){
+    const v=fs.find(f=>f.type.startsWith('video/')||/\.(mp4|mov|webm|m4v|3gp|mkv)$/i.test(f.name));
+    if(v){flow.files=[v];ok=true;msg=`🎬 ${v.name} · ${(v.size/1e6).toFixed(1)} MB`}else msg='That isn\'t a video. Pick your screen recording.';
+  }else if(m==='export'){
+    info.innerHTML='<div class="okmsg">Opening the file…</div>';
+    try{const r=await readExport(fs,appOf(flow.app).exp);
+      if(r.threads.length>1){flow.exported=null;info.innerHTML=`<div class="card" style="margin-top:12px"><label class="f" for="threadPick" style="margin-top:0">This export has ${r.threads.length} chats. Which one?</label><select class="t" id="threadPick"><option value="">Choose a chat…</option>${r.threads.map((t,i)=>`<option value="${i}">${esc(t.title)} · ${t.msgs.length} messages</option>`).join('')}</select></div>`;
+        $('#threadPick').onchange=e=>{const t=r.threads[+e.target.value];flow.exported=t||null;$('#uploadNext').disabled=!readyToRead()};$('#uploadNext').disabled=true;return}
+      flow.exported=r.threads[0]||null;ok=!!(flow.exported&&flow.exported.msgs.length);msg=ok?`📄 Found ${flow.exported.msgs.length} messages with ${flow.exported.people.length} people`:"Couldn't find any messages in that file."}
+    catch(e){msg=e.message}
+  }else{
+    let imgs=fs.filter(f=>f.type.startsWith('image/')||/\.(png|jpe?g|webp|heic|heif)$/i.test(f.name));
+    imgs.sort((a,b)=>(a.lastModified-b.lastModified)||a.name.localeCompare(b.name,undefined,{numeric:true}));
+    ok=imgs.length>0;
+    if(!ok)msg='Those don\'t look like screenshots. Choose image files (PNG or JPG).';
+    else{if(imgs.length>MAX_SHOTS)imgs=imgs.slice(0,MAX_SHOTS);msg=`🖼️ ${imgs.length} screenshot${imgs.length>1?'s':''} ready${fs.length>imgs.length?` (skipped ${fs.length-imgs.length} file${fs.length-imgs.length>1?'s':''})`:''}`}
+    flow.files=ok?imgs:[];
+  }
+  if(m==='video')flow.files=ok?flow.files:[];
+  info.innerHTML=`<div class="${ok?'okmsg':'err'}">${esc(msg)}${ok?' · <a href="#" id="chgFiles">Change</a>':''}</div>`+(ok&&m!=='export'&&m!=='video'?`<div class="thumbs">${flow.files.slice(0,24).map(()=>'<i></i>').join('')}</div>`:'');
+  if(ok&&m!=='export'&&m!=='video')$$('#fileInfo .thumbs i').forEach((el,i)=>{el.style.backgroundImage=`url("${URL.createObjectURL(flow.files[i])}")`});
+  const cf=$('#chgFiles');if(cf)cf.onclick=e=>{e.preventDefault();$('#fileIn').value='';$('#fileIn').click()};
+  $('#uploadNext').disabled=!readyToRead();
 }
-$('#uploadNext').onclick=()=>runRead();
+$('#uploadNext').onclick=()=>flow.mode==='profile'?runProfile():runRead();
+// in-app browser tip
+if(/FBAN|FBAV|FB_IAB|Instagram|Line\/|Snapchat|musical_ly|TikTok|Twitter|GSA\//i.test(navigator.userAgent))$('#iabTip').hidden=false;
 function blobToB64(b){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>res(String(r.result).split(',')[1]);r.onerror=rej;r.readAsDataURL(b)})}
 async function imageToB64(file){
   let bmp;try{bmp=await createImageBitmap(file)}catch(e){throw new Error(`Couldn't open ${file.name}. If it's a HEIC photo, take a normal screenshot (PNG/JPG) instead.`)}
@@ -709,6 +947,113 @@ async function readShot(file,idx,signal){
   return {idx,name:file.name,items,contact:j.contact&&j.contact!=='null'?String(j.contact):null};
 }
 
+/* ---------------- export files (read locally, no AI) ---------------- */
+async function unzipEntries(file,want){
+  const buf=new Uint8Array(await file.arrayBuffer()),dv=new DataView(buf.buffer);
+  let e=-1;for(let i=buf.length-22;i>=Math.max(0,buf.length-70000);i--){if(dv.getUint32(i,true)===0x06054b50){e=i;break}}
+  if(e<0)throw new Error("That .zip file looks damaged. Try exporting again.");
+  const n=dv.getUint16(e+10,true);let p=dv.getUint32(e+16,true);const out=[];const td=new TextDecoder();
+  for(let k=0;k<n;k++){
+    if(dv.getUint32(p,true)!==0x02014b50)break;
+    const method=dv.getUint16(p+10,true),csize=dv.getUint32(p+20,true),nl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),off=dv.getUint32(p+42,true);
+    const name=td.decode(buf.subarray(p+46,p+46+nl));p+=46+nl+xl+cl;
+    if(!want(name))continue;
+    const lnl=dv.getUint16(off+26,true),lxl=dv.getUint16(off+28,true),start=off+30+lnl+lxl,data=buf.subarray(start,start+csize);
+    let bytes;
+    if(method===0)bytes=data;
+    else if(method===8){if(typeof DecompressionStream==='undefined')throw new Error('This browser can\'t open .zip files. Unzip it first and pick the file inside.');
+      bytes=new Uint8Array(await new Response(new Blob([data]).stream().pipeThrough(new DecompressionStream('deflate-raw'))).arrayBuffer())}
+    else continue;
+    out.push({name,text:td.decode(bytes)});
+  }
+  return out;
+}
+function sessionize(msgs){msgs.sort((a,b)=>(a.ts&&b.ts)?new Date(a.ts)-new Date(b.ts):0);let s=0,last=null;for(const m of msgs){const t=m.ts?+new Date(m.ts):null;if(last!=null&&t!=null&&t-last>4*3600e3)s++;if(t!=null)last=t;m.sess=s}return msgs}
+function parseWhatsApp(txt){
+  const lines=txt.replace(/[‎‏‪- ]/g,'').replace(/ /g,' ').split(/\r?\n/);
+  const re=/^\[?(\d{1,4}[\/.\-]\d{1,2}[\/.\-]\d{1,4}),?\s+(\d{1,2}[:.]\d{2}(?:[:.]\d{2})?(?:\s?[APap]\.?\s?[Mm]\.?)?)\]?\s*(?:[-–]\s*)?([^:]{1,80}?):\s?(.*)$/;
+  const raw=[];for(const l of lines){const m=l.match(re);if(m)raw.push({d:m[1],t:m[2],who:m[3].trim(),text:m[4]});else if(raw.length&&l.trim())raw[raw.length-1].text+='\n'+l}
+  if(!raw.length)return null;
+  let dmy=false;for(const r of raw){const q=r.d.split(/[\/.\-]/).map(Number);if(q[0]>31)break;if(q[0]>12){dmy=true;break}if(q[1]>12){dmy=false;break}}
+  const msgs=[];
+  for(const r of raw){const q=r.d.split(/[\/.\-]/).map(Number);let y,mo,da;if(q[0]>31){[y,mo,da]=q}else{[da,mo]=dmy?[q[0],q[1]]:[q[1],q[0]];y=q[2]<100?2000+q[2]:q[2]}
+    const tm=r.t.match(/(\d{1,2})[:.](\d{2})/);let h=+tm[1];const ap=r.t.match(/([ap])\.?\s?m/i);if(ap){const pm=ap[1].toLowerCase()==='p';if(h===12)h=pm?12:0;else if(pm)h+=12}
+    const ts=new Date(y,mo-1,da,h,+tm[2]);let text=r.text.trim(),media=null;
+    if(/^(messages and calls are end-to-end encrypted|.* created group|.* added .*|.* left$|.* changed the subject|.* changed this group)/i.test(text))continue;
+    if(/<media omitted>|<attached:|\b(image|video|audio|sticker|GIF|document) omitted\b/i.test(text)){media=/video/i.test(text)?'video':/audio|opus/i.test(text)?'voice':/sticker|webp/i.test(text)?'sticker':/gif/i.test(text)?'gif':'photo';text=''}
+    if(/^(this message was deleted|you deleted this message|null)$/i.test(text))continue;
+    msgs.push({from:r.who,text,media,ts:isNaN(ts)?null:ts.toISOString()})}
+  return msgs;
+}
+const fixMeta=s=>{try{return decodeURIComponent(escape(String(s||'')))}catch(e){return String(s||'')}};
+function metaThread(objs){
+  let msgs=[],people=new Set(),title='';
+  for(const o of objs){(o.participants||[]).forEach(p=>people.add(fixMeta(p.name||p)));if(!title&&o.title)title=fixMeta(o.title);
+    for(const m of (o.messages||[])){const who=fixMeta(m.sender_name||m.senderName||'');if(!who)continue;people.add(who);
+      let text=fixMeta(m.content??m.text??'');const media=m.photos?'photo':m.videos?'video':m.audio_files?'voice':m.gifs?'gif':m.sticker?'sticker':m.share?'link':(m.media&&m.media.length?'photo':null);
+      if(m.is_unsent||m.isUnsent)continue;if(/^(liked a message|reacted .* to your message|.* sent an attachment\.)$/i.test(text)&&!media)continue;
+      const t=m.timestamp_ms||m.timestamp;msgs.push({from:who,text,media,ts:t?new Date(+t).toISOString():null})}}
+  msgs=msgs.filter(m=>m.text||m.media);
+  return {title:title||[...people].join(', '),people:[...people],msgs:sessionize(msgs)};
+}
+function tgText(t){return Array.isArray(t)?t.map(x=>typeof x==='string'?x:(x.text||'')).join(''):String(t||'')}
+function tgThread(c){const msgs=(c.messages||[]).filter(m=>m.type==='message'&&m.from).map(m=>({from:String(m.from),text:tgText(m.text),media:m.photo?'photo':m.media_type?(/video/.test(m.media_type)?'video':/voice|audio/.test(m.media_type)?'voice':/sticker/.test(m.media_type)?'sticker':'file'):null,ts:m.date_unixtime?new Date(+m.date_unixtime*1000).toISOString():(m.date?new Date(m.date).toISOString():null)})).filter(m=>m.text||m.media);
+  return {title:c.name||'Telegram chat',people:[...new Set(msgs.map(m=>m.from))],msgs:sessionize(msgs)}}
+async function readExport(files,kind){
+  let texts=[];
+  for(const f of files){
+    if(/\.zip$/i.test(f.name)||f.type==='application/zip'){
+      const want=kind==='whatsapp'?(n=>/\.txt$/i.test(n)&&!/__MACOSX/.test(n)):kind==='meta'?(n=>/message_\d+\.json$/i.test(n)):(n=>/\.json$/i.test(n));
+      texts=texts.concat(await unzipEntries(f,want));
+    }else texts.push({name:f.name,text:await f.text()});
+  }
+  if(!texts.length)throw new Error(kind==='meta'?"Couldn't find any chats in that file. In the Meta download, pick Messages and the JSON format.":"Couldn't find a chat in that file.");
+  if(kind==='whatsapp'){
+    const t=texts.sort((a,b)=>b.text.length-a.text.length)[0];const msgs=parseWhatsApp(t.text);
+    if(!msgs||!msgs.length)throw new Error("That doesn't look like a WhatsApp chat export. Export it again with “Without media”.");
+    return {threads:[{title:(t.name.match(/WhatsApp Chat (?:with|-) (.+?)\.txt$/i)||[])[1]||'WhatsApp chat',people:[...new Set(msgs.map(m=>m.from))],msgs:sessionize(msgs)}]};
+  }
+  const objs=texts.map(t=>{try{return {name:t.name,j:JSON.parse(t.text)}}catch(e){return null}}).filter(Boolean);
+  if(kind==='telegram'){const th=[];for(const o of objs){if(o.j.chats&&o.j.chats.list)o.j.chats.list.forEach(c=>th.push(tgThread(c)));else if(o.j.messages)th.push(tgThread(o.j))}
+    const ok=th.filter(t=>t.msgs.length);if(!ok.length)throw new Error("Couldn't find messages in that Telegram export. Use the Machine-readable JSON format.");return {threads:ok}}
+  const groups={};for(const o of objs){const dir=o.name.includes('/')?o.name.slice(0,o.name.lastIndexOf('/')):o.name;(groups[dir]=groups[dir]||[]).push(o.j)}
+  const th=Object.values(groups).map(metaThread).filter(t=>t.msgs.length).sort((a,b)=>b.msgs.length-a.msgs.length);
+  if(!th.length)throw new Error("Couldn't find messages in that file. In the Meta download, pick Messages and the JSON format.");
+  return {threads:th};
+}
+
+/* ---------------- screen recording → frames ---------------- */
+function bestShift(p,q,maxs){const n=p.length;let best=1e9,bs=0,bd=0;for(let s=-maxs;s<=maxs;s++){const len=n-Math.abs(s);if(len<n*0.3)continue;let d=0;const a=s>=0?s:0,b=s>=0?0:-s;for(let i=0;i<len;i++)d+=Math.abs(p[a+i]-q[b+i]);d/=len;const c=d+0.015*Math.abs(s);if(c<best){best=c;bs=s;bd=d}}return [bs,bd]}
+function seekTo(v,t){return new Promise(res=>{const done=()=>{v.removeEventListener('seeked',done);clearTimeout(h);res()};const h=setTimeout(done,4000);v.addEventListener('seeked',done);v.currentTime=t})}
+async function extractFrames(file,onProg,abort){
+  const url=URL.createObjectURL(file),v=document.createElement('video');v.muted=true;v.playsInline=true;v.preload='auto';v.src=url;
+  await new Promise((res,rej)=>{v.onloadeddata=res;v.onerror=()=>rej(new Error("This browser can't open that video. Try an MP4 recording, or use screenshots instead."));setTimeout(()=>rej(new Error('The video took too long to open. Try a shorter recording.')),30000)});
+  const dur=v.duration,W=v.videoWidth,H=v.videoHeight;if(!W||!H||!isFinite(dur))throw new Error("Couldn't read that video.");
+  const pw=96,ph=Math.round(H*pw/W),pc=document.createElement('canvas');pc.width=pw;pc.height=ph;const px=pc.getContext('2d',{willReadFrequently:true});
+  const fw=Math.min(900,W),fh=Math.round(H*fw/W),fc=document.createElement('canvas');fc.width=fw;fc.height=fh;const fx=fc.getContext('2d');
+  const t0=Math.round(ph*0.11),L=Math.round(ph*0.87)-t0;
+  const times=[];for(let t=0.05;t<dur-0.05;t+=1/7)times.push(t);times.push(Math.max(0,dur-0.05));
+  const prof=()=>{const d=px.getImageData(0,t0,pw,L).data,o=new Float32Array(L);for(let y=0;y<L;y++){let s=0;for(let x=0;x<pw;x++){const i=(y*pw+x)*4;s+=d[i]*.3+d[i+1]*.59+d[i+2]*.11}o[y]=s/pw}return o};
+  const grab=()=>{fx.drawImage(v,0,0,fw,fh);return new Promise(r=>fc.toBlob(r,'image/jpeg',0.85))};
+  const kept=[];let prevP=null,prevB=null,prevKept=false,acc=0,total=0,cut=false;
+  for(let i=0;i<times.length;i++){
+    if(abort.aborted)throw new Error('cancelled');
+    await seekTo(v,times[i]);px.drawImage(v,0,0,pw,ph);const p=prof(),b=await grab();
+    if(!prevP){kept.push(b);prevKept=true}
+    else{const [s,d]=bestShift(prevP,p,Math.round(L*0.6));total+=s;
+      if(d>16&&Math.abs(s)<3){if(!prevKept)kept.push(prevB);kept.push(b);acc=0;prevKept=true}
+      else if(Math.abs(acc+s)>L*0.55&&!prevKept){kept.push(prevB);acc=s;prevKept=false;if(Math.abs(s)>L*0.55){kept.push(b);acc=0;prevKept=true}}
+      else{acc+=s;prevKept=false;if(Math.abs(acc)>L*0.55){kept.push(b);acc=0;prevKept=true}}}
+    if(i===times.length-1&&!prevKept)kept.push(b);
+    prevP=p;prevB=b;onProg&&onProg((i+1)/times.length,kept.length,dur);
+    if(kept.length>=MAX_FRAMES){cut=i<times.length-1;break}
+  }
+  URL.revokeObjectURL(url);
+  if(total<0)kept.reverse();
+  const base=file.lastModified||Date.now();
+  return {files:kept.map((b,i)=>new File([b],`frame${i}.jpg`,{type:'image/jpeg',lastModified:base})),dur,scrolledUp:total<0,cut};
+}
+
 /* ---------------- stitching screenshots into one thread ---------------- */
 const norm=s=>String(s||'').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
 function lev(a,b){if(a===b)return 0;if(!a.length)return b.length;if(!b.length)return a.length;let p=Array.from({length:b.length+1},(_,i)=>i);for(let i=1;i<=a.length;i++){const c=[i];for(let j=1;j<=b.length;j++)c[j]=Math.min(p[j]+1,c[j-1]+1,p[j-1]+(a[i-1]===b[j-1]?0:1));p=c}return p[b.length]}
@@ -811,78 +1156,168 @@ function msgsToItems(msgs){const out=[];let lastDay='';for(const m of msgs){cons
 const proc={abort:null};
 function pline(t,dim){const el=document.createElement('div');el.className='pl'+(dim?' dim':'');el.textContent=t;$('#procLines').appendChild(el);const all=$$('#procLines .pl');if(all.length>5)all[0].remove();return el}
 const pbar=f=>$('#procBar').style.width=Math.round(f*100)+'%';
+function startProc(title){show('proc');$('#procTitle').textContent=title;$('#procLines').innerHTML='';$('#procErr').innerHTML='';pbar(0.02);
+  const ab={aborted:false,ctrl:new AbortController()};ab.signal=ab.ctrl.signal;proc.abort=ab;return ab}
+function procFail(e,back='upload'){if(e.message==='cancelled'||e.name==='AbortError')return;console.error(e);$('#procErr').innerHTML=`<div class="err">${esc(e.message)}</div><button class="btn ghost" id="procBack">← Back</button>`;$('#procBack').onclick=()=>show(back,false)}
 async function runRead(){
-  show('proc');$('#procTitle').textContent='Reading your chat';$('#procLines').innerHTML='';$('#procErr').innerHTML='';pbar(0.02);
-  const ab={aborted:false,ctrl:new AbortController()};ab.signal=ab.ctrl.signal;proc.abort=ab;
+  const ab=startProc('Reading your chat');
   try{
-    const files=flow.files,n=files.length;
-    pline(`Opening ${n} screenshot${n>1?'s':''}`);
-    const l=pline('Reading the messages…');let done=0;
-    const shots=await pool(files,4,async(f,i)=>{if(ab.aborted)throw new Error('cancelled');const r=await readShot(f,i,ab.signal);done++;l.textContent=`Reading the messages… ${done} of ${n}`;pbar(0.05+0.8*done/n);return r});
-    if(ab.aborted)return;
-    const raw=shots.reduce((s,x)=>s+x.items.filter(i=>i.k==='m').length,0);
-    pline('Matching up the overlaps');
-    let all=shots;
-    if(flow.existing)all=[{idx:-1,name:'earlier',items:msgsToItems(flow.existing.msgs),contact:null}].concat(shots);
-    const st=stitch(all);
-    flow.stitch=st;flow.items=chainsToItems(st.chains);
-    const msgs=buildMessages(flow.items);
-    pline(`Putting ${msgs.length} messages back in order`);
-    if(msgs.length<3)throw new Error(`Only ${msgs.length} message${msgs.length===1?'':'s'} could be read. Check the screenshots show the chat clearly, and that your model can read images.`);
-    st.info.raw=raw;
-    pbar(1);pline('All read ✓');
-    const contact=shots.map(s=>s.contact).find(Boolean);
-    flow.msgs=msgs;if(!flow.existing)flow.contact=contact?contact.split(/\s+/)[0]:'';
-    await sleep(400);setupReview();show('review');
-    hist=hist.filter(x=>x!=='proc');
-  }catch(e){
-    if(e.message==='cancelled'||e.name==='AbortError')return;
-    console.error(e);$('#procErr').innerHTML=`<div class="err">${esc(e.message)}</div><button class="btn ghost" id="procBack">← Back</button>`;
-    $('#procBack').onclick=()=>show('upload',false);
-  }
+    flow.stitch=null;
+    if(flow.method==='export'){
+      const t=flow.exported;pline(`Opening ${t.msgs.length} messages`);pbar(0.6);
+      flow.raw=t.msgs.map(m=>Object.assign({},m));flow.source='export';flow.meKey=null;
+      flow.names=Object.fromEntries(t.people.map(p=>[p,cleanName(p)]));flow.groupName=t.people.length>2?(t.title||'Group chat'):'';
+      if(flow.existing){/* merge with earlier messages: keep earlier ones that are older than the export */}
+    }else{
+      let files=flow.files;
+      if(flow.method==='video'){
+        const l=pline('Opening your video');
+        const r=await extractFrames(files[0],(f,k,dur)=>{pbar(f*0.3);l.textContent=`${Math.round(dur)}s of scrolling · ${k} frames so far`},ab);
+        files=r.files;pline(`${files.length} frames to read${r.scrolledUp?' (you scrolled up, so I flipped them)':''}`);
+        if(r.cut)pline(`Long video: stopped at ${MAX_FRAMES} frames`,true);
+      }
+      const n=files.length;const l=pline('Reading the messages…');let done=0;const base=flow.method==='video'?0.3:0.05;
+      const shots=await pool(files,4,async(f,i)=>{if(ab.aborted)throw new Error('cancelled');const r=await readShot(f,i,ab.signal);done++;l.textContent=`Reading the messages… ${done} of ${n}`;pbar(base+(0.9-base)*done/n);return r});
+      if(ab.aborted)return;
+      pline('Matching up the overlaps');
+      let all=shots;if(flow.existing)all=[{idx:-1,name:'earlier',items:msgsToItems(flow.existing.msgs),contact:null}].concat(shots);
+      const st=stitch(all);st.info.shots=shots.length;st.info.video=flow.method==='video';flow.stitch=st;
+      flow.raw=buildMessages(chainsToItems(st.chains));flow.source=flow.method;flow.meKey='me';
+      const contact=shots.map(s=>s.contact).find(Boolean);
+      const keys=[...new Set(flow.raw.map(m=>m.from))];
+      flow.names=Object.fromEntries(keys.map(k=>[k,k==='me'?(store.get('rtr.myName','')||'Me'):k==='them'?(flow.existing?flow.existing.contact:(contact?cleanName(contact).split(/\s+/)[0]:'')):cleanName(k)]));
+      flow.groupName=flow.existing?.contact||(keys.filter(k=>k!=='me').length>1?(contact||'Group chat'):'');
+    }
+    if(flow.raw.length<3)throw new Error(`Only ${flow.raw.length} message${flow.raw.length===1?'':'s'} could be read. Check the chat is clear in what you uploaded, and that your model can read images.`);
+    pline(`Putting ${flow.raw.length} messages back in order`);pbar(1);pline('All read ✓');
+    await sleep(350);setupReview();show('review');hist=hist.filter(x=>x!=='proc');
+  }catch(e){procFail(e)}
 }
+const cleanName=s=>String(s||'').replace(EMO,'').replace(/[‍️]/g,'').replace(/\s+/g,' ').trim();
 
-/* ---------------- review ---------------- */
+/* ---------------- review: names, who's who ---------------- */
 function quality(msgs){const days=new Set(msgs.filter(m=>m.ts).map(m=>m.ts.slice(0,10))).size;const n=msgs.length;
-  if(n>=150||(n>=80&&days>=10))return['Strong signal','#0d7a52'];if(n>=50)return['Good signal','#3a5bd9'];return['Weak signal','#b0123b']}
+  if(n>=150||(n>=80&&days>=10))return['Strong signal','#0d7a52'];if(n>=50)return['Good signal','#3a5bd9'];return['Thin, but readable','#b0123b']}
+function rawKeys(){const c={};flow.raw.forEach(m=>c[m.from]=(c[m.from]||0)+1);return Object.keys(c).sort((a,b)=>(a==='me'?-1:b==='me'?1:c[b]-c[a])).map(k=>({k,n:c[k]}))}
+function deriveMsgs(){
+  const keys=rawKeys().map(x=>x.k),me=flow.meKey,others=keys.filter(k=>k!==me);
+  const grp=flow.type==='friends'||others.length>1;flow.group=grp;
+  flow.msgs=flow.raw.map(m=>Object.assign({},m,{from:m.from===me?'me':(grp?(flow.names[m.from]||m.from):'them')}));
+  flow.contact=grp?($('#contactName').value.trim()||flow.groupName||'Group chat'):(flow.names[others[0]]||others[0]||'Them');
+}
 let editMode=false;
-function setupReview(){
-  editMode=false;$('#txView').classList.remove('edit');$('#editTx').textContent='Edit';
-  const ppl=othersOf(flow.msgs),grp=flow.type==='friends'||ppl.length>1;flow.group=grp;
-  $('label[for=contactName]').textContent=grp?'What should we call this group?':'Who are you talking to?';
-  $('#contactName').placeholder=grp?'e.g. Uni crew, Family chat':'Their first name';
-  $('#contactName').value=flow.contact||(grp?'Group chat':'');
-  $('#grpInfo').innerHTML=grp?`<p class="hint">${ppl.length} other ${ppl.length===1?'person':'people'} found: ${ppl.map(esc).join(', ')}. Each one gets their own breakdown.</p>`:'';
+function setupReview(){editMode=false;$('#txView').classList.remove('edit');$('#editTx').textContent='Edit';$('#contactName').value=flow.groupName||'';renderReview()}
+function renderReview(){
+  deriveMsgs();
+  const keys=rawKeys();
+  $('#grpWrap').hidden=!flow.group;
+  $('#peopleBox').innerHTML=`<div class="people2">${keys.map((x,i)=>`<div class="pcard${x.k===flow.meKey?' me':''}"><span class="ini" style="background:${x.k===flow.meKey?'#cfdcff':COLORS[(i+1)%COLORS.length]}">${esc((flow.names[x.k]||'?').charAt(0).toUpperCase()||'?')}</span><div style="flex:1;min-width:0"><input class="t pname" data-k="${esc(x.k)}" value="${esc(flow.names[x.k]||'')}" placeholder="${x.k==='them'?'Their first name':'First name'}" aria-label="Name for ${esc(x.k)}"><div class="hint" style="margin:4px 0 0">${x.n} messages${x.k!=='me'&&x.k!=='them'&&cleanName(x.k)!==x.k?` · was “${esc(x.k)}”`:''}</div></div><button type="button" class="chip${x.k===flow.meKey?' sel':''}" data-me="${esc(x.k)}">${x.k===flow.meKey?'✓ This is me':'This is me'}</button></div>`).join('')}</div>${flow.meKey?'':'<p class="err" style="white-space:normal">Tap “This is me” on your own name so the report knows who\'s who.</p>'}`;
+  $$('#peopleBox .pname').forEach(inp=>inp.oninput=()=>{flow.names[inp.dataset.k]=inp.value;deriveMsgs();renderTx()});
+  $$('#peopleBox [data-me]').forEach(b=>b.onclick=()=>{flow.meKey=b.dataset.me;renderReview()});
+  $('#reviewNext').disabled=!flow.meKey;
   renderTx();
 }
 function stitchSummary(){
-  const i=flow.stitch?.info;if(!i)return '';
-  const bits=[`<b>${i.shots} screenshot${i.shots>1?'s':''}</b> → ${i.gaps?`${i.gaps+1} stretches`:'1 continuous thread'}`];
+  const i=flow.stitch?.info;if(!i)return flow.source==='export'?`<div class="card stitch">📄 Read straight from your export file, with exact times for every message.</div>`:'';
+  const what=i.video?`frame${i.shots>1?'s':''} from your recording`:`screenshot${i.shots>1?'s':''}`;
+  const bits=[`<b>${i.shots} ${what}</b> → ${i.gaps?`${i.gaps+1} stretches`:'1 continuous thread'}`];
   if(i.dupMsgs)bits.push(`${i.dupMsgs} repeated message${i.dupMsgs>1?'s':''} removed`);
-  if(i.dupShots)bits.push(`${i.dupShots} duplicate screenshot${i.dupShots>1?'s':''} skipped`);
+  if(i.dupShots)bits.push(`${i.dupShots} duplicate ${i.video?'frame':'screenshot'}${i.dupShots>1?'s':''} skipped`);
   if(i.reversedUpload)bits.push('put back in oldest-first order');
   let h=`<div class="card stitch"><div>🧩 ${bits.join(' · ')}</div>`;
-  if(i.gaps)h+=`<div class="hint" style="margin-top:6px">${i.gaps} spot${i.gaps>1?'s':''} didn't overlap with the next screenshot (shown as a dashed line). Messages may be missing there. Add screenshots that overlap a little to fill ${i.gaps>1?'them':'it'}.</div>`;
+  if(i.gaps)h+=`<div class="hint" style="margin-top:6px">${i.gaps} spot${i.gaps>1?'s':''} didn't connect (dashed line). Messages may be missing there.</div>`;
   if(flow.stitch.chains.length>1)h+=`<button class="chip" id="flipOrder" type="button" style="margin-top:10px">⇅ Wrong order? Flip it</button>`;
   return h+'</div>';
 }
+function leftItHTML(msgs,contact,lbl){
+  const last=msgs[msgs.length-1];if(!last)return '';const lastThem=[...msgs].reverse().find(m=>m.from!=='me');
+  const who=last.from==='me'?'You':(lbl?lbl(last.from):(last.from==='them'?contact:last.from));
+  const when=last.ts?new Date(last.ts):null;const ago=when?Math.floor((Date.now()-when)/864e5):null;
+  return `<div class="leftit"><div class="lab">${last.from==='me'?'Where you left it':'That\'s where '+esc(who)+' left it'}</div><div class="bub ${last.from==='me'?'me':'them'}">${last.media?`<span class="media">[${esc(last.media)}]</span> `:''}${esc(last.text)}</div><div class="hint" style="margin:4px 0 0">${esc(who)}${when?` · ${when.toLocaleDateString(undefined,{weekday:'short',month:'short',day:'numeric'})}${(when.getHours()||when.getMinutes())?' '+when.toLocaleTimeString(undefined,{hour:'numeric',minute:'2-digit'}):''}${ago>0?` · ${ago} day${ago===1?'':'s'} ago`:''}`:''}${last.from==='me'&&lastThem?` · no reply yet`:''}</div></div>`;
+}
 function renderTx(){
   const msgs=flow.msgs;$('#revCount').textContent=msgs.length;const [q,c]=quality(msgs);$('#revBadge').textContent=q;$('#revBadge').style.color=c;
+  const days=msgs.filter(m=>m.ts).map(m=>m.ts.slice(0,10)).sort();const ppl=new Set(msgs.map(m=>m.from)).size;
+  const mo=d=>new Date(d+'T12:00').toLocaleDateString(undefined,{month:'short',year:'numeric'});
+  $('#revMeta').textContent=`${ppl} people${days.length?` · ${mo(days[0])===mo(days[days.length-1])?mo(days[0]):mo(days[0])+' to '+mo(days[days.length-1])}`:''}`;
+  $('#leftIt').innerHTML=leftItHTML(msgs,flow.contact);
   $('#stitchInfo').innerHTML=stitchSummary();
-  const fb=$('#flipOrder');if(fb)fb.onclick=()=>{flow.stitch.chains.reverse();flow.items=chainsToItems(flow.stitch.chains);flow.msgs=buildMessages(flow.items);renderTx();toast('Order flipped')};
+  const fb=$('#flipOrder');if(fb)fb.onclick=()=>{flow.stitch.chains.reverse();flow.raw=buildMessages(chainsToItems(flow.stitch.chains));renderReview();toast('Order flipped')};
   let lastDay='';
   $('#txView').innerHTML=msgs.map((m,i)=>{const day=m.ts?m.ts.slice(0,10):'';let sep='';
-    if(m.gap)sep+='<div class="gapsep">gap: screenshots don\'t connect here</div>';
+    if(m.gap)sep+='<div class="gapsep">gap: these don\'t connect here</div>';
     if(day&&day!==lastDay){sep+=`<div class="daysep">${esc(niceDate(day))}</div>`;lastDay=day}
     const who=m.from==='me'||m.from==='them'?'':`<span class="who">${esc(m.from)}</span>`;
     return sep+`<div class="bub ${m.from==='me'?'me':'them'}">${who}${m.media?`<span class="media">[${esc(m.media)}]</span> `:''}${esc(m.text)}<button class="x" data-i="${i}" aria-label="Delete message">×</button></div>`}).join('');
-  $$('#txView .x').forEach(b=>b.onclick=()=>{flow.msgs.splice(+b.dataset.i,1);renderTx()});
+  $$('#txView .x').forEach(b=>b.onclick=()=>{flow.raw.splice(+b.dataset.i,1);renderReview()});
 }
+$('#contactName').oninput=()=>{flow.groupName=$('#contactName').value;deriveMsgs()};
 $('#editTx').onclick=()=>{editMode=!editMode;$('#txView').classList.toggle('edit',editMode);$('#editTx').textContent=editMode?'Done':'Edit'};
-$('#swapSides').onclick=()=>{flow.msgs.forEach(m=>{if(m.from==='me')m.from='them';else if(m.from==='them')m.from='me'});renderTx();toast('Sides swapped')};
-$('#reviewNext').onclick=()=>{flow.contact=$('#contactName').value.trim()||'Them';$('#myName').value=store.get('rtr.myName','');syncPbCard();show('context')};
+$('#reviewNext').onclick=()=>{if(!flow.meKey)return;deriveMsgs();const myN=flow.names[flow.meKey];if(myN&&myN!=='Me'&&!store.get('rtr.myName',''))store.set('rtr.myName',myN);
+  $('#myName').value=store.get('rtr.myName','')||(myN&&myN!=='Me'?myN:'');setupContext();show('context')};
 $('#lang').innerHTML=LANGS.map(l=>`<option>${l}</option>`).join('');
 $('#lang').value=store.get('rtr.lang','English');
+
+/* ---------------- context: goal suggestions ---------------- */
+const GOALS={romantic:['Book the date','Make them like me more','Win them over','Are they actually into me?','Should I walk away?'],profile:['A funny opener','Ask about one of their prompts','Something that leads to a date fast'],
+  friend:['Get closer','Am I being left out?','Fix things after a fight','Make more plans'],friends:['Where do I stand in this group?','Am I being left out?','Get closer to someone','Make more plans'],
+  family:['Clear the air','Set a boundary','Reconnect'],work:['Get a yes','Ease the tension','Set expectations'],other:['What\'s going on here?','How should I reply?']};
+function setupContext(){
+  const prof=flow.mode==='profile';const list=prof?GOALS.profile:(GOALS[flow.type]||GOALS.other);
+  $('#goalChips').innerHTML=list.map(g=>`<button type="button" class="chip" data-goal="${esc(g)}">＋ ${esc(g)}</button>`).join('');
+  $$('#goalChips [data-goal]').forEach(b=>b.onclick=()=>{const g=b.dataset.goal,t=$('#goal');if(t.value.includes(g))return;t.value=(t.value.trim()?t.value.trim()+(/[.?!]$/.test(t.value.trim())?' ':'. '):'')+g;b.classList.add('sel')});
+  if(!$('#goal').value&&flow.mess&&!/just read it/i.test(flow.mess))$('#goal').placeholder=`Focus: ${flow.mess}. Ask anything, or tap a suggestion below.`;else $('#goal').placeholder='Ask anything, or tap a suggestion below.';
+  $('label[for=extra]').textContent=prof?'Anything about you, or what you know about them?':'Anything the chat doesn\'t show?';
+  $('#makeReport').textContent=prof?'✨ Write my openers':'✨ Create my report';
+  syncPbCard();if(prof)$('#pbWrap').hidden=true;
+}
+/* ---------------- dating profile → openers ---------------- */
+function profileSystem(){return `You read ONE screenshot of a dating or social profile and write down what's on it, as JSON. Accuracy matters.
+- Copy prompts and their answers, the bio, captions and basics (job, school, hometown, height, interests, languages) word for word.
+- For photos, note only conversation hooks: the activity, place, pet, food, event or object shown (e.g. "photo: rock climbing outdoors", "photo: with a golden retriever"). Never describe or judge their body, face or attractiveness.
+- Skip app buttons and ads.
+Return ONLY: {"name":"first name if shown or null","age":"if shown or null","items":[{"kind":"prompt|bio|caption|basics|photo","label":"prompt question or field name, or null","text":"..."}]}`}
+async function runProfile(){
+  const ab=startProc('Reading their profile');
+  try{
+    const files=flow.files,n=files.length;const l=pline('Reading the profile…');let done=0;
+    const res=await pool(files,4,async f=>{if(ab.aborted)throw new Error('cancelled');const data=await imageToB64(f);
+      const j=await callJSON({system:profileSystem(),parts:[{type:'text',text:`App: ${appOf(flow.app)?.t||'unknown'}.`},{type:'image',data,mime:'image/jpeg'}],maxTokens:4000,signal:ab.signal});
+      done++;l.textContent=`Reading the profile… ${done} of ${n}`;pbar(0.05+0.85*done/n);return j});
+    const items=[];const seen=new Set();let name=null,age=null;
+    for(const j of res){if(j.name&&!name)name=String(j.name);if(j.age&&!age)age=String(j.age);
+      for(const it of (Array.isArray(j.items)?j.items:[])){const key=norm((it.label||'')+' '+(it.text||''));if(!it.text||seen.has(key))continue;seen.add(key);items.push({kind:it.kind||'detail',label:it.label||null,text:String(it.text)})}}
+    if(!items.length)throw new Error("Couldn't read anything on those screenshots. Make sure they show the profile's prompts, bio or photos.");
+    flow.profile={name,age,items};flow.contact=name?cleanName(name).split(' ')[0]:'Them';flow.msgs=[];
+    pbar(1);pline(`Found ${items.length} things to work with ✓`);await sleep(350);
+    $('#myName').value=store.get('rtr.myName','');setupContext();show('context');hist=hist.filter(x=>x!=='proc');
+  }catch(e){procFail(e)}
+}
+function profileReportSystem(c){return `You are ReadTheRoom: a sharp, warm, funny dating coach. The user hasn't messaged ${c.contact} yet. Using ONLY what's on their profile, write openers that are specific, light and easy to reply to, and honest: no pickup-line tricks, negging, or anything about their body or looks. Write in ${c.lang}.
+Return ONLY JSON:
+{"title":"a short, specific title","read":["1-2 short paragraphs: what their profile says they care about and what kind of message would land"],
+"hooks":[{"detail":"a specific thing from their profile","why":"why it's a good opening"}],
+"openers":[{"style":"Playful / Curious / Direct / Shared interest / Bold","text":"the message","why":"one line"}],
+"avoid":["specific things not to open with, for this profile"],
+"next":"2-3 sentences: if they reply, how to keep it going and suggest meeting within a few messages"}
+Give 3-5 hooks and 5 openers in different styles.`}
+function profileText(c){return [`Name: ${c.contact}${c.profile.age?`, ${c.profile.age}`:''}`].concat(c.profile.items.map(i=>`- [${i.kind}] ${i.label?i.label+': ':''}${i.text}`)).join('\n')}
+async function generateProfileReport(c){return await callJSON({system:profileReportSystem(c),parts:[{type:'text',text:`The user${c.me?` is ${c.me}`:''}.${c.goal?` They want: ${c.goal}.`:''}${c.extra?` Context: ${c.extra}.`:''}\n\nPROFILE:\n${profileText(c)}`}],maxTokens:6000})}
+function profileReportHTML(chat,R,idx){
+  const arr=x=>Array.isArray(x)?x:(x?[x]:[]);
+  return `<div class="rep"><h1>${esc(R.title||'Your openers')}</h1>
+  <div class="byline"><span class="avatar"><svg viewBox="0 0 32 32"><rect x="7" y="4" width="18" height="24" rx="3" fill="#fff"/><path d="M11 28V9l10-2v21" fill="#ff5a46"/></svg></span><div style="font-size:14px"><b>ReadTheRoom</b> · Openers for ${esc(chat.contact)}<br><span style="color:var(--soft)">${chat.profile.items.length} things read from their profile · ${new Date(chat.reports[idx].at).toLocaleDateString()}</span></div></div>
+  <div class="toolbar"><button class="chip" data-act="pdf">⬇ PDF</button><button class="chip" data-act="copy">Copy</button></div>
+  ${arr(R.openers)[0]?`<div class="hero2"><div class="lab">TEXT THIS FIRST</div><div class="big2">“${esc(R.openers[0].text)}”</div><button class="btn small" data-copy="${esc(R.openers[0].text)}" style="background:#fff;color:var(--ink);box-shadow:none">Copy line</button></div>`:''}
+  ${arr(R.read).map(p=>`<p>${fmt(p)}</p>`).join('')}
+  ${arr(R.hooks).length?`<div class="sec"><div class="sec-h"><div class="em">🪝</div><h2>What to work with</h2><hr></div><div class="card"><ul class="sig">${arr(R.hooks).map(h=>`<li><span class="d" style="background:var(--vio)"></span><span><b>${esc(h.detail)}</b><br>${fmt(h.why||'')}</span></li>`).join('')}</ul></div></div>`:''}
+  <div class="sec"><div class="sec-h"><div class="em">💬</div><h2>Openers</h2><hr></div>${arr(R.openers).map(o=>`<div class="msgcard"><div class="hint" style="margin:0 0 4px;font-weight:700">${esc(o.style||'')}</div><div class="bub me">${esc(o.text)}</div><div class="row"><span class="why">${fmt(o.why||'')}</span><button class="chip" data-copy="${esc(o.text)}">Copy</button></div></div>`).join('')}</div>
+  ${arr(R.avoid).length?`<div class="card" style="margin-top:14px;background:#fff0ee;border-color:#ffc9c1"><h3 style="font-size:17px;margin-bottom:6px">Don't open with</h3><ul class="sig">${arr(R.avoid).map(t=>`<li>${fmt(t)}</li>`).join('')}</ul></div>`:''}
+  ${R.next?`<div class="trythis" style="margin-top:14px"><b>If they reply</b><p>${fmt(R.next)}</p></div>`:''}
+  <div class="sec"><button class="btn vio" id="regen">↻ Fresh openers</button><button class="btn ghost" id="delChat" style="color:var(--bad)">Delete this</button>
+  <details class="raw"><summary>What was read from their profile</summary><div class="card" style="margin-top:8px"><ul class="sig">${chat.profile.items.map(i=>`<li>${i.label?`<b>${esc(i.label)}:</b> `:''}${esc(i.text)}</li>`).join('')}</ul></div></details></div></div>`;
+}
+function profilePlain(chat,R){const arr=x=>Array.isArray(x)?x:(x?[x]:[]);const s=t=>String(t||'').replace(/\*\*/g,'');return `${R.title}\n\n${arr(R.read).map(s).join('\n\n')}\n\nOpeners:\n${arr(R.openers).map(o=>`  • (${o.style}) ${o.text}`).join('\n')}\n\nDon't open with:\n${arr(R.avoid).map(x=>'  • '+s(x)).join('\n')}\n\nIf they reply: ${s(R.next)}\n`}
 
 /* ---------------- stats ---------------- */
 const STOP=new Set(('a an the and or but if so to of in on at for with from by as is are was were be been being am i im i\'m me my mine you your yours u ur he she it its we us our they them their this that these those there here what when where who why how not no yes yeah ok okay k do did does done dont don\'t doesnt didnt cant can\'t can could would should will wont just like get got go going gonna wanna want lol haha hahaha lmao omg oh ah um uh too very really all any some one two up down out about then than also have has had having make made know think see let lets let\'s im ill i\'ll ive i\'ve youre you\'re thats that\'s its it\'s whats what\'s sure good well back now still yea yep nah hey hi hello thanks thank ya r n b 2 4 de la el que y en lo un una es se por con para mi te tu yo').split(' '));
@@ -892,6 +1327,41 @@ function topEmoji(msgs,n=3){const c={};for(const m of msgs)for(const e of (m.tex
 const wc=t=>(String(t).trim().match(/\S+/g)||[]).length;
 const othersOf=msgs=>[...new Set((msgs||[]).map(m=>m.from).filter(f=>f!=='me'))];
 const isGroup=c=>c.type==='friends'||othersOf(c.msgs).length>1;
+/* ---------------- habits & pattern flags ---------------- */
+const LAUGH=/^(?:(?:ha|he|ah|ja|hah|lol|lmao|lmfao|rofl|hehe|haha|xd)+[!. ]*|[😂🤣😆😅😹 ]+)$/iu;
+const VAGUE=/\b(sometime|some time|maybe|idk|i don'?t know|we'?ll see|probably|not sure|let me see|possibly|eventually)\b/gi;
+function habits(msgs,labels,hasTimes){
+  const P={};const get=p=>P[p]||(P[p]={n:0,txt:0,dry:0,laugh:0,vague:0,late:0,timed:0,run:0,runDay:null,slow:0,ignored:0});
+  let runP=null,runN=0,runStart=null;
+  for(let i=0;i<msgs.length;i++){const m=msgs[i],x=get(m.from);x.n++;
+    const t=String(m.text||'').trim();if(t&&!m.media){x.txt++;if(wc(t)<=3)x.dry++;if(LAUGH.test(t))x.laugh++;x.vague+=(t.match(VAGUE)||[]).length}
+    if(hasTimes&&m.ts){x.timed++;const h=new Date(m.ts).getHours();if(h>=23||h<5)x.late++}
+    if(m.from===runP){runN++;const pv=msgs[i-1];if(pv.ts&&m.ts&&(new Date(m.ts)-new Date(pv.ts))>=20*36e5)x.ignored++}else{runP=m.from;runN=1;runStart=m.ts}
+    if(runN>x.run){x.run=runN;x.runDay=runStart?ymd(new Date(runStart)):null}
+    if(hasTimes&&i&&msgs[i-1].from!==m.from&&msgs[i-1].ts&&m.ts){const g=(new Date(m.ts)-new Date(msgs[i-1].ts))/36e5;if(g>=0&&g<72&&g>x.slow)x.slow=g}
+  }
+  const lm=msgs[msgs.length-1];if(lm&&lm.ts&&Date.now()-new Date(lm.ts)>=24*36e5)get(lm.from).ignored++;
+  const out={};for(const [p,x] of Object.entries(P))out[p]={ignored:x.ignored,messages:x.n,dryPct:x.txt?Math.round(x.dry/x.txt*100):0,laughOnly:x.laugh,vague:x.vague,latePct:x.timed?Math.round(x.late/x.timed*100):null,longestRun:x.run,longestRunDay:x.runDay,slowestReplyHours:hasTimes&&x.slow?Math.round(x.slow*10)/10:null};
+  return out;
+}
+function patternFlags(st){
+  const F=[],L=p=>st.labels[p]||p,H=st.habits||{},poss=p=>p==='me'?'your':L(p)+'\'s',Poss=p=>p==='me'?'Your':L(p)+'\'s';const nice=d=>d?new Date(d+'T12:00').toLocaleDateString(undefined,{month:'short',day:'numeric'}):'';
+  const words=['','','two','three','four','five','six','seven','eight','nine','ten'];
+  for(const [p,h] of Object.entries(H)){
+    if(h.longestRun>=3)F.push({e:'📨',t:`${(words[h.longestRun]||h.longestRun)} texts in a row`.replace(/^./,c=>c.toUpperCase()),d:`${L(p)} sent ${h.longestRun} messages in a row without a reply${h.longestRunDay?` (${nice(h.longestRunDay)})`:''}.`,who:p,c:'blue'});
+    if(h.messages>=8&&h.dryPct>=45)F.push({e:'🥱',t:'The dry chat',d:`${h.dryPct}% of ${poss(p)} messages are three words or fewer.`,who:p,c:'yellow'});
+    if(h.laughOnly>=3)F.push({e:'🤭',t:'The "haha" loop',d:`${L(p)} answered with just a laugh ${h.laughOnly} times.`,who:p,c:'pink'});
+    if(h.latePct!=null&&h.latePct>=25&&h.messages>=5)F.push({e:'⏳',t:'Late-night texting',d:`${h.latePct}% of ${poss(p)} messages were sent between 11pm and 5am.`,who:p,c:'lilac'});
+    if(h.vague>=3)F.push({e:'🌫️',t:'"Sometime" isn\'t a day',d:`${L(p)} kept things vague ${h.vague} times (maybe, sometime, we'll see…).`,who:p,c:'mint'});
+    if(h.slowestReplyHours!=null&&h.slowestReplyHours>=12)F.push({e:'🐢',t:`${Math.round(h.slowestReplyHours)} hrs to reply`,d:`${Poss(p)} slowest reply took about ${Math.round(h.slowestReplyHours)} hours.`,who:p,c:'yellow'});
+  }
+  for(const [p,h] of Object.entries(H)){if((h.ignored||0)>=2)F.push({e:'👀',t:'Left on read',d:p==='me'?`${h.ignored} times your messages got no reply for a day or more.`:`${h.ignored} times ${L(p)}'s messages went a day or more without a reply from ${Object.keys(H).length>2?'anyone':'you'}.`,who:p,c:'pink'})}
+  if(!st.hasTimes&&(st.unanswered?.me||0)>=2&&!(H.me&&H.me.ignored>=2))F.push({e:'👀',t:'Left on read',d:`${st.unanswered.me} of your conversations got no reply that day.`,who:'me',c:'pink'});
+  const sc=st.startCounts||{};const tot=Object.values(sc).reduce((a,b)=>a+b,0);
+  if(tot>=4&&(sc.me||0)/tot>=0.75)F.push({e:'🏋️',t:'You carry the start',d:`You started ${sc.me} of ${tot} conversations.`,who:'me',c:'blue'});
+  return F;
+}
+function lastWord(msgs){const m=msgs[msgs.length-1];if(!m)return null;return {from:m.from,text:m.text,media:m.media,ts:m.ts}}
 function answerStats(msgs){
   const answersYou={},youAnswer={};
   for(let i=0;i<msgs.length-1;i++){const a=msgs[i],b=msgs[i+1];if(a.sess!==b.sess||a.from===b.from)continue;
@@ -928,13 +1398,27 @@ function computeStats(msgs,contact){
     perDay,firstDay:days[0]||null,lastDay:days[days.length-1]||null,activeDays:days.length,record,streak,silence,
     longest:Object.fromEntries(people.map(p=>[p,longest[p]?{text:longest[p].text,words:wc(longest[p].text),day:longest[p].ts?ymd(new Date(longest[p].ts)):null}:null])),
     words:Object.fromEntries(people.map(p=>[p,topWords(by[p])])),emoji:Object.fromEntries(people.map(p=>[p,topEmoji(by[p])])),
-    questions,avgWords,medianReplyMin:medRT,...answerStats(msgs)};
+    questions,avgWords,medianReplyMin:medRT,...answerStats(msgs),startCounts:starters,habits:habits(msgs,null,hasTimes),hasTimes,last:lastWord(msgs),
+    avgPerDay:days.length?Math.round(total/days.length*10)/10:null};
 }
 const COLORS=['#ff8fe0','#ffc400','#6fd3a6','#7aa2ff','#ff9a6b','#b79bff'];
 function statsHTML(st,msgs){
   const P=st.people.slice(0,6),col=p=>COLORS[st.people.indexOf(p)%COLORS.length];
   const lbl=p=>esc(st.labels[p]);
   let h='<div class="stats">';
+  {const mo=d=>new Date(d+'T12:00').toLocaleDateString(undefined,{month:'short',year:'numeric'});
+   h+=`<div class="sc glance"><div><div class="num">${st.total}</div><small>messages</small></div><div><div class="num">${st.people.length}</div><small>people</small></div><div><div class="num">${st.activeDays||'–'}</div><small>days</small></div>${st.firstDay?`<p class="hint" style="grid-column:1/-1;margin:4px 0 0;color:inherit">${esc(mo(st.firstDay)===mo(st.lastDay)?mo(st.firstDay):mo(st.firstDay)+' to '+mo(st.lastDay))}${st.avgPerDay?` · about ${st.avgPerDay} a day when you talk`:''}</p>`:''}</div>`;}
+  if(msgs.length)h+=leftItHTML(msgs,st.labels.them||'',p=>st.labels[p]||p);
+  if(st.sessions>1&&st.startCounts){const sc=st.startCounts;h+=`<div class="sc" style="background:var(--card);border:1.5px solid var(--line)"><h3>Conversations started</h3><div class="starts">${P.map(p=>`<div><div class="num" style="color:${p==='me'?'#c2185b':'inherit'}">${sc[p]||0}</div><small>${lbl(p)}</small></div>`).join('')}</div></div>`}
+  {const F=patternFlags(st);if(F.length)h+=`<div class="sc flags"><h3>Pattern flags</h3><div class="notes">${F.map(f=>`<div class="note2 ${f.c}"><div class="nt">${f.e} ${esc(f.t)}</div><div>${esc(f.d)}</div></div>`).join('')}</div></div>`;}
+  if(st.habits){const H=st.habits;h+=`<div class="sc" style="background:var(--card);border:1.5px solid var(--line)"><h3>Habits</h3><div class="scroll"><table class="habits"><thead><tr><th></th>${P.map(p=>`<th>${lbl(p)}</th>`).join('')}</tr></thead><tbody>
+    <tr><td>Short replies (≤3 words)</td>${P.map(p=>`<td>${H[p]?H[p].dryPct+'%':'–'}</td>`).join('')}</tr>
+    <tr><td>Laugh-only replies</td>${P.map(p=>`<td>${H[p]?.laughOnly??'–'}</td>`).join('')}</tr>
+    <tr><td>Vague words</td>${P.map(p=>`<td>${H[p]?.vague??'–'}</td>`).join('')}</tr>
+    <tr><td>Questions asked</td>${P.map(p=>`<td>${st.questions[p]??'–'}</td>`).join('')}</tr>
+    <tr><td>Most texts in a row</td>${P.map(p=>`<td>${H[p]?.longestRun??'–'}</td>`).join('')}</tr>
+    ${st.hasTimes?`<tr><td>Late night (11pm–5am)</td>${P.map(p=>`<td>${H[p]?.latePct!=null?H[p].latePct+'%':'–'}</td>`).join('')}</tr><tr><td>Slowest reply</td>${P.map(p=>`<td>${H[p]?.slowestReplyHours!=null?(H[p].slowestReplyHours<1?Math.round(H[p].slowestReplyHours*60)+' min':Math.round(H[p].slowestReplyHours)+' hrs'):'–'}</td>`).join('')}</tr>`:''}
+    </tbody></table></div>${st.hasTimes?'':'<p class="hint" style="margin:8px 0 0">Reply times and late-night stats need a time on every message. Export files have them, and screenshots usually don\'t.</p>'}</div>`}
   // heatmap
   if(st.firstDay){
     const f=new Date(st.firstDay+'T12:00'),l=new Date(st.lastDay+'T12:00');
@@ -1034,10 +1518,10 @@ Include EVERY participant (${names.length}: ${names.join(', ')}). Use the comput
 async function generateReport(chat,extra){
   const st=chat.stats;
   const sum={messages:st.count,share_percent:st.share,conversation_starters_percent:st.starters,separate_conversations:st.sessions,unanswered_conversations:st.unanswered,
-    avg_words_per_message:st.avgWords,questions_asked:st.questions,median_reply_minutes:st.medianReplyMin,first_day:st.firstDay,last_day:st.lastDay,active_days:st.activeDays,record_day:st.record,longest_streak_days:st.streak,longest_silence_days:st.silence,today:ymd(new Date()),...(isGroup(chat)?{answers_you_first:st.answersYou,you_answer_first:st.youAnswer}:{})};
+    avg_words_per_message:st.avgWords,questions_asked:st.questions,median_reply_minutes:st.medianReplyMin,first_day:st.firstDay,last_day:st.lastDay,active_days:st.activeDays,record_day:st.record,longest_streak_days:st.streak,longest_silence_days:st.silence,today:ymd(new Date()),conversations_started_count:st.startCounts,habits:st.habits,pattern_flags:patternFlags(st).map(f=>f.t+': '+f.d),last_message:st.last,...(isGroup(chat)?{answers_you_first:st.answersYou,you_answer_first:st.youAnswer}:{})};
   const me=chat.me||'';
   const parts=[{type:'text',text:`Chat type: ${chat.type}. App: ${chat.app}. The user is ${me||'"you"'} (lines marked ${(me||'ME').toUpperCase()}); ${isGroup(chat)?`this is a group chat${chat.contact?` called "${chat.contact}"`:''} with ${othersOf(chat.msgs).join(', ')}`:`the other person is ${chat.contact}`}.
-${chat.goal?`What the user wants to know: ${chat.goal}\n`:''}${chat.extra?`Context the user added (not visible in the chat): ${chat.extra}\n`:''}${extra?`Extra instruction: ${extra}\n`:''}
+${chat.mess&&!/just read it/i.test(chat.mess)?`The situation the user picked: "${chat.mess}". Give this extra attention.\n`:''}${chat.who?`Who this is: ${chat.who}.\n`:''}${chat.goal?`What the user wants to know: ${chat.goal}\n`:''}${chat.extra?`Context the user added (not visible in the chat): ${chat.extra}\n`:''}${extra?`Extra instruction: ${extra}\n`:''}
 COMPUTED STATS (trust these numbers):
 ${JSON.stringify(sum)}
 
@@ -1052,6 +1536,9 @@ function reportHTML(chat,R,idx){
   let h=`<div class="rep"><h1>${esc(R.title||'Your report')}</h1>
   <div class="byline"><span class="avatar"><svg viewBox="0 0 32 32"><rect x="7" y="4" width="18" height="24" rx="3" fill="#fff"/><path d="M11 28V9l10-2v21" fill="#ff5a46"/></svg></span><div style="font-size:14px"><b>ReadTheRoom</b> · Report ${idx+1}<br><span style="color:var(--soft)">${esc(chat.contact)} · ${chat.msgs.length} messages · ${new Date(chat.reports[idx].at).toLocaleDateString()}</span></div></div>
   <div class="toolbar"><button class="chip" data-act="stats">📊 Stats</button><button class="chip" data-act="move">🎯 Next move</button><button class="chip" data-act="practice">🎭 Practice</button><button class="chip" data-act="pdf">⬇ PDF</button><button class="chip" data-act="copy">Copy report</button></div>`;
+  {const call0=['escalate','hold','walk_away'].includes(R.verdict?.call)?R.verdict.call:null;const pth=arr(R.paths).find(p=>p.call===call0)||arr(R.paths)[0];const first=pth&&arr(pth.messages)[0];
+   if(first&&first.text)h+=`<div class="hero2"><div class="lab">TEXT THIS NEXT${first.to?` · TO ${esc(String(first.to).toUpperCase())}`:''}</div><div class="big2">“${esc(first.text)}”</div>${first.why?`<p style="margin:0 0 10px;opacity:.9;font-size:15px">${fmt(first.why)}</p>`:''}<button class="btn small" data-copy="${esc(first.text)}" style="background:#fff;color:var(--ink);box-shadow:none">Copy line</button></div>`;
+   if(chat.stats?.last)h+=leftItHTML(chat.msgs,chat.contact);}
   h+=`<div style="margin-top:8px">${arr(R.hook).map(p=>`<p>${fmt(p)}</p>`).join('')}</div>`;
   if(R.interest)h+=`<div class="card" style="margin:8px 0 6px"><h3 style="font-size:18px;margin-bottom:10px">Interest level</h3>${[['them',chat.contact],['you','You']].map(([k,n])=>`<div class="hbar"><span>${esc(n)}</span><span class="tr"><i style="width:${Math.max(0,Math.min(100,+R.interest[k]||0))}%;background:${k==='you'?'#ff8fe0':'#ffc400'}"></i></span><span>${+R.interest[k]||0}</span></div>`).join('')}${R.interest.label?`<p class="hint" style="margin-top:8px">${fmt(R.interest.label)}</p>`:''}</div>`;
   if(R.intent&&R.intent.scores){const I=R.intent,sc=I.scores,lab={romantic:'Real romantic interest',casual:'Mostly physical / a hookup',friendly:chat.type==='work'?'Just professional':'Friendship',unclear:'Hard to tell yet'};
@@ -1125,13 +1612,14 @@ function pdfDoc(chat,idx){
   const R=chat.reports[idx].data;const L=k=>pathLabel(chat.type,k);
   const wrap=document.createElement('div');wrap.className='pdfdoc';
   const st=chat.stats||{};const range=st.firstDay?`${niceDate(st.firstDay)} – ${niceDate(st.lastDay)}`:'';
-  wrap.innerHTML=`<div class="pdfhead"><svg width="24" height="24" viewBox="0 0 32 32"><rect x="5" y="3" width="22" height="27" rx="4" fill="#17141f"/><path d="M11 30V9.5L22 7v23" fill="#5b3df5"/><circle cx="19" cy="18.5" r="1.6" fill="#fff0b3"/></svg>ReadTheRoom<span>${esc(new Date(chat.reports[idx].at).toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'}))}</span></div>`+reportHTML(chat,R,idx);
+  const body=chat.kind==='profile'?profileReportHTML(chat,R,idx):reportHTML(chat,R,idx);
+  wrap.innerHTML=`<div class="pdfhead"><svg width="24" height="24" viewBox="0 0 32 32"><rect x="5" y="3" width="22" height="27" rx="4" fill="#17141f"/><path d="M11 30V9.5L22 7v23" fill="#5b3df5"/><circle cx="19" cy="18.5" r="1.6" fill="#fff0b3"/></svg>ReadTheRoom<span>${esc(new Date(chat.reports[idx].at).toLocaleDateString(undefined,{year:'numeric',month:'long',day:'numeric'}))}</span></div>`+body;
   const q=s=>wrap.querySelectorAll(s);
   // strip interactive bits
   q('.toolbar,#askBox,[data-copy],details.raw,.noprint').forEach(e=>e.remove());
   const btnSec=wrap.querySelector('#regen')?.closest('.sec');if(btnSec)btnSec.remove();
   q('[id]').forEach(e=>e.removeAttribute('id'));
-  const by=wrap.querySelector('.byline div');if(by)by.innerHTML=`<b>${esc(chat.me?`Prepared for ${chat.me}`:'Your report')}</b> · chat with ${esc(chat.contact)}<br><span style="color:var(--soft)">${chat.msgs.length} messages${range?` · ${esc(range)}`:''}</span>`;
+  const by=chat.kind==='profile'?null:wrap.querySelector('.byline div');if(by)by.innerHTML=`<b>${esc(chat.me?`Prepared for ${chat.me}`:'Your report')}</b> · chat with ${esc(chat.contact)}<br><span style="color:var(--soft)">${chat.msgs.length} messages${range?` · ${esc(range)}`:''}</span>`;
   // every outcome, fully expanded
   const tabs=wrap.querySelector('.tabs');
   if(tabs){
@@ -1194,6 +1682,9 @@ let openChatId=null;
 function openChat(c,idx){
   openChatId=c.id;idx=idx??c.reports.length-1;
   const R=c.reports[idx]?.data;
+  if(R&&c.kind==='profile'){$('#reportView').innerHTML=profileReportHTML(c,R,idx);show('report');const rv=$('#reportView');
+    rv.querySelectorAll('[data-copy]').forEach(b=>b.onclick=()=>copy(b.dataset.copy));rv.querySelector('[data-act=copy]').onclick=()=>copy(profilePlain(c,R));rv.querySelector('[data-act=pdf]').onclick=()=>downloadPDF(c,idx);
+    $('#regen').onclick=()=>makeReportFor(c);$('#delChat').onclick=()=>{const b=$('#delChat');if(b.dataset.sure){chats=chats.filter(x=>x.id!==c.id);saveChats();renderHome();show('home',false)}else{b.dataset.sure=1;b.textContent='Tap again to delete for good'}};return}
   if(!R){$('#reportView').innerHTML=`<h2>${esc(c.contact)}</h2><p class="sub">No report yet.</p><button class="btn vio" id="regen">✨ Create report</button>`;$('#regen').onclick=()=>makeReportFor(c);show('report');return}
   $('#reportView').innerHTML=reportHTML(c,R,idx);show('report');
   const rv=$('#reportView');
@@ -1206,7 +1697,7 @@ function openChat(c,idx){
   rv.querySelector('[data-act=practice]').onclick=$('#practiceBtn').onclick=()=>openPractice(c);
   rv.querySelector('[data-act=pdf]').onclick=$('#pdfBtn').onclick=()=>downloadPDF(c,idx);
   $('#regen').onclick=()=>makeReportFor(c);
-  $('#newRec').onclick=()=>{flow={id:c.id,existing:c,type:c.type,app:c.app,files:[],msgs:[],contact:c.contact,source:null};$('#fileInfo').innerHTML='';$('#uploadNext').disabled=true;$('#fileIn').value='';show('upload')};
+  $('#newRec').onclick=()=>{const ap=APPS2.find(a=>a.t===c.app||a.id===c.app);flow={id:c.id,existing:c,type:c.type,mode:'chat',app:ap?ap.id:null,method:'shots',files:[],msgs:[],contact:c.contact,source:null,os:/android/i.test(navigator.userAgent)?'android':'iphone',mess:c.mess,who:c.who};$('#fileInfo').innerHTML='';$('#fileIn').value='';renderUpload();show('upload')};
   $('#delChat').onclick=()=>{const b=$('#delChat');if(b.dataset.sure){chats=chats.filter(x=>x.id!==c.id);saveChats();renderHome();show('home',false)}else{b.dataset.sure=1;b.textContent='Tap again to delete for good'}};
   // ask
   const log=$('#askLog');const qa=c.qa||(c.qa=[]);
@@ -1223,7 +1714,7 @@ async function makeReportFor(chat,extra){
   const lines=['Reading between the lines','Counting who texts first','Checking the follow-through','Finding the moments that matter','Weighing the signals','Deciding your next move','Writing it up honestly'];
   let i=0;pline(lines[i++]);const tick=setInterval(()=>{if(i<lines.length){pline(lines[i++]);pbar(Math.min(0.92,i/lines.length))}},6000);
   try{
-    const R=await generateReport(chat,extra);clearInterval(tick);pbar(1);
+    const R=chat.kind==='profile'?await generateProfileReport(chat):await generateReport(chat,extra);clearInterval(tick);pbar(1);
     if(!R||!R.title)throw new Error('The report came back empty. Try again or choose a stronger model.');
     chat.reports.push({at:Date.now(),data:R,model:settings.model});chat.title=R.title;chat.updated=Date.now();
     if(!chats.find(x=>x.id===chat.id))chats.push(chat);saveChats();
@@ -1234,7 +1725,8 @@ $('#makeReport').onclick=()=>{
   const me=$('#myName').value.trim();store.set('rtr.myName',me);store.set('rtr.lang',$('#lang').value);
   let chat;
   if(flow.existing){chat=flow.existing;chat.msgs=flow.msgs;chat.contact=flow.contact}
-  else chat={id:flow.id,type:flow.type,app:flow.app,contact:flow.contact,msgs:flow.msgs,reports:[],qa:[],created:Date.now()};
+  else chat={id:flow.id,type:flow.type,app:appOf(flow.app)?.t||flow.app,contact:flow.contact,msgs:flow.msgs,reports:[],qa:[],created:Date.now(),mess:flow.mess||null,who:flow.who||null};
+  if(flow.mode==='profile'){Object.assign(chat,{kind:'profile',profile:flow.profile,me,goal:$('#goal').value.trim(),extra:$('#extra').value.trim(),lang:$('#lang').value,updated:Date.now()});return makeReportFor(chat)}
   Object.assign(chat,{me,goal:$('#goal').value.trim(),extra:$('#extra').value.trim(),lang:$('#lang').value,updated:Date.now()});
   chat.playbook=(chat.type==='romantic'&&$('#pbUse').checked&&playbook.notes)?{name:playbook.name,notes:playbook.notes}:null;
   chat.stats=computeStats(chat.msgs,chat.contact);
@@ -1589,6 +2081,11 @@ async function restoreBackup(file){
 }
 document.addEventListener('click',e=>{if(e.target.closest('[data-backup]')){e.preventDefault();downloadBackup()}else if(e.target.closest('[data-restore]')){e.preventDefault();$('#restoreIn').value='';$('#restoreIn').click()}});
 $('#restoreIn').onchange=e=>{const f=e.target.files[0];if(f)restoreBackup(f)};
+
+/* ---------------- footer links & legal ---------------- */
+document.addEventListener('click',e=>{const t=e.target.closest('[data-legal],[data-home],[data-jump]');if(!t)return;e.preventDefault();
+  if(t.dataset.jump){const el=document.getElementById(t.dataset.jump);if(el)el.scrollIntoView({behavior:'smooth'});return}
+  closeModals();if(t.hasAttribute('data-home')){hist=[];renderHome();show('home',false)}else show('legal')});
 
 /* ---------------- how-to ---------------- */
 function openHowto(){$('#settings').classList.remove('on');$('#howto').classList.add('on');$('#howto .sheet').scrollTop=0}

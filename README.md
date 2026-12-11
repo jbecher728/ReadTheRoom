@@ -4,6 +4,10 @@ An honest, AI-powered breakdown of any chat, plus exactly what to say next. 1) U
 ReadTheRoom turns screenshots of any chat into an honest, no-paywall report: who's carrying the conversation, who reaches out first, how the energy has shifted, and a clear verdict to escalate, hold steady, or walk away, with ready-to-send replies. Bring your own Claude, ChatGPT, Grok or Gemini key. Your chats stay private.
 
 ## What it does
+- **Starts with what's going on**: Dating, Friends, Family, Work or Other tabs. Dating asks where you are ("already talking" or "haven't texted yet") and which mess you're fixing (dry chat, left on read, the "haha" loop, asking them out, the ghost, the 2am text…).
+- **Three ways to share a chat**, per app (WhatsApp, iMessage, Text messages, Instagram, Messenger, Hinge, Tinder, Bumble, Snapchat, Telegram, Discord): screenshots, a screen recording (turned into frames on your device, about as many as you'd screenshot), or an export file read entirely on your device with no AI (WhatsApp TXT/ZIP, Instagram/Messenger JSON from Meta, Telegram JSON). Each has iPhone/Android step-by-step guides.
+- **Openers from a dating profile**: for someone you haven't texted yet, screenshot their profile and get openers written from what's on it. Looks are never rated.
+- **Who's who**: rename nicknames to real first names and tap which one is you.
 - **Reads screenshots** of a chat. Each screenshot is transcribed by your AI, then ReadTheRoom stitches them into one continuous thread:
   - matches overlapping messages between screenshots (fuzzy text matching, sender, per-message times, and date separators like "Tuesday, Oct 20"),
   - removes the repeated messages and keeps the fullest copy of any message cut off at the screen edge,
@@ -21,6 +25,8 @@ ReadTheRoom turns screenshots of any chat into an honest, no-paywall report: who
 - **Free course: Read The Room 101**: 9 short, original lessons (reading interest, matching effort, texting to real plans, handling flakes, confident invites, saying what you want, walking away, reading people in person, moving on), with examples, a "try this" for each, and progress tracking. Romantic reports recommend the 2–3 lessons that fit your situation.
 - **Course test**: 18 scenario questions drawn from the lessons, with instant explanations, a score, a by-lesson breakdown and a "How to get to 100%" list showing what to change and which lesson to review. Best score is saved.
 - **Practice chat**: rehearse a conversation with an AI that imitates the other person's texting style and likely interest, based on the uploaded chat. After each reply it notes how they probably took your message, and "Suggest replies" offers three honest options. Clearly labelled as a best guess: the real person may answer very differently.
+- **New metrics**: where they left it, date range, conversations started (counts), pattern flags (texts in a row, dry replies, the "haha" loop, late-night texting, vague plans, left on read, slow replies) and a habits table.
+- **Text this next**: the top recommended message, ready to copy, at the top of every report.
 - **Download a PDF** of any report: every section, the verdict, all three paths with their ready-to-send messages, do's and don'ts, your follow-up Q&A, and the stats.
 - **History**: chats and reports are saved in your browser; re-run for a fresh report or add a newer recording later.
 
@@ -43,9 +49,9 @@ It's one file, `index.html`, with no build step and no server.
 - **Locally:** open `index.html` in Chrome or Edge.
 
 ## Privacy
-- Screenshots and the transcript go only to the AI provider you pick, straight from your browser.
-- Your API key and saved chats live in your browser's local storage. Nothing is sent anywhere else.
-- Untick "Remember my key" in settings to keep the key only for the current session.
+- No servers, accounts, cookies, analytics or tracking. See the in-app **Privacy & Terms** page.
+- Screenshots, frames and transcripts go only to the AI provider you pick, straight from your browser. Export files and recordings are opened on your device.
+- Your API key and saved chats live in your browser's local storage. Use Backup to keep a copy.
 
 ## Tips for a good read
 - Scroll about half a screen between screenshots so each one overlaps the last by a few messages.
